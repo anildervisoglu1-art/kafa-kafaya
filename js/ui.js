@@ -45,10 +45,10 @@ function renderPick(){
   const on=A.mode==='online', la=A.mode==='ladder'; if(la) A.opp=by(ladderList()[Math.min(A.lad,8)]);
   const a=$('#cA'),b=$('#cB'); a.replaceChildren(); b.replaceChildren(); a.className='cardbox'+(A.act?' off':''); b.className='cardbox r'+(A.act||la||on?'':' off');
   const tag=t=>{ const s=document.createElement('span'); s.className='tag'; s.textContent=t; return s; };
-  a.append(tag(on&&O.ready?'Sen · hazır':'Sen'),card(A.me));
+  a.append(tag(on&&O.ready?'Sen · hazır':!on&&!la&&A.act?'Sen · değiştir':'Sen'),card(A.me));
   if(on&&!O.pick){ const e=document.createElement('div'); e.className='empty'; e.textContent='Arkadaşın seçiyor…'; b.append(e); }
-  else b.append(tag(on?(O.oready?'Arkadaşın · hazır':'Arkadaşın'):la?`${A.lad+1}. maç`:'Rakip'),card(on?O.pick:A.opp));
-  $('#pTitle').textContent=on||la||!A.act?'Karakterini seç':'Rakibini seç';
+  else b.append(tag(on?(O.oready?'Arkadaşın · hazır':'Arkadaşın'):la?`${A.lad+1}. maç`:A.act?'Rakip':'Rakip · değiştir'),card(on?O.pick:A.opp));
+  $('#pTitle').textContent=on||la?'Karakterini seç':A.act?'2. Rakibini seç':'1. Karakterini seç'; // hızlı maç iki adım: önce sen, sonra rakip
   $('#pInfo').textContent=on?`Oda kodu ${O.c.code}`:la?(A.lad>=9?'Kupayı kazandın!':'9 rakip, 1 kupa'):POWER_MODES[opt.pm][1];
   if(on&&O.pick) $('#pInfo').textContent=opt.pm>2||O.pm>2?'Güçler kapalı: '+(opt.pm>2?'sen öyle seçtin':'arkadaşın öyle istedi'):`Güç: sen ${POWER_MODES[opt.pm][0]}, arkadaşın ${POWER_MODES[O.pm][0]}`;
   if(on&&O.pick&&(O.ready||O.oready)) $('#pInfo').textContent=O.ready?'Hazırsın, arkadaşın bekleniyor…':'Arkadaşın hazır, seni bekliyor';
@@ -56,7 +56,7 @@ function renderPick(){
   $('#lvl').hidden=on; $$('#lvl button').forEach(x=>{ x.classList.toggle('on',+x.dataset.l===A.level); x.setAttribute('role','radio'); x.setAttribute('aria-checked',+x.dataset.l===A.level); });
   compare($('#pCmp'),A.me,on?O.pick:A.opp);
   $('#path').innerHTML=la?ladderList().map((_,i)=>`<i class="${i<A.lad?'w':i===A.lad?'now':''}"></i>`).join(''):'';
-  const go=$('#pGo'); go.textContent=on?(O.ready?'Hazırı geri al':'Hazırım'):la&&A.lad>=9?'Baştan başla':'Maça çık'; go.classList.toggle('flat',on&&O.ready);
+  const go=$('#pGo'); go.textContent=on?(O.ready?'Hazırı geri al':'Hazırım'):la&&A.lad>=9?'Baştan başla':!la&&!A.act?'Rakibini seç':'Maça çık'; go.classList.toggle('flat',on&&O.ready);
   $$('#grid button').forEach(x=>{ x.classList.toggle('on',x.dataset.i===A.me.id); x.classList.toggle('op',!on&&!la&&x.dataset.i===A.opp.id&&A.opp!==A.me); });
 }
 PLAYERS.forEach(p=>{ const b=document.createElement('button'); b.dataset.i=p.id; b.setAttribute('aria-label',p.name); b.style.setProperty('--c',p.col); b.style.setProperty('--c2',p.col2); const c=document.createElement('canvas'); c.width=c.height=170; draw(c,headSprite(p,'n')); b.append(c); $('#grid').append(b);
@@ -64,7 +64,7 @@ PLAYERS.forEach(p=>{ const b=document.createElement('button'); b.dataset.i=p.id;
 tap($('#cA'),()=>{ A.act=0; renderPick(); }); tap($('#cB'),()=>{ if(A.mode==='quick'){ A.act=1; renderPick(); } });
 $$('#lvl button').forEach(b=>tap(b,()=>{ A.level=+b.dataset.l; store.set('lvl',A.level); renderPick(); }));
 POWER_MODES.forEach(([n],i)=>{ const b=document.createElement('button'); b.textContent=n; $('#pwr').append(b); tap(b,()=>{ if(A.mode==='online'&&O.ready) return; opt.pm=i; store.set('opt',opt); if(A.mode==='online'&&O.c) O.c.set({pm:i}); renderPick(); }); });
-tap($('#pGo'),()=>{ if(A.mode==='online'){ if(O.ready) setReady(false); else openPrep(); return; } if(A.mode==='ladder'&&A.lad>=9){ A.lad=0; store.set('lad',0); renderPick(); return; } if(store.get('hz',[]).includes(A.me.id)) start(); else openPrep(); });
+tap($('#pGo'),()=>{ if(A.mode==='online'){ if(O.ready) setReady(false); else openPrep(); return; } if(A.mode==='ladder'&&A.lad>=9){ A.lad=0; store.set('lad',0); renderPick(); return; } if(A.mode==='quick'&&!A.act){ A.act=1; renderPick(); return; } if(store.get('hz',[]).includes(A.me.id)) start(); else openPrep(); });
 /* Maç öncesi hazırlık: özel güç, zıplama, tuşlar. Çevrim içinde her "Hazırım"da, tek başına oyunda her karakterin ilk maçında çıkar. */
 function openPrep(){ renderPrep(); show('prep'); }
 function renderPrep(){ const p=A.me,on=A.mode==='online',pm=opt.pm,off=pm>2||(on&&O.pick&&O.pm>2); draw($('#prep canvas'),headSprite(p,'g')); $('#prep .box').style.setProperty('--c',p.col);
@@ -77,7 +77,7 @@ tap($('#hOk'),()=>{ const l=store.get('hz',[]); if(!l.includes(A.me.id)) store.s
 const editEnd=()=>{ if(A.from==='prep'){ A.from=''; openPrep(); } else openSets(A.live); };
 tap($('#hQuick'),()=>{ A.mode='quick'; A.act=0; show('pick'); renderPick(); }); tap($('#hLadder'),()=>{ A.mode='ladder'; A.act=0; show('pick'); renderPick(); });
 tap($('#hHow'),()=>show('how')); tap($('#hSet'),()=>{ openSets(false); }); tap($('#hOnline'),()=>{ A.mode='online'; oMenu(); show('online'); Net.warm(); });
-$$('.back').forEach(b=>tap(b,()=>{ if(A.scr==='edit'){ editEnd(); return; } if(A.scr==='prep'){ show('pick'); renderPick(); return; } if(A.scr==='sets'&&A.live){ resume(); return; } if(A.mode==='online'&&O.c){ quitOnline(); leave(); return; } O.tok++; show('home'); }));
+$$('.back').forEach(b=>tap(b,()=>{ if(A.scr==='edit'){ editEnd(); return; } if(A.scr==='prep'){ show('pick'); renderPick(); return; } if(A.scr==='pick'&&A.mode==='quick'&&A.act){ A.act=0; renderPick(); return; } if(A.scr==='sets'&&A.live){ resume(); return; } if(A.mode==='online'&&O.c){ quitOnline(); leave(); return; } O.tok++; show('home'); }));
 
 /* --- Ayarlar / duraklatma --- */
 function openSets(p){ $('#sT').textContent=p?'Mola':'Ayarlar'; $('#pzRow').hidden=!p; $('#oSnd').checked=opt.snd; $('#oJb').checked=opt.jb; $('#oSwap').checked=opt.swap; segs(); $('#oDbg').checked=opt.dbg; show('sets'); }
@@ -135,7 +135,7 @@ addEventListener('keyup',e=>{ const k=KM[e.code]; if(!k) return; keys[k]=false; 
 for(const t of ['contextmenu','gesturestart','gesturechange','gestureend','dblclick','selectstart']) document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 // Yakınlaştırma yok: iPhone çift dokunuşta ve basılı tutunca büyütür. Oyun alanında dokunuşun tarayıcı davranışı tümden kapanır;
 // menülerde yalnızca hızlı ikinci dokunuş yakalanır, düğme yine çalışır.
-const menuTap=e=>e.target.closest&&e.target.closest('button:not(.key):not(.pow),label,a,input');
+const menuTap=e=>e.target.closest&&e.target.closest('button:not(.key):not(.pow),label,a,input,.cardbox');
 document.addEventListener('touchstart',e=>{ if(e.cancelable&&(e.touches.length>1||!menuTap(e))) e.preventDefault(); },{passive:false});
 let lastTap=0; document.addEventListener('touchend',e=>{ const t=menuTap(e),dbl=e.timeStamp-lastTap<400; lastTap=e.timeStamp; if(!e.cancelable) return; if(!t) e.preventDefault(); else if(dbl){ e.preventDefault(); const c=e.changedTouches[0],u=c&&document.elementFromPoint(c.clientX,c.clientY); if(u&&t.contains(u)) t.click(); } },{passive:false});
  document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
