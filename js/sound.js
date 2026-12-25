@@ -16,6 +16,7 @@ const Snd={ on:true, ctx:null,
   post(){ this.tone(880,860,.5,.25,'triangle'); this.tone(1320,1290,.35,.12); },
   whistle(n=1){ for(let i=0;i<n;i++){ const l=i===n-1&&n>1?.55:.24; this.tone(2350,2300,l,.13,'square',i*.3); this.tone(2480,2440,l,.1,'square',i*.3); } },
   goal(){ this.noise(2.4,.5,900,'bandpass',0,1300); [392,523,659,784].forEach((f,i)=>this.tone(f,f,.28,.16,'square',.05+i*.11)); },
+  wow(){ this.noise(2.6,.45,700,'bandpass',.15,1700); [523,659,784,1047].forEach((f,i)=>this.tone(f,f,.2,.13,'square',.6+i*.09)); }, // özel gol: tribün kükremesi
   power(){ this.tone(110,880,.45,.22,'sawtooth'); this.noise(.5,.2,400,'bandpass',0,4200); }, super(){ this.tone(520,60,.5,.4,'sawtooth'); this.noise(.45,.5,3200,'lowpass',0,240); },
   ready(){ this.tone(660,660,.1,.13,'triangle'); this.tone(990,990,.18,.13,'triangle',.1); }, tick(){ this.tone(1100,1100,.07,.15,'square'); }, ui(){ this.tone(520,760,.07,.12,'triangle'); },
   zap(){ this.noise(.4,.35,5200,'highpass'); this.tone(1500,90,.35,.2,'sawtooth'); }, wall(){ this.noise(.3,.5,300); this.tone(90,40,.3,.5); },

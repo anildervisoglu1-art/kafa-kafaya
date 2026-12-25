@@ -51,4 +51,16 @@ PLAYERS.forEach(p=>{ p.core=core(p.s); p.arch=archOf(p.core); p.tag=ARCHES[p.arc
 const LADDER = ['bilal','anil','burak','arda','omer','kerem','cihad','taha','zubeyir','burakcan'];
 // Güç düzenleri: kişi maç başında seçer. Üçünde de maç boyunca en çok 3 kullanım, iki kullanım arası 10 saniye.
 const POWER_MODES=[['3 hak','Maça 3 hakla başlarsın. Ne zaman istersen kullan.'],['Süreli','Maç boyunca belli aralıklarla hazır olur, 3 kez.'],['Dolan','Topa vurdukça dolar, en çok 3 kez.'],['Kapalı','Güç yok, sadece futbol.']];
-if (typeof module!=='undefined') module.exports={POWER_MODES,PLAYERS,core,archOf,ARCHES,STAT_NAMES,STAT_KEYS,LADDER};
+// Gol yazıları: özel gollerde "GOOOL!" yerine çıkar. a: altındaki açıklama, r: zorluk (Maçın golü bununla seçilir)
+const GOALS = {
+  kafa:{r:1,a:'Kafa golü',t:['KAFA ÇALIŞIYOR!','KAFAYI KULLANDI!','ÇİVİYİ ÇAKTI!']},
+  son:{r:2,a:'Son saniye golü',t:['UZATMAYI SEVMEZ!','SON ANDA YETİŞTİ!','IŞIKLARI KAPATTI!']},
+  vole:{r:4,a:'Havada vuruş',t:['YER ÇEKİMİ NEYMİŞ?','UÇTU VURDU!','HAVADAN TESLİM!']},
+  asirt:{r:5,a:'Aşırtma',t:['TEPEDEN BAKTI!','ŞAPKAYI TAKTI!','ÜST GEÇİT!']},
+  direk:{r:6,a:'Direkten içeri',t:['DİREK ASİST!','DİREK DE İSTEDİ!']},
+  uzak:{r:7,a:'Kendi sahasından',t:['UZAKTAN SEVGİLER!','KONUM ATTI!','KARGO GELDİ!']},
+  ters:{r:3,t:['SAĞIN SOLUN ŞAŞTI!']}, hayalet:{r:3,t:['KİM ATTI BUNU?']}, panzer:{r:3,t:['PANZER GEÇTİ!']}, buz:{r:3,t:['BUZ GİBİ GOL!']}, turbo:{r:3,t:['FRENİ PATLADI!']},
+  dozer:{r:3,t:['DOZER GEÇTİ!']}, duvar:{r:3,t:['BETON GİBİ GOL!']}, sakla:{r:3,t:['TOP BENDE KALSIN!']}, fuze:{r:3,t:['FÜZE YOLUNU BULDU!']}, adres:{r:3,t:['KAPIYA TESLİM!']}
+};
+const goalText = (e,p) => { const g=GOALS[e.h]; if(!g) return null; const a=g.a||p.power.n; return {t:g.t[(e.i||0)%g.t.length],a:e.h==='uzak'?a+', '+e.d+' metre':a,r:g.r+(e.d||0)/100,pw:!g.a}; };
+if (typeof module!=='undefined') module.exports={GOALS,goalText,POWER_MODES,PLAYERS,core,archOf,ARCHES,STAT_NAMES,STAT_KEYS,LADDER};
