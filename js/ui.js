@@ -120,13 +120,14 @@ const O={c:null,pick:null,ready:false,oready:false,doc:{},tok:0};
 function oMenu(m){ const go=Net.inClaude(); $('#oGo').hidden=!go; $('#oMenu').hidden=go; $('#oWait').hidden=true; if(m) oWait(m,'',' '); }
 function oWait(m,code,sub){ $('#oMenu').hidden=true; $('#oWait').hidden=false; $('#oShare').hidden=true; $('#oMsg').textContent=m; $('#oCode').textContent=code; $('#oSub').textContent=sub||''; }
 const ERR={yok:'Bu kodda açık oda yok. Rakamı arkadaşından tekrar iste. Olmazsa ikiniz de sayfayı yenileyin.',nat:'Oda bulundu ama iki telefon birbirine bağlanamadı. Biriniz Wi-Fi ile mobil veri arasında geçiş yapıp tekrar denesin.',dolu:'Bütün odalar dolu. Biraz sonra tekrar dene.',claude:'Çevrim içi oyun bu sayfada açılamadı. Claude hesabınla giriş yapıp tekrar dene.',ag:'Sunucuya bağlanılamadı. İnternetini kontrol et.'};
-async function connect(role,code){ const tok=++O.tok; Object.assign(O,{pick:null,ready:false,oready:false,doc:{},mid:0,role}); oWait(role==='host'?'Oda açılıyor…':'Bağlanılıyor…',role==='host'?'':code,'');
+async function connect(role,code,till=0){ // till: davet linkiyle gelen, oda açılana dek bu ana kadar dener
+  const tok=++O.tok; Object.assign(O,{pick:null,ready:false,oready:false,doc:{},mid:0,role}); oWait(role==='host'?'Oda açılıyor…':'Bağlanılıyor…',role==='host'?'':code,'');
   const h={onOpen(){ if(tok!==O.tok) return; O.gone=0; $('#over').hidden=true; if(!O.on){ O.on=true; A.side=role==='host'?0:1; scene.me=A.side; O.c.set({pick:A.me.id,ready:false,mid:O.mid}); Snd.ready(); show('pick'); renderPick(); } },
     onGone(f){ if(tok!==O.tok||!O.on) return; O.gone=performance.now()||1; over(A.scr==='game'||A.scr==='sets'?'Bağlantı koptu, arkadaşın bekleniyor…':'Arkadaşın odadan ayrıldı.'); },
     onBusy(){ if(tok!==O.tok) return; quitOnline(); show('online'); oWait('Bu odada başka bir maç var.','',''); setTimeout(()=>A.scr==='online'&&!O.c&&oMenu(),2200); },
     onDoc(d){ if(tok===O.tok) onDoc(d); }};
   try{ const c=await (role==='host'?Net.host(h):Net.join(code,h)); if(tok!==O.tok){ c.close(); return; } O.c=c; O.on=false; if(role==='host') { oWait('Arkadaşına linki gönder ya da bu rakamı söyle',c.code,'Linke dokunan doğrudan odana girer. Bu ekranı kapatma.'); $('#oShare').hidden=false; } }
-  catch(e){ if(tok!==O.tok) return; oWait(ERR[e.message]||ERR.ag,'',''); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') oMenu(); },2800); } }
+  catch(e){ if(tok!==O.tok) return; if(performance.now()<till){ oWait('Arkadaşının odası bekleniyor…',code,''); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') connect(role,code,till); },1200); return; } oWait(ERR[e.message]||ERR.ag,'',''); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') oMenu(); },2800); } }
 function over(t){ $('#over').hidden=false; $('#over p').textContent=t; } tap($('#over button'),()=>{ quitOnline(); leave(); });
 function quitOnline(){ O.tok++; if(O.c) O.c.close(); O.c=null; O.on=false; O.gone=0; $('#over').hidden=true; }
 // Karşılıklı oyun tek adreste: Claude sayfası üyelik istediği için oradan yönlendirilir
@@ -146,7 +147,8 @@ function tryStart(){ if(O.role!=='host'||!O.ready||!O.oready||!O.pick) return; c
 function startNet(g){ O.ready=O.oready=false; O.c.set({ready:false,mid:g.id}); O.snap=null; O.inp=null; O.sent=0; O.log=[]; O.lastEv=0; O.hist=new Map(); O.tick=0; O.rs=[0,0,0,0]; O.since=0; O.k=0; O.rtt=0; O.lastSnap=0; A.act=0;
   begin(by(g.a),by(g.b),{seed:g.seed,golden:true,powers:!!g.pw}); const m=A.m;
   if(O.role==='host') m.onStep=()=>{ feed(m.f[0]); const r=O.inp,i=m.f[1].in; if(!r||r.m!==g.id) return; if(r.k!==O.k){ O.k=r.k; O.since=0; } else O.since++; const u=packU(r); i.x=u.x; i.down=u.down; ['jump','foot','head','power'].forEach((k,n)=>{ const c=+r.c[n]||0; if(c>O.rs[n]){ if(m.f[1].prev[k]) i[k]=false; else { i[k]=true; O.rs[n]=c; } } else i[k]=k==='jump'?u.jump:false; }); };
-  else { m.remote=true; m.onStep=()=>{ const p=m.f[1]; feed(p); O.hist.set(++O.tick,packIn(p.in)); O.hist.delete(O.tick-240); const q=m.f[0].in; q.foot=q.head=q.power=false; }; O.c0=cnt.slice(); } }
+  else { m.remote=true; m.onStep=()=>{ const p=m.f[1]; feed(p); O.hist.set(++O.tick,packIn(p.in)); O.hist.delete(O.tick-240); const q=m.f[0].in; q.foot=q.head=q.power=false; }; O.c0=cnt.slice(); }
+  if(O.away) over('Arkadaşın uygulamadan çıktı, bekleniyor…'); }
 const packU=r=>unpackIn([r.x,r.f]);
 const OWN=new Set(['jump','swing','foot','head','power','super','land']);
 function netHost(m,now,force){ if(!O.c||(!force&&m.state!=='end'&&now-O.sent<O.c.rate)) return; O.sent=now; const s=m.save(); s.mid=O.mid; s.ack=O.k?O.k+Math.min(O.since,14):0; s.ev=O.log.slice(-8); s.e=O.inp?O.inp.e:0; O.c.set({snap:s}); }
@@ -172,10 +174,10 @@ function step(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const m=A.
     if(A.scr!=='pick'&&A.scr!=='online'&&A.scr!=='how'||A.fr++%6===0) scene.draw(m,hold?0:dt,{sight,marker:A.scr==='game'}); if(A.scr==='game'){ hud(m); if(opt.dbg&&A.fr++%4===0) debug(m); if(on&&O.role==='guest') setT('g','#ping',Math.round(O.rtt)+' ms'); Snd.amb(.05+scene.ex*.16); } }
 }
 A.fr=0; const loop=t=>{ requestAnimationFrame(loop); try{ step(t); }catch(e){ if(!A.err){ A.err=1; console.error(e); } } };
-document.addEventListener('visibilitychange',()=>{ if(O.c) O.c.set({away:document.hidden}); if(document.hidden){ relAll(); if(A.live&&A.mode!=='online') pause(); Snd.amb(0); } else { last=performance.now(); Snd.wake(); } });
+document.addEventListener('visibilitychange',()=>{ if(O.c) O.c.set({away:document.hidden}); if(document.hidden){ relAll(); if(A.live&&A.mode!=='online') pause(); Snd.amb(0); } else { last=performance.now(); Snd.wake(); if(O.c&&O.c.wake) O.c.wake(); } });
 for(const t of ['pointerup','touchend']) addEventListener(t,()=>Snd.wake(),{passive:true});
 applyOpt(); layout(); attract(); show('home');
-{ const k=new URLSearchParams(location.search).get('oda'); if(/^\d$/.test(k||'')&&!Net.inClaude()){ try{ const u=new URL(location.href); u.searchParams.delete('oda'); history.replaceState(null,'',u); }catch(e){} show('online'); connect('guest',k); } } // davet linki
+{ const k=new URLSearchParams(location.search).get('oda'); if(/^\d$/.test(k||'')&&!Net.inClaude()){ try{ const u=new URL(location.href); u.searchParams.delete('oda'); history.replaceState(null,'',u); }catch(e){} A.mode='online'; oMenu(); show('online'); connect('guest',k,performance.now()+90000); } } // davet linki
  requestAnimationFrame(loop);
 if(document.fonts&&document.fonts.load) Promise.all(['italic 800','italic 700','600','700'].map(w=>document.fonts.load(w+' 40px "Barlow Condensed"','AaĞğİıŞşÇçÖöÜü'))).then(()=>scene.build()).catch(()=>{});
 window.KK={A,O,scene,inp,cnt,Net}; // test ve hata ayıklama

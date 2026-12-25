@@ -50,7 +50,9 @@ const Net=(()=>{
     if(role==='host') peer.on('connection',c=>{ if(cn&&cn.open&&!gone&&(c.metadata&&c.metadata.pid)!==their.pid){ c.on('open',()=>{ c.send({lockd:1}); setTimeout(()=>c.close(),500); }); return; } attach(c); });
     else { dial=(ms=14000)=>new Promise((res,no)=>{ const c=peer.connect(APP+'-'+code,{reliable:false,serialization:'json',metadata:{pid}}); if(!c) return no(new Error('ag')); const t=setTimeout(()=>{ peer.off('error',er); c.close(); no(new Error('nat')); },ms); const er=e=>{ if(e.type==='peer-unavailable'){ clearTimeout(t); peer.off('error',er); no(new Error('yok')); } }; peer.on('error',er); c.on('open',()=>{ clearTimeout(t); peer.off('error',er); res(c); }); });
       try{ const c=await dial(); setTimeout(()=>attach(c)); }catch(e){ clearInterval(hb); peer.destroy(); throw e; } }
-    return {code,role,rate:16,set(p){ Object.assign(doc,p); for(const k in p) if(p[k]===null) p[k]=0; send(p); },close(){ closed=true; clearInterval(hb); setTimeout(()=>peer.destroy(),60); }};
+    return {code,role,rate:16,set(p){ Object.assign(doc,p); for(const k in p) if(p[k]===null) p[k]=0; send(p); },
+      wake(){ if(role==='host'&&!closed&&!peer.destroyed&&!peer.disconnected&&(!cn||!cn.open||gone)) peer.disconnect(); }, // uygulamaya dönünce sessizce ölmüş bağlantıyı tazele
+      close(){ closed=true; clearInterval(hb); setTimeout(()=>peer.destroy(),60); }};
   }
   async function open(role,code,h){
     if(q.has('yerel')) return viaRoom(role,code,h,async n=>localRoom(n));
