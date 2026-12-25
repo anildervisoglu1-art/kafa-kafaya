@@ -12,7 +12,7 @@ const mk = (id,name,nick,ovr,pos,no,style,col,col2,stats,desc,power) => {
 const PLAYERS = [
   mk('burakcan','BURAKCAN','Atom Karınca',86,'MO',8,'Bernardo Silva','#ffc425','#8a5200',
     [83,85,89,92,81,83,95,92,99,93,90,75,75,80],'Çalımları, pasları ve bitmek bilmeyen enerjisiyle takımın motoru.',
-    {k:'atom',n:'Atom Hızı',d:'5 saniye hızlanır, rakip ağır çekimde kalır.'}),
+    {k:'ters',n:'Ters Yön',d:'Rakibin yönleri ters döner: sola basınca sağa gider.'}),
   mk('zubeyir','ZÜBEYİR','Dalgın Maestro',81,'OOS',10,'Özil','#2f8dff','#0a2f7a',
     [68,76,86,74,85,84,63,62,70,88,85,63,85,88],'Ayağında futbol zekâsı var, kafasında ise biraz başka işler…',
     {k:'hayalet',n:'Görünmezlik',d:'7 saniye kaybolur, rakip yalnızca gölgesini görür.'}),
@@ -27,7 +27,7 @@ const PLAYERS = [
     {k:'turbo',n:'Tam Gaz',d:'Alev alıp fırlar, topu önüne katar, sonra hızlı kalır.'}),
   mk('cihad','CİHAD','Dozer',77,'STP',3,'Ramos','#35d83f','#0b5a16',
     [38,70,83,85,80,88,59,99,50,76,79,87,82,86],'Savunmada geçit vermez. Kornerde içindeki golcü uyanır.',
-    {k:'dozer',n:'Dev Olma',d:'6 saniye devleşir, önüne geleni iter.'}),
+    {k:'dozer',n:'Dev Olma',d:'Kocaman olur, boyu kaleyi kaplar, önüne geleni iter.'}),
   mk('omer','ÖMER','Beton Mikseri',72,'STP',4,'Van Dijk','#a9b4c2','#39424f',
     [95,20,36,40,52,32,95,95,95,45,80,94,45,80],'Rakibi yakalar, ezer, topu alır. Sonrası tamamen sürpriz.',
     {k:'duvar',n:'Beton Duvar',d:'Kalesinin önüne kısa süreliğine beton döker.'}),

@@ -132,3 +132,11 @@ img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 #gFull{position:absolute;left:calc(var(--u)*5 + max(44px,var(--u)*11));top:calc(var(--u)*2.5);pointer-events:auto}#bFull{position:absolute;right:calc(var(--u)*5);top:calc(var(--u)*3);z-index:2}
 .ovl{position:absolute;inset:0;background:rgba(18,11,48,.95);display:grid;place-content:center;justify-items:center;gap:14px;font-size:max(17px,calc(var(--u)*5));line-height:1.45;z-index:10;padding:0 8%}.ovl p{margin:0}.ovl[hidden],.fs[hidden]{display:none}
 .sg{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#251a55;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1) calc(var(--u)*1.5) calc(var(--u)*1) calc(var(--u)*3);font-weight:600;font-size:max(16px,calc(var(--u)*4.4))}.sg .seg{flex:1;max-width:72%}#sets .sg .seg button{min-height:max(34px,calc(var(--u)*8.5));font-size:max(14px,calc(var(--u)*3.8));padding:0 4px;white-space:nowrap}
+
+/* tuşların yer değiştirmesi ve sürükleyerek yerleştirme */
+#ctl.swp #kHead{bottom:var(--up)}#ctl.swp #kFoot{bottom:calc(var(--up) + var(--k) + 6px)}
+#ctl.edit #joyZone{pointer-events:none}#ctl.edit #joy{pointer-events:auto}
+#ctl.edit .key,#ctl.edit #joy{opacity:1;outline:3px dashed #ffe04a;outline-offset:3px;animation:none;cursor:grab}#ctl.edit .mv{z-index:3;outline-style:solid}#ctl.edit .bad{outline-color:#ff4b3a}
+#edit{pointer-events:none;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;height:max(58px,calc(var(--u)*18));bottom:auto;padding:4px calc(var(--u)*5);background:rgba(18,11,48,.82)}#edit[hidden]{display:none}
+#edit p{margin:0;font-weight:700;font-size:max(15px,calc(var(--u)*4.6));line-height:1.15}#edit .row{pointer-events:auto;flex:none;display:flex;gap:8px}#edit .btn{white-space:nowrap}
+#ctl.revd #joy{border-color:#ff5bd0;background:rgba(160,20,130,.45)}
