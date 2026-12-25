@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://anildervisoglu1-art.github.io/kafa-kafaya/kapak.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 <div id="stage">
@@ -41,7 +41,7 @@
   <div id="ctl" hidden>
     <div id="joyZone"><div id="joy"><i class="up"></i><i class="lf"></i><i class="rt"></i><i class="dn"></i><div id="knob"></div></div></div>
     <button id="kPow" class="key pow" aria-label="Özel güç"><canvas width="140" height="140"></canvas><span></span></button>
-    <button id="kJump" class="key" aria-label="Zıpla" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v8H9v-8H4z"/></svg><span>Zıpla</span></button>
+    <button id="kJump" class="key" aria-label="Zıpla"><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v8H9v-8H4z"/></svg><span>Zıpla</span></button>
     <button id="kHead" class="key" aria-label="Kafa vur"><canvas width="200" height="200"></canvas><span>Kafa</span></button>
     <button id="kFoot" class="key" aria-label="Ayakla vur"><canvas width="200" height="200"></canvas><span>Ayak</span></button>
   </div>
@@ -77,15 +77,16 @@
       <div class="box"><h3>Oda kur</h3><p>Sana tek rakamlık bir kod verilir. Arkadaşına söyle, o da aynı oyunu açıp dokunsun.</p><button class="btn big" id="oHost">Oda kur</button></div>
       <div class="box"><h3>Odaya gir</h3><p>Arkadaşının söylediği rakama dokun.</p><div class="pad" id="oPad"></div></div>
     </div>
-    <div class="wait" id="oWait" hidden><p id="oMsg"></p><strong id="oCode"></strong><p id="oSub"></p></div>
+    <div class="wait" id="oWait" hidden><p id="oMsg"></p><strong id="oCode"></strong><p id="oSub"></p><button class="btn big blue" id="oShare" hidden>Linki gönder</button></div>
+    <div class="wait" id="oGo" hidden><p>Karşılıklı oyun bu sayfada değil, oyunun kendi sayfasında. Üyelik istemez. İkiniz de şu linki açın:</p><a class="lnk" href="https://anildervisoglu1-art.github.io/kafa-kafaya/" target="_blank" rel="noopener">anildervisoglu1-art.github.io/kafa-kafaya</a><button class="btn big blue" id="oCopy">Linki kopyala</button></div>
   </section>
 
   <section class="scr pan" id="how" hidden>
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Nasıl oynanır</h2></header>
     <div class="how">
-      <div><h3>Joystick</h3><p>Sağa sola it, koş. <b>Yukarı</b> itince zıplar; kısa dokunuş alçak, uzun basış yüksek zıplatır. Bilgisayarda ok tuşları.</p></div>
+      <div><h3>Joystick ve Zıpla</h3><p>Joystick sağa sola koşturur. <b>Zıpla</b> tuşu sağda: kısa dokunuş alçak, uzun basış yüksek zıplatır. Bilgisayarda ok tuşları.</p></div>
       <div><h3>Ayak</h3><p>Alçak ve sert şut. <b>Havada</b> basarsan vole. Joystick <b>aşağıdayken</b> basarsan rakibin üstünden aşırtma olur. Klavyede X.</p></div>
-      <div><h3>Kafa</h3><p>Topu yüksek yayla ileri atar. Havadayken joystick <b>aşağıdaysa</b> smaç vurur. Klavyede Z.</p></div>
+      <div><h3>Kafa</h3><p>Topu yüksek yayla ileri atar. Tuşa basmazsan top kafanda seker. Havadayken joystick <b>aşağıdaysa</b> smaç vurur. Klavyede Z.</p></div>
       <div><h3>Eşit maç</h3><p>İki tarafa da aynı kurallar işler, kimse durup dururken güç kazanmaz. Fark yalnızca kart puanları ve senin oyunundur. Özel güçler kapalı gelir, istersen Ayarlardan açarsın.</p></div>
       <div><h3>Kart puanları</h3><p>Hız koşuyu, Dayanıklılık yeşil çubuğu, Bitiricilik isabeti, Oyun Görüşü topun yolunu gösteren noktaları belirler. Kafa, Ayak ve Hız rozetleri bu puanlardan hesaplanır.</p></div>
       <div><h3>Tam isabet</h3><p>Topa tam ortasından vurursan sarı halka çıkar ve şut sertleşir. Maç 1.30 dakika; berabere biterse 15 saniyelik altın gol.</p></div>
@@ -96,7 +97,7 @@
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="sT">Ayarlar</h2></header>
     <div class="opts">
       <label><span>Ses</span><input type="checkbox" id="oSnd"></label>
-      <label><span>Ayrı zıplama tuşu<small>Sağa üçüncü tuş ekler. Joystick yukarı da zıplatmaya devam eder.</small></span><input type="checkbox" id="oJmp"></label>
+      <label><span>Joystick yukarı da zıplatsın<small>Kapalıyken yalnızca Zıpla tuşu zıplatır, yanlışlıkla zıplamazsın.</small></span><input type="checkbox" id="oJup"></label>
       <label><span>Özel güçler<small>Kapalı: sadece futbol. Açık: ikinize de aynı hızda, yalnızca topa vurdukça dolar.</small></span><input type="checkbox" id="oPow"></label>
       <label><span>Büyük tuşlar</span><input type="checkbox" id="oBig"></label>
       <label><span>Fizik göstergesi<small>Maçta top hızı, falso, donma süresi ve rakibin kararı görünür.</small></span><input type="checkbox" id="oDbg"></label>
@@ -113,12 +114,12 @@
 
   <div id="over" hidden><p></p><button class="btn flat">Çık</button></div>
 </div>
-<script src="js/data.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/art.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/scene.js"></script>
-<script src="js/net.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/engine.js?v=2"></script>
+<script src="js/art.js?v=2"></script>
+<script src="js/sound.js?v=2"></script>
+<script src="js/scene.js?v=2"></script>
+<script src="js/net.js?v=2"></script>
+<script src="js/ui.js?v=2"></script>
 </body>
 </html>

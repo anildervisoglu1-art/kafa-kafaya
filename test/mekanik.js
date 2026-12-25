@@ -33,11 +33,14 @@ ok('Kafa/Ayak/Hız hiçbir oyuncuda 35 altına inmez',PLAYERS.every(p=>Math.min(
   const m=M('anil','anil',{powers:true}); m.f[0].x=150; m.f[1].x=W-150; run(m,3); const hit=m.stats[0].shots+m.stats[1].shots; ok('Güçler açıkken bile durarak dolmaz',hit===0&&m.f[0].power===0&&m.f[1].power===0,m.f[0].power+'/'+m.f[1].power);
   const a=M('kerem','kerem'),v=k=>['maxV','acc','jumpV','shot','headP','mass'].map(q=>a.f[k][q]).join(); a.score=[0,5]; a.time=10; ok('Aynı kart, aynı fizik: skor ve süre değiştirmez',v(0)===v(1)&&a.pressure(a.f[0])===a.pressure(a.f[1]),'eşit'); }
 { // kafa-ayak uyumu
-  const at=(bx,by,keys,n=40)=>{ const m=M(); const p=m.f[0],b=m.ball; p.x=560; m.f[1].x=1150; Object.assign(b,{x:p.x+bx,y:by,vx:0,vy:0}); const h=[]; for(let i=0;i<n;i++){ keys(p.in,i); m.step(STEP); for(const e of m.ev) if(e.s===0&&(e.t==='foot'||e.t==='head')) h.push(e.t); m.ev.length=0; } return h.join(); };
+  const at=(bx,by,keys,n=40)=>{ const m=M(); const p=m.f[0],b=m.ball; p.x=560; m.f[1].x=1150; Object.assign(b,{x:p.x+bx*PHY.BODY,y:Math.min(-BR,by*PHY.BODY),vx:0,vy:0}); const h=[]; for(let i=0;i<n;i++){ keys(p.in,i); m.step(STEP); for(const e of m.ev) if(e.s===0&&(e.t==='foot'||e.t==='head')) h.push(e.t); m.ev.length=0; } return h.join(); };
   ok('Yerdeki topa ayak vurur, kafa vuramaz',at(66,-18,i=>{i.foot=true;})==='foot'&&at(66,-18,i=>{i.head=true;})==='',at(66,-18,i=>{i.foot=true;}));
   ok('Baş hizasındaki topa kafa vurur',at(66,-105,i=>{i.head=true;},12)==='head',at(66,-105,i=>{i.head=true;},12));
   ok('Tam tepedeki topa kafa hemen vurur',at(8,-164,i=>{i.head=true;},4)==='head',at(8,-164,i=>{i.head=true;},4));
   ok('Kafa ve Ayak birlikte çalışmaz',at(70,-66,i=>{i.foot=i.head=true;})==='foot'&&at(70,-66,(i,n)=>{i.head=true;i.foot=n>1;})==='head','ilk basılan, tek vuruş'); }
+{ // top kafada seker
+  const j=v=>{ const m=M(); const p=m.f[0],b=m.ball; p.x=500; m.f[1].x=1150; Object.assign(b,{x:p.x+4,y:-260,vx:0,vy:0}); let n=0,top=0; for(let i=0;i<30;i++){ p.in.x=v; m.step(STEP); b.x=p.x+4; b.y=-260; b.vy=0; b.vx=p.vx; } m.ev.length=0; for(let i=0;i<360;i++){ p.in.x=v; m.step(STEP); n+=m.ev.filter(e=>e.t==='touch').length; m.ev.length=0; if(n===1) top=Math.min(top,b.y); if(b.y>-60) break; } return [n,top]; };
+  const a=j(0); ok('Top duran oyuncunun kafasında seker',a[0]>=2&&a[1]<-150,a[0]+' sekme, ilk tepe '+(-a[1]|0)+' px'); const k=j(.35); ok('Koşarken top kafayla birlikte gelir',k[0]>=2,k[0]+' sekme'); }
 { // hile denetimi: santradan ezber smaç ve kale önünde kafa spam'i
   const G=[1,2].map(l=>[.3,.45,.5,.55,.6,.65,.7].map(j=>{ let g=0; for(let i=0;i<90;i++){ const m=new Match(PLAYERS[i%10],by('kerem'),{seed:i}); m.ai[1]=new Brain(l); let T=0; while(T<4.5&&m.state!=='goal'){ const k=m.f[0].in,t=T-1.6; k.x=1; k.down=k.jump=k.head=t>j&&t<j+.25; m.step(STEP); T+=STEP; } if(m.state==='goal'&&m.lastGoal===0) g++; } return Math.round(g/.9); })); ok('Santradan ezber gol yok (7 zamanlama, Orta ve Zor)',Math.max(...G.flat())<=35,'%'+G.map(x=>x.join('/')).join(' | %')); }
 { // iki taraf aynı girdiyle aynı şeyi yapar
