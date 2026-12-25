@@ -6,7 +6,7 @@ const dk=(c,t)=>mix(c,'#1a0b20',t), lt=(c,t)=>mix(c,'#ffffff',t);
 
 const FACE='M-60,-34 C-62,-92 62,-98 68,-34 C71,-12 71,8 67,26 C62,56 42,88 12,90 C-18,90 -46,66 -56,30 Z';
 const HEADS={
-  burakcan:{ skin:'#f7d2b4', hair:'#4b2f20', eye:'#4f8a7d', brow:'#3a2417', nose:1.12, hook:1, ruddy:1, stub:'#a07a62', jaw:-3,
+  burakcan:{ skin:'#f7d2b4', hair:'#4b2f20', eye:'#4f8a7d', brow:'#3a2417', nose:1.2, hook:1, calm:1, stub:'#a07a62', jaw:-3,
     fade:'M-60,-40 C-66,-20 -62,0 -56,16 L-44,10 C-48,-12 -46,-30 -36,-50Z',
     front:'M68,-40 C80,-62 74,-84 58,-92 L56,-106 L38,-101 L28,-116 L10,-105 L-8,-116 L-22,-102 L-42,-104 L-50,-88 C-72,-76 -76,-42 -66,-6 L-56,2 C-54,-18 -48,-36 -36,-48 C-18,-54 -6,-60 6,-54 L20,-64 L32,-54 L46,-62 Z',
     lines:['M50,-72 C40,-90 24,-94 8,-92','M26,-72 C10,-88 -12,-90 -30,-82','M-6,-66 C-26,-76 -46,-66 -56,-42'] },
@@ -61,7 +61,6 @@ function drawHead(c,def,ex){ // ex: n normal, g diş sıkma, h sevinç, s sersem
   let g=c.createRadialGradient(34,-26,10,10,0,112); g.addColorStop(0,lt(skin,.28)); g.addColorStop(.45,skin); g.addColorStop(1,sh2); c.fillStyle=g; c.fillRect(-110,-110,220,220);
   P(c,'M-60,-30 C-44,20 -30,66 20,92 L-70,100 Z',sh+'99');           // ense gölgesi
   c.fillStyle='#ff6a4a30'; c.beginPath(); c.ellipse(-8,30,19,13,0,0,7); c.fill(); c.beginPath(); c.ellipse(58,28,10,12,0,0,7); c.fill();
-  if(h.ruddy){ c.fillStyle='#ff5a4a30'; c.beginPath(); c.ellipse(-10,28,24,16,0,0,7); c.fill(); }
   if(h.cheek){ c.strokeStyle=sh2+'88'; c.lineWidth=5; c.stroke(new Path2D('M-40,26 C-28,34 -18,44 -12,58')); }
   if(h.stub){ c.fillStyle=h.stub+'55'; c.beginPath(); c.moveTo(-60,14); c.bezierCurveTo(-30,24,-10,46,8,34); c.bezierCurveTo(24,28,44,28,56,36); c.lineTo(74,20); c.lineTo(60,100); c.lineTo(-60,100); c.fill(); }
   if(h.beard==='full'){ P(c,'M-60,4 C-46,20 -40,44 -18,40 C-6,30 4,26 20,28 C36,24 48,26 58,36 C64,32 68,22 72,10 L72,100 L-60,100Z',vgrad(c,10,92,lt(h.bcol,.08),dk(h.bcol,.4))); }
@@ -85,9 +84,8 @@ function drawHead(c,def,ex){ // ex: n normal, g diş sıkma, h sevinç, s sersem
     c.restore(); c.lineWidth=5/ez; c.strokeStyle=INK; c.stroke(e); c.restore();
   }
   // burun
-  if(h.hook){ // kemerli, uzun Karadeniz burnu
-    c.save(); c.translate(9,9); c.scale(.8,.8);
-    const d='M27,-12 C42,-20 58,-8 68,6 C74,14 90,22 88,34 C85,45 70,41 61,40 C50,48 32,45 32,34 C32,28 37,26 42,29'; const p=P(c,d+' C34,14 28,4 27,-12Z',vgrad(c,-14,44,lt(skin,.14),dk(skin,.08))); c.save(); c.clip(p); c.fillStyle='#ff5a4a3a'; c.beginPath(); c.ellipse(80,32,15,12,0,0,7); c.fill(); c.restore(); P(c,d,null,INK,5.5); P(c,'M58,39 C61,33 69,33 72,38',null,INK,4); c.fillStyle='#ffffff88'; c.beginPath(); c.ellipse(60,6,4,11,-.75,0,7); c.fill(); c.restore();
+  if(h.hook){ // hafif kemerli, düzgün burun
+    const n=h.nose, d='M4,-15 C10,-11 13,-3 15,5 C18,10 20,14 18,18 C14,24 -5,25 -9,17'; c.save(); c.translate(30,5); c.scale(n,n); P(c,'M2,-15 L4,-15 C10,-11 13,-3 15,5 C18,10 20,14 18,18 C14,24 -5,25 -9,17 C-10,12 -6,9 -3,10',lt(skin,.1)); P(c,d,null,INK,4.6); c.fillStyle='#ffffff77'; c.beginPath(); c.ellipse(8,4,3,6,-.25,0,7); c.fill(); c.restore();
   } else {  const n=h.nose; c.save(); c.translate(30,6); c.scale(n,n); P(c,'M2,-14 C6,0 14,8 13,16 C10,24 -6,23 -9,16 C-10,11 -6,9 -3,10',lt(skin,.1)); P(c,'M4,-12 C7,0 15,8 13,16 C10,24 -6,23 -9,16',null,INK,4.6); c.fillStyle='#ffffff66'; c.beginPath(); c.ellipse(5,8,3,5,0,0,7); c.fill(); c.restore(); }
   // kaşlar
   const br=dk(h.brow,.1);
@@ -103,7 +101,7 @@ function drawHead(c,def,ex){ // ex: n normal, g diş sıkma, h sevinç, s sersem
 }
 function mouth(c,h,ex,skin){
   const lip=h.lips?'#7a4334':dk(skin,.4), y=h.jaw||0;
-  c.save(); c.translate(h.hook?-9:0,y*.5+(h.hook?10:0));
+  c.save(); c.translate(0,y*.5+(h.hook?4:0));
   if(ex==='h'){ const p=P(c,'M-2,40 C14,48 40,46 56,38 C56,62 40,76 24,75 C10,74 0,60 -2,40Z','#5b0f1c',INK,5); c.save(); c.clip(p); c.fillStyle='#fff'; c.fillRect(-10,34,80,17); c.fillStyle='#f0607a'; c.beginPath(); c.ellipse(26,76,18,11,0,0,7); c.fill(); c.restore(); }
   else if(ex==='s'){ P(c,'M4,56 C12,46 20,62 28,52 C36,44 42,58 50,50',null,INK,6); }
   else if(ex==='g'){ const p=P(c,'M-2,46 C10,38 42,36 55,42 C60,52 56,64 48,66 C34,70 14,70 4,66 C-4,62 -6,54 -2,46Z','#fff',INK,5.5); c.save(); c.clip(p); c.strokeStyle='#9aa3b8'; c.lineWidth=3; for(let x=6;x<56;x+=10){ c.beginPath(); c.moveTo(x,34); c.lineTo(x,72); c.stroke(); } c.beginPath(); c.moveTo(-8,54); c.lineTo(62,53); c.stroke(); c.restore(); }
