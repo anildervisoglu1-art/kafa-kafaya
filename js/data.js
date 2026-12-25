@@ -53,12 +53,12 @@ const LADDER = ['bilal','anil','burak','arda','omer','kerem','cihad','taha','zub
 const POWER_MODES=[['3 hak','Maça 3 hakla başlarsın. Ne zaman istersen kullan.'],['Süreli','Maç boyunca belli aralıklarla hazır olur, 3 kez.'],['Dolan','Topa vurdukça dolar, en çok 3 kez.'],['Kapalı','Güç yok, sadece futbol.']];
 // Gol yazıları: özel gollerde "GOOOL!" yerine çıkar. a: altındaki açıklama, r: zorluk (Maçın golü bununla seçilir)
 const GOALS = {
-  kafa:{r:1,a:'Kafa golü',t:['KAFA ÇALIŞIYOR!','KAFAYI KULLANDI!','ÇİVİYİ ÇAKTI!']},
-  son:{r:2,a:'Son saniye golü',t:['UZATMAYI SEVMEZ!','SON ANDA YETİŞTİ!','IŞIKLARI KAPATTI!']},
-  vole:{r:4,a:'Havada vuruş',t:['YER ÇEKİMİ NEYMİŞ?','UÇTU VURDU!','HAVADAN TESLİM!']},
-  asirt:{r:5,a:'Aşırtma',t:['TEPEDEN BAKTI!','ŞAPKAYI TAKTI!','ÜST GEÇİT!']},
-  direk:{r:6,a:'Direkten içeri',t:['DİREK ASİST!','DİREK DE İSTEDİ!']},
-  uzak:{r:7,a:'Kendi sahasından',t:['UZAKTAN SEVGİLER!','KONUM ATTI!','KARGO GELDİ!']},
+  kafa:{r:1,a:'Kafa golü',t:['KAFAYI KULLANDI!']},
+  son:{r:2,a:'Son saniye golü',t:['GOOOL!']},
+  vole:{r:4,a:'Havada vuruş',t:['UÇTU VURDU!']},
+  asirt:{r:5,a:'Aşırtma',t:['ŞAPKAYI TAKTI!']},
+  direk:{r:6,a:'Direkten içeri',t:['GOOOL!']},
+  uzak:{r:7,a:'Kendi sahasından',t:['UZAKTAN SEVGİLER!']},
   ters:{r:3,t:['SAĞIN SOLUN ŞAŞTI!']}, hayalet:{r:3,t:['KİM ATTI BUNU?']}, panzer:{r:3,t:['PANZER GEÇTİ!']}, buz:{r:3,t:['BUZ GİBİ GOL!']}, turbo:{r:3,t:['FRENİ PATLADI!']},
   dozer:{r:3,t:['DOZER GEÇTİ!']}, duvar:{r:3,t:['BETON GİBİ GOL!']}, sakla:{r:3,t:['TOP BENDE KALSIN!']}, fuze:{r:3,t:['FÜZE YOLUNU BULDU!']}, adres:{r:3,t:['KAPIYA TESLİM!']}
 };
