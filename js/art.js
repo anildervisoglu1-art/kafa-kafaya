@@ -172,9 +172,6 @@ function buildStage(viewH,groundY,scale){
   c=mkc(); c.strokeStyle='rgba(205,215,245,.13)'; c.lineWidth=1.4; c.beginPath(); for(let x=-PAD-300;x<W+PAD;x+=19){ c.moveTo(x,hz-140); c.lineTo(x+160,hz+6); c.moveTo(x+160,hz-140); c.lineTo(x,hz+6); } c.save(); c.beginPath(); c.rect(-PAD,hz-140,w,146); c.clip(); c.beginPath(); for(let x=-PAD-300;x<W+PAD+300;x+=19){ c.moveTo(x,hz-140); c.lineTo(x+160,hz+20); c.moveTo(x+160,hz-140); c.lineTo(x,hz+20); } c.stroke(); c.restore();
   c.fillStyle='#8e98bd'; c.fillRect(-PAD,hz-143,w,5); for(let x=0;x<=W;x+=160){ c.fillStyle='#59628a'; c.fillRect(x-3,hz-150,6,152); c.fillStyle='#aab3d6'; c.fillRect(x-3,hz-150,2,152); }
   for(let k=0;k<4;k++){ const a=k*320,b=a+320; c.strokeStyle='#120c28'; c.lineWidth=2.5; c.beginPath(); c.moveTo(a,hz-150); c.quadraticCurveTo((a+b)/2,hz-112,b,hz-150); c.stroke(); for(let i=1;i<10;i++){ const t=i/10,x=a+320*t,y=hz-150+76*t*(1-t)+3; const col=['#ffd447','#ff5a4a','#4ac3ff','#6cf07a'][i%4]; const g=c.createRadialGradient(x,y,1,x,y,15); g.addColorStop(0,col); g.addColorStop(.25,col+'66'); g.addColorStop(1,col+'00'); c.fillStyle=g; c.fillRect(x-15,y-15,30,30); } }
-  // reklamlar: iki kale arasına dördü tam sığar, kenarlarda tekrar eder
-  const ads=[['KÂĞITSIZ BANKACILIK','#0d86c8','#ffffff'],['QBR','#6d28b8','#ffe04a'],['ONAYYY VARRR','#15902a','#fff6c8'],['PSM MUTABAKAT','#c81d14','#ffffff']];
-  const aw=(W-GOAL_X*2)/4; for(let i=-1;i<5;i++){ const [t,bg,fg]=ads[(i+4)%4], x=GOAL_X+i*aw; c.fillStyle='#0c0820'; c.fillRect(x,hz-34,aw,44); c.fillStyle=vgrad(c,hz-30,hz+4,lt(bg,.12),dk(bg,.2)); c.fillRect(x+3,hz-31,aw-6,34); if(i<0||i>3) continue; c.fillStyle=fg; let fs=27; c.font=`italic 800 ${fs}px "Barlow Condensed",sans-serif`; while(c.measureText(t).width>aw-26) c.font=`italic 800 ${--fs}px "Barlow Condensed",sans-serif`; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x+aw/2,hz-13); }
   // 5 çim
   c=mkc(); c.fillStyle=vgrad(c,hz,viewH,'#2fa84a','#0f5a30'); c.fillRect(-PAD,hz+6,w,viewH-hz);
   const vp=x=>(x-W/2); const far=.8; for(let i=-8;i<8;i++) if(i%2===0){ const a=i*92,b=a+92; c.fillStyle='rgba(190,255,140,.13)'; c.beginPath(); c.moveTo(W/2+a*far,hz+6); c.lineTo(W/2+b*far,hz+6); c.lineTo(W/2+b*1.45,viewH); c.lineTo(W/2+a*1.45,viewH); c.fill(); }
@@ -189,6 +186,12 @@ function buildStage(viewH,groundY,scale){
   c.fillStyle=vgrad(c,groundY+36,viewH,'rgba(8,10,34,0)','rgba(8,10,34,.72)'); c.fillRect(-PAD,groundY+36,w,viewH);
   return L;
 }
+// Reklam panoları: iki kale arasında 4 göz. Uzun yazı iki göz kaplar; dizilişler sırayla döner.
+const ADS={kb:['KÂĞITSIZ BANKACILIK','#0d86c8','#ffffff'],qbr:['QBR','#6d28b8','#ffe04a'],on:['ONAYYY VARRR','#15902a','#fff6c8'],psm:['PSM MUTABAKAT','#c81d14','#ffffff'],sube:['ŞUBE KOORDİNASYON VE İŞ GELİŞTİRME','#ffc425','#3a1600',2],vibe:['VIBE CODING','#101426','#5dffb0']};
+const AD_SETS=[['kb','sube','vibe'],['psm','vibe','on','qbr'],['sube','kb','on'],['vibe','psm','sube'],['qbr','on','kb','psm'],['on','sube','qbr']];
+const AD_W=(W-GOAL_X*2)/4;
+function adSprite(k){ const id='ad'+k; if(sprites[id]) return sprites[id]; const [t,bg,fg,n=1]=ADS[k],w=AD_W*n,cv=document.createElement('canvas'); cv.width=w*2; cv.height=80; const c=cv.getContext('2d'); c.scale(2,2);
+  c.fillStyle='#0c0820'; c.fillRect(0,0,w,40); c.fillStyle=vgrad(c,3,37,lt(bg,.12),dk(bg,.2)); c.fillRect(3,3,w-6,34); c.fillStyle=fg; let fs=28; const f=()=>c.font=`italic 800 ${fs}px "Barlow Condensed",sans-serif`; f(); while(c.measureText(t).width>w-26){ fs--; f(); } c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,w/2,21); return sprites[id]=cv; }
 function goalSprite(front){ // sol kale; sağ kale aynalanır. Direkler dik, üst direk düz. arka: file, ön: direkler
   const k='goal'+front; if(sprites[k]) return sprites[k];
   const cv=document.createElement('canvas'); cv.width=360; cv.height=600; const c=cv.getContext('2d'); c.scale(2,2); c.translate(20,260); // (0,0)=dış alt köşe zemin

@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://anildervisoglu1-art.github.io/kafa-kafaya/kapak.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <div id="stage">
@@ -56,6 +56,14 @@
     </nav>
   </section>
 
+  <section class="scr pan" id="ctlsel" hidden>
+    <header><h2>Zıplama nerede olsun?</h2><span>Sonra Ayarlardan değiştirebilirsin</span></header>
+    <div class="two">
+      <div class="box"><h3>Joystick'te</h3><p>Sol elinle koşar, yukarı itince zıplarsın. Sağda yalnızca Kafa ve Ayak olur.</p><button class="btn big" id="cJoy">Joystick</button></div>
+      <div class="box"><h3>Sağda tuş</h3><p>Joystick yalnızca koşturur. Zıplamak için sağdaki Zıpla tuşuna basarsın.</p><button class="btn big blue" id="cBtn">Zıpla tuşu</button></div>
+    </div>
+  </section>
+
   <section class="scr" id="pick" hidden>
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pTitle">Karakterini seç</h2><span id="pInfo"></span></header>
     <div class="cols">
@@ -64,6 +72,7 @@
         <div class="grid" id="grid"></div>
         <div class="cmp" id="pCmp"></div>
         <div class="seg" id="lvl" role="radiogroup" aria-label="Zorluk"><button data-l="0">Kolay</button><button data-l="1">Orta</button><button data-l="2">Zor</button></div>
+        <div class="seg" id="pwr" role="radiogroup" aria-label="Güç düzeni"></div>
         <div id="path"></div>
         <button class="btn big" id="pGo">Maça çık</button>
       </div>
@@ -84,10 +93,10 @@
   <section class="scr pan" id="how" hidden>
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Nasıl oynanır</h2></header>
     <div class="how">
-      <div><h3>Joystick ve Zıpla</h3><p>Joystick sağa sola koşturur. <b>Zıpla</b> tuşu sağda: kısa dokunuş alçak, uzun basış yüksek zıplatır. Bilgisayarda ok tuşları.</p></div>
+      <div><h3>Joystick</h3><p>Sağa sola it, koş. <b>Yukarı</b> itince zıplar; kısa itiş alçak, uzun itiş yüksek zıplatır. İstersen Ayarlardan zıplamayı sağdaki tuşa al. Bilgisayarda ok tuşları.</p></div>
       <div><h3>Ayak</h3><p>Alçak ve sert şut. <b>Havada</b> basarsan vole. Joystick <b>aşağıdayken</b> basarsan rakibin üstünden aşırtma olur. Klavyede X.</p></div>
       <div><h3>Kafa</h3><p>Topu yüksek yayla ileri atar. Tuşa basmazsan top kafanda seker. Havadayken joystick <b>aşağıdaysa</b> smaç vurur. Klavyede Z.</p></div>
-      <div><h3>Eşit maç</h3><p>İki tarafa da aynı kurallar işler, kimse durup dururken güç kazanmaz. Fark yalnızca kart puanları ve senin oyunundur. Özel güçler kapalı gelir, istersen Ayarlardan açarsın.</p></div>
+      <div><h3>Özel güç</h3><p>Her karakterin gücü farklı. Düzeni seçerken belirlersin: <b>3 hak</b>, <b>Süreli</b> ya da <b>Dolan</b>. Üçünde de maçta en çok 3 kullanım var, arada 10 saniye beklenir. Tuştaki noktalar kalan hakkın.</p></div>
       <div><h3>Kart puanları</h3><p>Hız koşuyu, Dayanıklılık yeşil çubuğu, Bitiricilik isabeti, Oyun Görüşü topun yolunu gösteren noktaları belirler. Kafa, Ayak ve Hız rozetleri bu puanlardan hesaplanır.</p></div>
       <div><h3>Tam isabet</h3><p>Topa tam ortasından vurursan sarı halka çıkar ve şut sertleşir. Maç 1.30 dakika; berabere biterse 15 saniyelik altın gol.</p></div>
     </div>
@@ -97,8 +106,7 @@
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="sT">Ayarlar</h2></header>
     <div class="opts">
       <label><span>Ses</span><input type="checkbox" id="oSnd"></label>
-      <label><span>Joystick yukarı da zıplatsın<small>Kapalıyken yalnızca Zıpla tuşu zıplatır, yanlışlıkla zıplamazsın.</small></span><input type="checkbox" id="oJup"></label>
-      <label><span>Özel güçler<small>Kapalı: sadece futbol. Açık: ikinize de aynı hızda, yalnızca topa vurdukça dolar.</small></span><input type="checkbox" id="oPow"></label>
+      <label><span>Zıplama sağda tuş olsun<small>Kapalıyken joystick'i yukarı itince zıplarsın.</small></span><input type="checkbox" id="oJb"></label>
       <label><span>Büyük tuşlar</span><input type="checkbox" id="oBig"></label>
       <label><span>Fizik göstergesi<small>Maçta top hızı, falso, donma süresi ve rakibin kararı görünür.</small></span><input type="checkbox" id="oDbg"></label>
     </div>
@@ -114,12 +122,12 @@
 
   <div id="over" hidden><p></p><button class="btn flat">Çık</button></div>
 </div>
-<script src="js/data.js?v=3"></script>
-<script src="js/engine.js?v=3"></script>
-<script src="js/art.js?v=3"></script>
-<script src="js/sound.js?v=3"></script>
-<script src="js/scene.js?v=3"></script>
-<script src="js/net.js?v=3"></script>
-<script src="js/ui.js?v=3"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/engine.js?v=4"></script>
+<script src="js/art.js?v=4"></script>
+<script src="js/sound.js?v=4"></script>
+<script src="js/scene.js?v=4"></script>
+<script src="js/net.js?v=4"></script>
+<script src="js/ui.js?v=4"></script>
 </body>
 </html>
