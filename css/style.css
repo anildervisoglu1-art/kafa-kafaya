@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe04a;outline-offse
 #toast{position:absolute;left:50%;top:27%;transform:translateX(-50%);font-style:italic;font-weight:800;font-size:calc(var(--u)*9);-webkit-text-stroke:calc(var(--u)*1.8) var(--ink);paint-order:stroke fill;color:#ffe04a;opacity:0;white-space:nowrap}#toast.on{animation:ts 1.5s both}@keyframes ts{0%{opacity:0;transform:translateX(-50%) scale(.5)}12%{opacity:1;transform:translateX(-50%) scale(1.12)}20%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 
 /* kontroller: çim şeridinin içinde kalır, oyuncuların önüne geçmez */
-#ctl{position:absolute;inset:0;pointer-events:none;--k:46px;--strip:104px;--j:calc(var(--strip) - 8px)}
+#ctl{position:absolute;inset:0;pointer-events:none;--k:46px;--strip:104px;--j:min(calc(var(--strip) - 8px),128px);--in:calc(var(--u)*7);--up:10px}
 #joyZone{position:absolute;left:0;bottom:0;width:46%;height:74%;pointer-events:auto;touch-action:none}
 #joy{position:absolute;width:var(--j);height:var(--j);left:calc(var(--u)*4);bottom:4px;border-radius:50%;background:rgba(18,11,48,.3);border:2px solid rgba(255,255,255,.35);opacity:.78}
 #joy i{position:absolute;width:0;height:0;border:calc(var(--u)*1.5) solid transparent;opacity:.75}#joy .up{left:50%;top:4%;margin-left:calc(var(--u)*-1.5);border-bottom-color:#ffe04a;border-top:0}#joy .dn{left:50%;bottom:4%;margin-left:calc(var(--u)*-1.5);border-top-color:#fff;border-bottom:0}#joy .lf{left:4%;top:50%;margin-top:calc(var(--u)*-1.5);border-right-color:#fff;border-left:0}#joy .rt{right:4%;top:50%;margin-top:calc(var(--u)*-1.5);border-left-color:#fff;border-right:0}
@@ -124,3 +124,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe04a;outline-offse
 @container (max-height:372px){#pick .grid button{max-height:33px}.ch small{display:none!important}}@container (max-height:345px){#pick .cmp{display:none}#pick .grid button{max-height:40px}}
 *{touch-action:none;-webkit-tap-highlight-color:transparent}
 img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
+/* tuş boyu ve yeri ayardan seçilir */
+#ctl[data-size="0"]{--up:4px}#ctl[data-pos="0"]{--in:calc(var(--u)*2.5)}#ctl[data-pos="2"]{--in:calc(var(--u)*15)}
+#kFoot,#kHead{width:calc(var(--k)*1.45);right:var(--in);border-radius:24px}#kFoot{bottom:var(--up)}#kHead{bottom:calc(var(--up) + var(--k) + 6px)}
+#kJump{right:calc(var(--in) + var(--u)*3 + var(--k)*1.45)}#kPow,#ctl.jj #kPow{right:calc(var(--in) + var(--u)*3 + var(--k)*1.45)}#ctl:not(.jj) #kPow{right:calc(var(--in) + var(--u)*6 + var(--k)*2.85)}
+.fs svg{fill:none!important;stroke:#143a0a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.fs .b,.fs.in .a{display:none}.fs.in .b{display:inline}
+#gFull{position:absolute;left:calc(var(--u)*5 + max(44px,var(--u)*11));top:calc(var(--u)*2.5);pointer-events:auto}#bFull{position:absolute;right:calc(var(--u)*5);top:calc(var(--u)*3);z-index:2}
+.ovl{position:absolute;inset:0;background:rgba(18,11,48,.95);display:grid;place-content:center;justify-items:center;gap:14px;font-size:max(17px,calc(var(--u)*5));line-height:1.45;z-index:10;padding:0 8%}.ovl p{margin:0}.ovl[hidden],.fs[hidden]{display:none}
+.sg{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#251a55;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1) calc(var(--u)*1.5) calc(var(--u)*1) calc(var(--u)*3);font-weight:600;font-size:max(16px,calc(var(--u)*4.4))}.sg .seg{flex:1;max-width:72%}#sets .sg .seg button{min-height:max(34px,calc(var(--u)*8.5));font-size:max(14px,calc(var(--u)*3.8));padding:0 4px;white-space:nowrap}

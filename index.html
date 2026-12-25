@@ -10,6 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kafa Kafaya">
+<link rel="manifest" href="oyun.webmanifest">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta property="og:title" content="Kafa Kafaya">
@@ -17,7 +18,7 @@
 <meta property="og:image" content="https://anildervisoglu1-art.github.io/kafa-kafaya/kapak.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 <div id="stage">
@@ -26,6 +27,7 @@
 
   <div id="hud" hidden>
     <button class="rnd" id="bPause" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM14 4h4v16h-4z"/></svg></button>
+    <button class="rnd fs" id="gFull" aria-label="Tam ekran" hidden><svg viewBox="0 0 24 24"><path class="a" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="b" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
     <div id="sb">
       <div class="side l"><div class="nm"><b></b></div><div class="bar pw"><i></i></div><div class="bar st"><i></i></div></div>
       <canvas class="face" width="160" height="160"></canvas>
@@ -47,6 +49,7 @@
   </div>
 
   <section class="scr" id="home">
+    <button class="rnd fs" id="bFull" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path class="a" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="b" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
     <div class="logo"><h1>Kafa<br>Kafaya</h1><p>Halı saha kadrosu sahada</p></div>
     <nav class="menu">
       <button class="btn big" id="hQuick">Hızlı maç</button>
@@ -107,7 +110,8 @@
     <div class="opts">
       <label><span>Ses</span><input type="checkbox" id="oSnd"></label>
       <label><span>Zıplama sağda tuş olsun<small>Kapalıyken joystick'i yukarı itince zıplarsın.</small></span><input type="checkbox" id="oJb"></label>
-      <label><span>Büyük tuşlar</span><input type="checkbox" id="oBig"></label>
+      <div class="sg"><span>Tuş boyu</span><div class="seg" id="oSize"></div></div>
+      <div class="sg"><span>Tuş yeri</span><div class="seg" id="oPos"></div></div>
       <label><span>Fizik göstergesi<small>Maçta top hızı, falso, donma süresi ve rakibin kararı görünür.</small></span><input type="checkbox" id="oDbg"></label>
     </div>
     <div class="row pz" id="pzRow" hidden><button class="btn big" id="zGo">Devam et</button><button class="btn flat" id="zQuit">Maçtan çık</button></div>
@@ -120,14 +124,15 @@
     <p id="eN"></p>
   </section>
 
+  <div id="fsTip" class="ovl" hidden><p><b>iPhone'da tam ekran</b><br>1. Oyunu Safari'de aç, <b>Paylaş</b> düğmesine bas.<br>2. <b>Ana Ekrana Ekle</b>'yi seç.<br>3. Oyunu ana ekrandaki simgesinden aç. Adres çubuğu olmadan gelir.</p><button class="btn big">Tamam</button></div>
   <div id="over" hidden><p></p><button class="btn flat">Çık</button></div>
 </div>
-<script src="js/data.js?v=12"></script>
-<script src="js/engine.js?v=12"></script>
-<script src="js/art.js?v=12"></script>
-<script src="js/sound.js?v=12"></script>
-<script src="js/scene.js?v=12"></script>
-<script src="js/net.js?v=12"></script>
-<script src="js/ui.js?v=12"></script>
+<script src="js/data.js?v=13"></script>
+<script src="js/engine.js?v=13"></script>
+<script src="js/art.js?v=13"></script>
+<script src="js/sound.js?v=13"></script>
+<script src="js/scene.js?v=13"></script>
+<script src="js/net.js?v=13"></script>
+<script src="js/ui.js?v=13"></script>
 </body>
 </html>

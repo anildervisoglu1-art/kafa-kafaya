@@ -2,9 +2,9 @@
 const FX_COL={panzer:['#ff5a1e','#ffd23c'],fuze:['#22c3ff','#ff8a2a'],adres:['#9a5bff','#ffe28a']};
 class Scene{
   constructor(cv){ this.cv=cv; this.c=cv.getContext('2d',{alpha:false}); this.parts=[]; this.trail=[]; this.shake=0; this.flash=0; this.ex=0; this.cam=0; this.t=0; this.banner=null; this.goalA=null; this.expr=[0,0]; this.sw=[{k:0,h:0},{k:0,h:0}]; this.me=0; this.off=[[0,0],[0,0],[0,0]]; this.rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }
-  resize(w,h,big){ // alt şerit iki tuşu üst üste alacak kadar yüksek; tuşlar sahaya ve kaleye taşmaz
-    const d=Math.min(window.devicePixelRatio||1,2),k=clamp(h*(big?.134:.118),42,big?100:88),need=2*k+12; this.k=k; this.w=w; this.h=h;
-    const sc=Math.min(w/W,(h-need)/(30-CEIL-18)); this.sc=sc; this.S=sc*d; this.vh=h/sc; this.vw=w/sc; this.gy=this.vh-need/sc-30; this.strip=need; this.cv.width=Math.round(w*d); this.cv.height=Math.round(h*d); this.build(); }
+  resize(w,h,size=1){ // alt şerit iki tuşu üst üste alacak kadar yüksek; tuşlar sahaya ve kaleye taşmaz
+    const d=Math.min(window.devicePixelRatio||1,2),k=clamp(h*[.12,.146,.165][size],[42,46,50][size],104),need=2*k+[12,26,26][size]; this.k=k; this.w=w; this.h=h;
+    const sc=Math.min(w/W,(h-need)/(30-CEIL-70)); this.sc=sc; this.S=sc*d; this.vh=h/sc; this.vw=w/sc; this.gy=this.vh-need/sc-30; this.strip=need; this.cv.width=Math.round(w*d); this.cv.height=Math.round(h*d); this.build(); }
   build(){ for(const k in ADS) delete sprites['ad'+k]; this.layers=buildStage(this.vh,this.gy,Math.min(this.S,1.7)); }
   reset(){ this.parts=[]; this.trail=[]; this.banner=null; this.goalA=null; this.expr=[0,0]; this.sw=[{k:0,h:0},{k:0,h:0}]; this.off=[[0,0],[0,0],[0,0]]; this.shake=0; this.flash=0; }
   add(o){ if(this.parts.length<260) this.parts.push(Object.assign({x:0,y:0,vx:0,vy:0,g:0,l:.5,t:0,r:5,c:'#fff',k:'dot',a:0,va:0},o)); }
@@ -64,7 +64,7 @@ class Scene{
     const front=m.f[0].kT>=0||m.f[0].hT>=0?[1,0]:[0,1]; for(const i of front) this.fighter(m,m.f[i],dt,o);
     this.ball(m,bx,by,dt);
     dg(gf);
-    this.particles(dt);
+    this.ballMark(b); this.particles(dt);
     if(m.state==='kick'){ c.globalAlpha=.5+.5*Math.sin(this.t*14); c.fillStyle='#ffe04a'; c.beginPath(); c.moveTo(W/2-16,-298); c.lineTo(W/2+16,-298); c.lineTo(W/2,-278); c.fill(); c.globalAlpha=1; }
     c.setTransform(S,0,0,S,ox*S,0);
     if(ox>PAD) c.restore(), c.setTransform(S,0,0,S,ox*S,0);
@@ -120,6 +120,7 @@ class Scene{
     }
     const R=BR*1.14; c.save(); c.translate(x,y); c.rotate(b.rot); c.drawImage(ballSprite(),-R,-R,2*R,2*R); c.restore(); c.drawImage(ballShade(),x-R,y-R,2*R,2*R);
   }
+  ballMark(b){ const lim=26-this.gy; if(b.y>lim-14) return; const c=this.c,x=clamp(b.x,30,W-30),y=lim+16; c.save(); c.translate(x,y); c.fillStyle='#ffe04a'; c.strokeStyle=INK; c.lineWidth=5; c.lineJoin='round'; c.beginPath(); c.moveTo(0,-14); c.lineTo(15,10); c.lineTo(-15,10); c.closePath(); c.stroke(); c.fill(); c.restore(); } // top ekranın üstüne çıkınca yerini gösterir
   particles(dt){ const c=this.c; this.parts=this.parts.filter(q=>{ q.t+=dt; if(q.t>=q.l) return false; q.vy+=q.g*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.a+=q.va*dt; if(q.y>4&&q.k!=='ring'&&q.g>0){ q.y=4; q.vy*=-.3; q.vx*=.6; } const k=1-q.t/q.l; c.globalAlpha=Math.min(1,k*1.6); c.fillStyle=q.c;
       if(q.k==='ring'){ c.strokeStyle=q.c; c.lineWidth=9*k; c.beginPath(); c.arc(q.x,q.y,q.r*(1-k*k)+6,0,7); c.stroke(); }
       else if(q.k==='spark'){ c.strokeStyle=q.c; c.lineWidth=3.5*k; c.beginPath(); c.moveTo(q.x,q.y); c.lineTo(q.x-q.vx*.035,q.y-q.vy*.035); c.stroke(); }

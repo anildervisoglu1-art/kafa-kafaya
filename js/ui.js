@@ -2,13 +2,13 @@
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], by=id=>PLAYERS.find(p=>p.id===id);
 const store={get(k,d){ try{ const v=localStorage.getItem('kk.'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },set(k,v){ try{ localStorage.setItem('kk.'+k,JSON.stringify(v)); }catch(e){} }};
-const opt=Object.assign({snd:true,jb:false,big:false,dbg:false,pm:0},store.get('opt',{}));
+const opt=Object.assign({snd:true,jb:false,size:1,pos:1,dbg:false,pm:0},store.get('opt',{}));
 const A={scr:'home',mode:'quick',me:by(store.get('me','anil'))||PLAYERS[0],opp:by('bilal'),level:store.get('lvl',1),act:0,m:null,live:false,paused:false,lad:store.get('lad',0),side:0};
 const stage=$('#stage'), scene=new Scene($('#cv'));
 
 /* --- Sahne boyutu: dokunmatik cihaz dikeyse oyunu yan çevir --- */
 let rot=false,SW=0,SH=0;
-function layout(){ const w=innerWidth,h=innerHeight,was=rot; rot=h>w&&matchMedia('(pointer:coarse)').matches; SW=rot?h:w; SH=rot?w:h; stage.style.width=SW+'px'; stage.style.height=SH+'px'; stage.style.transform=rot?`translateX(${w}px) rotate(90deg)`:'none'; scene.resize(SW,SH,opt.big); $('#ctl').style.setProperty('--k',scene.k+'px'); $('#ctl').style.setProperty('--strip',scene.strip+'px'); if(was!==rot) relAll(); }
+function layout(){ const w=innerWidth,h=innerHeight,was=rot; rot=h>w&&matchMedia('(pointer:coarse)').matches; SW=rot?h:w; SH=rot?w:h; stage.style.width=SW+'px'; stage.style.height=SH+'px'; stage.style.transform=rot?`translateX(${w}px) rotate(90deg)`:'none'; scene.resize(SW,SH,opt.size); $('#ctl').dataset.pos=opt.pos; $('#ctl').dataset.size=opt.size; $('#ctl').style.setProperty('--k',scene.k+'px'); $('#ctl').style.setProperty('--strip',scene.strip+'px'); if(was!==rot) relAll(); }
 const loc=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
 let rz; const relay=()=>{ clearTimeout(rz); rz=setTimeout(layout,80); }; addEventListener('resize',relay); addEventListener('orientationchange',()=>{ relay(); setTimeout(layout,450); });
 
@@ -55,9 +55,22 @@ tap($('#hHow'),()=>show('how')); tap($('#hSet'),()=>{ openSets(false); }); tap($
 $$('.back').forEach(b=>tap(b,()=>{ if(A.scr==='sets'&&A.live){ resume(); return; } if(A.mode==='online'&&O.c){ quitOnline(); leave(); return; } O.tok++; show('home'); }));
 
 /* --- Ayarlar / duraklatma --- */
-function openSets(p){ $('#sT').textContent=p?'Mola':'Ayarlar'; $('#pzRow').hidden=!p; $('#oSnd').checked=opt.snd; $('#oJb').checked=opt.jb; $('#oBig').checked=opt.big; $('#oDbg').checked=opt.dbg; show('sets'); }
+function openSets(p){ $('#sT').textContent=p?'Mola':'Ayarlar'; $('#pzRow').hidden=!p; $('#oSnd').checked=opt.snd; $('#oJb').checked=opt.jb; segs(); $('#oDbg').checked=opt.dbg; show('sets'); }
 const applyOpt=()=>{ store.set('opt',opt); Snd.set(opt.snd); $('#joy .up').hidden=opt.jb; $('#kJump').hidden=!opt.jb; $('#ctl').classList.toggle('jj',!opt.jb); $('#dbg').hidden=!opt.dbg; };
-for(const [i,k] of [['#oSnd','snd'],['#oJb','jb'],['#oBig','big'],['#oDbg','dbg']]) $(i).addEventListener('change',e=>{ opt[k]=e.target.checked; applyOpt(); if(k==='big') layout(); });
+for(const [i,k] of [['#oSnd','snd'],['#oJb','jb'],['#oDbg','dbg']]) $(i).addEventListener('change',e=>{ opt[k]=e.target.checked; applyOpt(); });
+const SEG={size:['#oSize',['Küçük','Büyük','Çok büyük']],pos:['#oPos',['Kenarda','İçeride','Daha içeride']]};
+const segs=()=>{ for(const k in SEG) $$(SEG[k][0]+' button').forEach((b,i)=>{ b.classList.toggle('on',i===opt[k]); b.setAttribute('aria-pressed',i===opt[k]); }); };
+for(const k in SEG) SEG[k][1].forEach((t,i)=>{ const b=document.createElement('button'); b.textContent=t; $(SEG[k][0]).append(b); tap(b,()=>{ opt[k]=i; applyOpt(); layout(); segs(); }); });
+/* Tam ekran: tarayıcı izin veriyorsa doğrudan; iPhone'da yalnızca Ana Ekran'a eklenince olur */
+const root=document.documentElement, fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement, fsReq=root.requestFullscreen||root.webkitRequestFullscreen, fsCan=!!fsReq&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const alone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||(matchMedia('(display-mode:fullscreen)').matches&&!fsEl());
+async function full(){
+  if(!fsCan){ $('#fsTip').hidden=false; return; }
+  try{ if(fsEl()){ await (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; } await fsReq.call(root); try{ await screen.orientation.lock('landscape'); }catch(e){} }
+  catch(e){ if(A.scr!=='game') $('#fsTip').hidden=false; } }
+const fsShow=()=>{ $('#bFull').hidden=alone; $('#gFull').hidden=alone||!fsCan; $$('.fs').forEach(b=>b.classList.toggle('in',!!fsEl())); relay(); };
+for(const t of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(t,fsShow);
+tap($('#bFull'),full); tap($('#gFull'),full); tap($('#fsTip button'),()=>{ $('#fsTip').hidden=true; }); fsShow();
 function pause(){ if(A.scr!=='game'||!A.live) return; if(A.mode!=='online') A.paused=true; openSets(true); Snd.amb(0); }
 function resume(){ A.paused=false; show('game'); last=performance.now(); }
 $('#bPause').addEventListener('pointerup',e=>{ e.preventDefault(); Snd.init(); Snd.ui(); setTimeout(pause); }); tap($('#zGo'),resume); tap($('#zQuit'),()=>{ if(A.mode==='online') quitOnline(); leave(); });
@@ -112,7 +125,7 @@ let H={}; const setT=(k,sel,v)=>{ if(H[k]!==v){ H[k]=v; $(sel).textContent=v; } 
 const bars=$$('.bar.pw i,.bar.st i'), pw=[bars[0],bars[2]], sb=[bars[1],bars[3]];
 function hud(m){ const me=m.f[A.side];
   if(m.o.powers){ const n=m.left(me); if(H.left!==n){ H.left=n; $$('#kPow span i').forEach((e,i)=>e.className=i<n?'':'x'); $('#kPow').classList.toggle('bos',n===0); } } // kalan hak
-  const k=scene.S/Math.min(devicePixelRatio||1,2),sbE=$('#sb'),under=m.state!=='goal'&&(scene.gy+m.ball.y)*k<sbE.offsetHeight+18&&Math.abs(m.ball.x-W/2)*k<sbE.offsetWidth/2+14; if(H.u!==under){ H.u=under; sbE.style.opacity=under?.35:1; } // top tabelanın arkasındaysa tabela saydamlaşır
+  const k=scene.S/Math.min(devicePixelRatio||1,2),sbE=$('#sb'),under=m.state==='play'&&(scene.gy+m.ball.y)*k<sbE.offsetHeight+18&&Math.abs(m.ball.x-W/2)*k<sbE.offsetWidth/2+14; if(H.u!==under){ H.u=under; sbE.style.opacity=under?.35:1; } // top tabelanın arkasındaysa tabela saydamlaşır
   const arm=me.armed>0; if(H.arm!==arm){ H.arm=arm; for(const q of ['#kHead','#kFoot']){ $(q).classList.toggle('arm',arm); $(q).style.setProperty('--c',me.def.col); } }
   [me.hCd/.42,me.kCd/.34].forEach((v,i)=>{ v=Math.max(0,Math.min(1,v)); const q=Math.round(v*25)/25; if(H['c'+i]!==q){ H['c'+i]=q; ring[i].style.strokeDashoffset=q; ring[i].style.opacity=q>0?1:0; } }); setT('a','#s0',m.score[0]); setT('b','#s1',m.score[1]); const t=Math.ceil(m.time),tx=`${t/60|0}:${String(t%60).padStart(2,'0')}`; if(H.t!==tx){ $('#tm').textContent=H.t=tx; $('#tm').className=m.isGolden?'gold':t<=15?'hot':''; }
   m.f.forEach((p,i)=>{ const P=Math.round(p.power*50)/50,S=Math.round(p.stam*50)/50; if(H['p'+i]!==P){ H['p'+i]=P; pw[i].style.transform=`scaleX(${P})`; pw[i].parentNode.classList.toggle('full',P>=1); if(i===A.side){ const k=$('#kPow'); k.style.setProperty('--p',P); k.classList.toggle('rdy',p.power>=1); } } if(H['s'+i]!==S){ H['s'+i]=S; sb[i].style.transform=`scaleX(${S})`; sb[i].parentNode.classList.toggle('low',S<.3); } }); }
