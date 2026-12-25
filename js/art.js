@@ -84,9 +84,8 @@ function drawHead(c,def,ex){ // ex: n normal, g diş sıkma, h sevinç, s sersem
     c.restore(); c.lineWidth=5/ez; c.strokeStyle=INK; c.stroke(e); c.restore();
   }
   // burun
-  if(h.hook){ // Fatih burnu: ince, uzun, kemerli; ucu aşağı iner
-    c.save(); c.translate(-6,0);
-    const d='M31,-17 C42,-15 52,-4 56,8 C59,18 64,29 60,41 C54,42 50,35 44,34 C38,38 27,36 27,27'; P(c,d+' C30,20 34,16 33,6 C32,-4 29,-10 31,-17Z',vgrad(c,-16,42,lt(skin,.12),dk(skin,.05))); P(c,d,null,INK,5); P(c,'M39,30 C42,27 46,28 48,32',null,INK,3.5); c.fillStyle='#ffffff88'; c.beginPath(); c.ellipse(50,6,2.6,10,-.35,0,7); c.fill(); c.restore();
+  if(h.hook){ // yumuşak kemerli, ucu hafif aşağı bakan düzgün burun
+    const d='M34,-9 C41,-5 45,3 47,11 C49,18 52,23 50,28 C47,33 41,30 37,31 C31,33 24,31 24,25'; P(c,d+' C25,20 30,16 31,8 C32,1 31,-5 34,-9Z',lt(skin,.1)); P(c,d,null,INK,4.4); c.fillStyle='#ffffff66'; c.beginPath(); c.ellipse(42,9,2.4,7,-.25,0,7); c.fill();
   } else {  const n=h.nose; c.save(); c.translate(30,6); c.scale(n,n); P(c,'M2,-14 C6,0 14,8 13,16 C10,24 -6,23 -9,16 C-10,11 -6,9 -3,10',lt(skin,.1)); P(c,'M4,-12 C7,0 15,8 13,16 C10,24 -6,23 -9,16',null,INK,4.6); c.fillStyle='#ffffff66'; c.beginPath(); c.ellipse(5,8,3,5,0,0,7); c.fill(); c.restore(); }
   // kaşlar
   const br=dk(h.brow,.1);
@@ -102,7 +101,7 @@ function drawHead(c,def,ex){ // ex: n normal, g diş sıkma, h sevinç, s sersem
 }
 function mouth(c,h,ex,skin){
   const lip=h.lips?'#7a4334':dk(skin,.4), y=h.jaw||0;
-  c.save(); c.translate(h.hook?-5:0,y*.5+(h.hook?9:0));
+  c.save(); c.translate(h.hook?-3:0,y*.5+(h.hook?4:0));
   if(ex==='h'){ const p=P(c,'M-2,40 C14,48 40,46 56,38 C56,62 40,76 24,75 C10,74 0,60 -2,40Z','#5b0f1c',INK,5); c.save(); c.clip(p); c.fillStyle='#fff'; c.fillRect(-10,34,80,17); c.fillStyle='#f0607a'; c.beginPath(); c.ellipse(26,76,18,11,0,0,7); c.fill(); c.restore(); }
   else if(ex==='s'){ P(c,'M4,56 C12,46 20,62 28,52 C36,44 42,58 50,50',null,INK,6); }
   else if(ex==='g'){ const p=P(c,'M-2,46 C10,38 42,36 55,42 C60,52 56,64 48,66 C34,70 14,70 4,66 C-4,62 -6,54 -2,46Z','#fff',INK,5.5); c.save(); c.clip(p); c.strokeStyle='#9aa3b8'; c.lineWidth=3; for(let x=6;x<56;x+=10){ c.beginPath(); c.moveTo(x,34); c.lineTo(x,72); c.stroke(); } c.beginPath(); c.moveTo(-8,54); c.lineTo(62,53); c.stroke(); c.restore(); }
