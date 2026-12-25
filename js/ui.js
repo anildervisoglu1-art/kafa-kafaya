@@ -128,14 +128,14 @@ const O={c:null,pick:null,ready:false,oready:false,doc:{},tok:0};
 function oMenu(m){ const go=Net.inClaude(); $('#oGo').hidden=!go; $('#oMenu').hidden=go; $('#oWait').hidden=true; if(m) oWait(m,'',' '); }
 function oWait(m,code,sub){ $('#oMenu').hidden=true; $('#oWait').hidden=false; $('#oShare').hidden=true; $('#oMsg').textContent=m; $('#oCode').textContent=code; $('#oSub').textContent=sub||''; }
 const ERR={yok:'Bu kodda açık oda yok. Rakamı arkadaşından tekrar iste. Olmazsa ikiniz de sayfayı yenileyin.',nat:'Oda bulundu ama iki telefon birbirine bağlanamadı. Biriniz Wi-Fi ile mobil veri arasında geçiş yapıp tekrar denesin.',dolu:'Bütün odalar dolu. Biraz sonra tekrar dene.',claude:'Çevrim içi oyun bu sayfada açılamadı. Claude hesabınla giriş yapıp tekrar dene.',ag:'Sunucuya bağlanılamadı. İnternetini kontrol et.'};
-async function connect(role,code,till=0){ // till: davet linkiyle gelen, oda açılana dek bu ana kadar dener
-  const tok=++O.tok; Object.assign(O,{pick:null,ready:false,oready:false,doc:{},mid:0,role}); oWait(role==='host'?'Oda açılıyor…':'Bağlanılıyor…',role==='host'?'':code,'');
+async function connect(role,code,till=0,again){ // till: davet linkiyle gelen, oda açılana dek bu ana kadar dener
+  const tok=++O.tok; Object.assign(O,{pick:null,ready:false,oready:false,doc:{},mid:0,role}); if(!again) oWait(role==='host'?'Oda açılıyor…':'Bağlanılıyor…',role==='host'?'':code,'');
   const h={onOpen(){ if(tok!==O.tok) return; O.gone=0; $('#over').hidden=true; if(!O.on){ O.on=true; A.side=role==='host'?0:1; scene.me=A.side; O.c.set({pick:A.me.id,pm:opt.pm,ready:false,mid:O.mid}); Snd.ready(); show('pick'); renderPick(); } },
     onGone(f){ if(tok!==O.tok||!O.on) return; O.gone=performance.now()||1; over(A.scr==='game'||A.scr==='sets'?'Bağlantı koptu, arkadaşın bekleniyor…':'Arkadaşın odadan ayrıldı.'); },
     onBusy(){ if(tok!==O.tok) return; quitOnline(); show('online'); oWait('Bu odada başka bir maç var.','',''); setTimeout(()=>A.scr==='online'&&!O.c&&oMenu(),2200); },
     onDoc(d){ if(tok===O.tok) onDoc(d); }};
-  try{ const c=await (role==='host'?Net.host(h):Net.join(code,h)); if(tok!==O.tok){ c.close(); return; } O.c=c; O.on=false; if(role==='host') { oWait('Arkadaşına linki gönder ya da bu rakamı söyle',c.code,'Linke dokunan doğrudan odana girer. Bu ekranı kapatma.'); $('#oShare').hidden=false; } }
-  catch(e){ if(tok!==O.tok) return; if(performance.now()<till){ oWait('Arkadaşının odası bekleniyor…',code,''); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') connect(role,code,till); },1200); return; } oWait(ERR[e.message]||ERR.ag,'',''); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') oMenu(); },2800); } }
+  try{ const c=await (role==='host'?Net.host(h):Net.join(code,h)); if(tok!==O.tok){ c.close(); return; } O.c=c; O.on=false; if(role==='host') { oWait('Arkadaşına bu kodu söyle',c.code,'Arkadaşın oyunu açar, “Arkadaşınla oyna”ya basar ve bu rakama dokunur. Sen bu ekranda bekle.'); $('#oShare').hidden=false; } }
+  catch(e){ if(tok!==O.tok) return; if(performance.now()<till){ oWait('Arkadaşının odası aranıyor…',code,'Arkadaşın oyunda bu rakamı görüyor olmalı. Oda açılınca kendiliğinden girersin.'); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') connect(role,code,till,1); },1200); return; } oWait(ERR[e.message]||ERR.ag,'',''); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') oMenu(); },2800); } }
 function over(t){ $('#over').hidden=false; $('#over p').textContent=t; } tap($('#over button'),()=>{ quitOnline(); leave(); });
 function quitOnline(){ O.tok++; if(O.c) O.c.close(); O.c=null; O.on=false; O.gone=0; $('#over').hidden=true; }
 // Karşılıklı oyun tek adreste: Claude sayfası üyelik istediği için oradan yönlendirilir
@@ -145,7 +145,7 @@ function toastBtn(t){ const b=$('#oShare'),o=$('#oCopy'); for(const x of [b,o]){
 const roomUrl=()=>(location.protocol==='https:'?location.origin+location.pathname:HOME)+'?oda='+O.c.code;
 tap($('#oShare'),()=>{ if(!O.c) return; const url=roomUrl(); if(navigator.share) navigator.share({title:'Kafa Kafaya',text:'Kafa Kafaya oynayalım! Oda '+O.c.code,url}).catch(e=>{ if(e.name!=='AbortError') copy(url); }); else copy(url); });
 tap($('#oCopy'),()=>copy(HOME));
-tap($('#oHost'),()=>connect('host')); [...'1234567890'].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; $('#oPad').append(b); tap(b,()=>connect('guest',n)); });
+tap($('#oHost'),()=>connect('host')); [...'1234567890'].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; $('#oPad').append(b); tap(b,()=>connect('guest',n,performance.now()+20000)); });
 function setReady(){ if(!O.c) return; O.ready=true; O.c.set({ready:true,pick:A.me.id,pm:opt.pm,mid:O.mid}); if(A.scr==='pick') renderPick(); tryStart(); }
 function onDoc(d){ const p=by(d.pick),pm=clamp(d.pm|0,0,3),ch=p&&(p!==O.pick||pm!==O.pm),or=!!d.ready&&d.mid===O.mid; if(p){ O.pick=p; O.pm=pm; } const rc=or!==O.oready; O.oready=or; if(d.away!==O.away){ O.away=d.away; if(A.live) d.away?over('Arkadaşın uygulamadan çıktı, bekleniyor…'):($('#over').hidden=true); }
   if((ch||rc)&&A.scr==='pick') renderPick(); if(rc&&or&&A.scr==='end') $('#eN').textContent='Arkadaşın rövanş istiyor!';
