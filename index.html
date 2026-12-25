@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kafa Kafaya</title>
-<meta name="claude:search" content="Kafa Kafaya, kafa topu (head ball, head soccer) tarzında yatay oynanan bir futbol oyunu. Gece halı sahasında iki koca kafa 90 saniye karşılaşır; solda yön ve zıplama için joystick, sağda kafa ve ayak tuşu vardır. On karakter, on özel güç, yapay zekâya karşı maç, şampiyonluk yolu ve tek rakamlık kodla uzaktan karşılıklı oyun içerir.">
+<meta name="claude:search" content="Kafa Kafaya, kafa topu (head ball, head soccer) tarzında yatay oynanan bir futbol oyunu. Gece halı sahasında iki koca kafa 90 saniye karşılaşır; solda yön ve zıplama için joystick, sağda kafa ve ayak tuşu vardır. On karakter, isteğe bağlı özel güçler, yapay zekâya karşı maç, şampiyonluk yolu ve tek rakamlık kodla uzaktan karşılıklı oyun içerir.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#120b30">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
     <div id="sb">
       <div class="side l"><div class="nm"><b></b></div><div class="bar pw"><i></i></div><div class="bar st"><i></i></div></div>
       <canvas class="face" width="160" height="160"></canvas>
-      <div class="led"><b id="s0">0</b><span id="tm">90</span><b id="s1">0</b><em id="x2">2X GÜÇ</em></div>
+      <div class="led"><b id="s0">0</b><span id="tm">90</span><b id="s1">0</b></div>
       <canvas class="face" width="160" height="160"></canvas>
       <div class="side r"><div class="nm"><b></b></div><div class="bar pw"><i></i></div><div class="bar st"><i></i></div></div>
     </div>
@@ -86,7 +86,7 @@
       <div><h3>Joystick</h3><p>Sağa sola it, koş. <b>Yukarı</b> itince zıplar; kısa dokunuş alçak, uzun basış yüksek zıplatır. Bilgisayarda ok tuşları.</p></div>
       <div><h3>Ayak</h3><p>Alçak ve sert şut. <b>Havada</b> basarsan vole. Joystick <b>aşağıdayken</b> basarsan rakibin üstünden aşırtma olur. Klavyede X.</p></div>
       <div><h3>Kafa</h3><p>Topu yüksek yayla ileri atar. Havadayken joystick <b>aşağıdaysa</b> smaç vurur. Klavyede Z.</p></div>
-      <div><h3>Özel güç</h3><p>Halka dolunca küçük tuş parlar. Her karakterin gücü farklı; son 30 saniyede iki kat hızlı dolar. Klavyede C.</p></div>
+      <div><h3>Eşit maç</h3><p>İki tarafa da aynı kurallar işler, kimse durup dururken güç kazanmaz. Fark yalnızca kart puanları ve senin oyunundur. Özel güçler kapalı gelir, istersen Ayarlardan açarsın.</p></div>
       <div><h3>Kart puanları</h3><p>Hız koşuyu, Dayanıklılık yeşil çubuğu, Bitiricilik isabeti, Oyun Görüşü topun yolunu gösteren noktaları belirler. Kafa, Ayak ve Hız rozetleri bu puanlardan hesaplanır.</p></div>
       <div><h3>Tam isabet</h3><p>Topa tam ortasından vurursan sarı halka çıkar ve şut sertleşir. Maç 1.30 dakika; berabere biterse 15 saniyelik altın gol.</p></div>
     </div>
@@ -97,6 +97,7 @@
     <div class="opts">
       <label><span>Ses</span><input type="checkbox" id="oSnd"></label>
       <label><span>Ayrı zıplama tuşu<small>Sağa üçüncü tuş ekler. Joystick yukarı da zıplatmaya devam eder.</small></span><input type="checkbox" id="oJmp"></label>
+      <label><span>Özel güçler<small>Kapalı: sadece futbol. Açık: ikinize de aynı hızda, yalnızca topa vurdukça dolar.</small></span><input type="checkbox" id="oPow"></label>
       <label><span>Büyük tuşlar</span><input type="checkbox" id="oBig"></label>
       <label><span>Fizik göstergesi<small>Maçta top hızı, falso, donma süresi ve rakibin kararı görünür.</small></span><input type="checkbox" id="oDbg"></label>
     </div>

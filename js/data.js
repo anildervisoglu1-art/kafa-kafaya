@@ -10,7 +10,7 @@ const mk = (id,name,nick,ovr,pos,no,style,col,col2,stats,desc,power) => {
   return {id,name,nick,ovr,pos,no,style,col,col2,s,desc,power,img:null};
 };
 const PLAYERS = [
-  mk('burakcan','BURAKCAN','Atom Karınca',86,'MO',8,'Modrić','#ffc425','#8a5200',
+  mk('burakcan','BURAKCAN','Atom Karınca',86,'MO',8,'Bernardo Silva','#ffc425','#8a5200',
     [83,85,89,92,81,83,95,92,99,93,90,75,75,80],'Çalımları, pasları ve bitmek bilmeyen enerjisiyle takımın motoru.',
     {k:'atom',n:'Atom Hızı',d:'5 saniye boyunca aşırı hızlı, yorulmaz.'}),
   mk('zubeyir','ZÜBEYİR','Dalgın Maestro',81,'OOS',10,'Özil','#2f8dff','#0a2f7a',
@@ -34,10 +34,10 @@ const PLAYERS = [
   mk('anil','ANIL','Sadık Asker',63,'STP',5,'Raúl','#ff9d1c','#7a3d00',
     [78,40,55,45,59,61,75,76,77,34,30,67,95,98],'Takımına sadakati 98, karar verme 30. Özgüven tam.',
     {k:'zincir',n:'Sadakat Zinciri',d:'Rakibi 2 saniye yere zincirler.'}),
-  mk('bilal','BİLAL','Hedefsiz Füze',57,'SLK',17,'Quaresma','#22c3ff','#0b4a78',
+  mk('bilal','BİLAL','Hedefsiz Füze',57,'SLK',17,'Grealish','#22c3ff','#0b4a78',
     [76,32,42,78,55,34,60,45,82,70,45,67,72,88],'Rakip geçmekte başarılı, kaleyi bulmakta deneysel.',
     {k:'fuze',n:'Hedefsiz Füze',d:'Top roket olur. Nereye gideceğini kendi de bilmez.'}),
-  mk('arda','ARDA','Emekli Maestro',73,'OOS',21,'Pirlo','#9a5bff','#371078',
+  mk('arda','ARDA','Emekli Maestro',73,'OOS',21,'Beckham','#9a5bff','#371078',
     [52,38,92,69,84,46,48,42,54,94,86,25,88,78],'Pası adrese teslim, şutu otoparka.',
     {k:'adres',n:'Adrese Teslim',d:'Zaman yavaşlar, top rakibin üstünden kaleye iner.'}),
 ];
