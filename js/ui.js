@@ -44,7 +44,7 @@ function renderPick(){
   const go=$('#pGo'); go.textContent=on?(O.ready?'Bekleniyor…':'Hazırım'):la&&A.lad>=9?'Baştan başla':'Maça çık'; go.disabled=on&&O.ready;
   $$('#grid button').forEach(x=>{ x.classList.toggle('on',x.dataset.i===A.me.id); x.classList.toggle('op',!on&&!la&&x.dataset.i===A.opp.id&&A.opp!==A.me); });
 }
-PLAYERS.forEach(p=>{ const b=document.createElement('button'); b.dataset.i=p.id; b.setAttribute('aria-label',p.name); b.style.setProperty('--c',p.col); b.style.setProperty('--c2',p.col2); const c=document.createElement('canvas'); c.width=c.height=170; draw(c,headSprite(p,'n')); b.append(c); if(RECOMMENDED.includes(p.id)){ const s=document.createElement('span'); s.textContent='Önerilen'; b.append(s); } $('#grid').append(b);
+PLAYERS.forEach(p=>{ const b=document.createElement('button'); b.dataset.i=p.id; b.setAttribute('aria-label',p.name); b.style.setProperty('--c',p.col); b.style.setProperty('--c2',p.col2); const c=document.createElement('canvas'); c.width=c.height=170; draw(c,headSprite(p,'n')); b.append(c); $('#grid').append(b);
   tap(b,()=>{ if(A.mode==='online'){ if(O.ready) return; A.me=p; O.c.set({pick:p.id}); } else if(A.mode==='quick'&&A.act) A.opp=p; else A.me=p; store.set('me',A.me.id); renderPick(); }); });
 tap($('#cA'),()=>{ A.act=0; renderPick(); }); tap($('#cB'),()=>{ if(A.mode==='quick'){ A.act=1; renderPick(); } });
 $$('#lvl button').forEach(b=>tap(b,()=>{ A.level=+b.dataset.l; store.set('lvl',A.level); renderPick(); }));

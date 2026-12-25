@@ -47,9 +47,8 @@ const core = s => { const f=(...a)=>Math.max(35,Math.round(a.reduce((t,[v,w])=>t
 const ARCHES = {denge:['Dengeli','Üç değer de yakın'],hava:['Hava Hakimiyeti','Kafası ve hızı ayağından iyi'],kontra:['Kontra / Baskı','En güçlü yanı hızı ya da ayağı'],duvar:['Kale Duvarı','Kafa ve ayak güçlü, hız düşük']};
 const archOf = c => { const k=c.kafa,a=c.ayak,h=c.hiz; if(Math.min(k,a)-h>=11) return 'duvar'; if(k-a>=15&&h-a>=10&&k>=65) return 'hava'; if(h-k>=6||(a-k>=7&&k<65&&h>=60)) return 'kontra'; return 'denge'; };
 PLAYERS.forEach(p=>{ p.core=core(p.s); p.arch=archOf(p.core); p.tag=ARCHES[p.arch][0]+(p.arch==='denge'&&Math.min(p.core.kafa,p.core.ayak)>=70?' (Meta)':''); });
-const RECOMMENDED = ['burakcan','omer']; // iki arketipten birer kişi: Dengeli ve Hava Hakimiyeti
 // Şampiyonluk yolu: kolaydan zora
 const LADDER = ['bilal','anil','burak','arda','omer','kerem','cihad','taha','zubeyir','burakcan'];
 // Güç düzenleri: kişi maç başında seçer. Üçünde de maç boyunca en çok 3 kullanım, iki kullanım arası 10 saniye.
 const POWER_MODES=[['3 hak','Maça 3 hakla başlarsın. Ne zaman istersen kullan.'],['Süreli','Maç boyunca belli aralıklarla hazır olur, 3 kez.'],['Dolan','Topa vurdukça dolar, en çok 3 kez.'],['Kapalı','Güç yok, sadece futbol.']];
-if (typeof module!=='undefined') module.exports={POWER_MODES,PLAYERS,core,archOf,ARCHES,RECOMMENDED,STAT_NAMES,STAT_KEYS,LADDER};
+if (typeof module!=='undefined') module.exports={POWER_MODES,PLAYERS,core,archOf,ARCHES,STAT_NAMES,STAT_KEYS,LADDER};
