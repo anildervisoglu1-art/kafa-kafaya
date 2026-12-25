@@ -63,7 +63,8 @@ function leave(){ A.live=false; A.ended=false; A.paused=false; A.m=null; attract
 /* --- Kontroller --- */
 const inp={x:0,down:false,jump:false,foot:false,head:false,power:false}, cnt=[0,0,0,0], keys={};
 let joyId=null,joyC=[0,0],up=false; const joy=$('#joy'),knob=$('#knob'),zone=$('#joyZone');
-const press=k=>{ if(!inp[k]){ inp[k]=true; cnt[['jump','foot','head','power'].indexOf(k)]++; } };
+const other={foot:'head',head:'foot'}; // Kafa ile Ayak birlikte basılamaz: ilk basılan geçerli
+const press=k=>{ if(inp[other[k]]) return false; if(!inp[k]){ inp[k]=true; cnt[['jump','foot','head','power'].indexOf(k)]++; } return true; };
 function joySet(x,y){ const R=joy.offsetWidth*.42||50; let dx=x-joyC[0],dy=y-joyC[1]; const d=Math.hypot(dx,dy); if(d>R*1.25){ joyC[0]+=dx*(1-R*1.25/d); if(dy>0) joyC[1]+=dy*(1-R*1.25/d); dx=x-joyC[0]; dy=y-joyC[1]; placeJoy(); } const n=Math.min(1,R/(Math.hypot(dx,dy)||1)); dx*=n; dy*=n;
   knob.style.transform=`translate(${dx}px,${dy}px)`; const nx=dx/R,ny=dy/R; inp.x=Math.abs(nx)<.2?0:Math.sign(nx)*Math.min(1,(Math.abs(nx)-.2)/.4+.35); inp.down=ny>.45&&ny>Math.abs(nx)*.55;
   if(!up&&ny<-.48){ up=true; press('jump'); } else if(up&&ny>-.32){ up=false; inp.jump=false; } }
@@ -72,7 +73,7 @@ function joyEnd(){ joyId=null; up=false; inp.x=0; inp.down=false; inp.jump=false
 zone.addEventListener('pointerdown',e=>{ if(joyId!==null) return; Snd.init(); joyId=e.pointerId; try{ zone.setPointerCapture(joyId); }catch(_){} const [x,y]=loc(e),r=joy.offsetWidth/2; joyC=[Math.max(r*.9,x),Math.min(SH-r*1.02,y)]; placeJoy(); joySet(x,y); });
 zone.addEventListener('pointermove',e=>{ if(e.pointerId===joyId) joySet(...loc(e)); });
 for(const t of ['pointerup','pointercancel','lostpointercapture']) zone.addEventListener(t,e=>{ if(e.pointerId===joyId) joyEnd(); });
-for(const [i,k] of [['#kFoot','foot'],['#kHead','head'],['#kPow','power'],['#kJump','jump']]){ const b=$(i); b.addEventListener('pointerdown',e=>{ e.preventDefault(); Snd.init(); try{ b.setPointerCapture(e.pointerId); }catch(_){} press(k); b.classList.add('dn'); }); for(const t of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(t,()=>{ inp[k]=false; b.classList.remove('dn'); }); }
+for(const [i,k] of [['#kFoot','foot'],['#kHead','head'],['#kPow','power'],['#kJump','jump']]){ const b=$(i); b.addEventListener('pointerdown',e=>{ e.preventDefault(); Snd.init(); try{ b.setPointerCapture(e.pointerId); }catch(_){} if(press(k)) b.classList.add('dn'); }); for(const t of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(t,()=>{ inp[k]=false; b.classList.remove('dn'); }); }
 function relAll(){ joyEnd(); for(const k of ['jump','foot','head','power']) inp[k]=false; $$('.key').forEach(b=>b.classList.remove('dn')); for(const k in keys) keys[k]=false; }
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'d',KeyS:'d',KeyX:'foot',KeyL:'foot',KeyZ:'head',KeyK:'head',KeyC:'power',KeyJ:'power'};
 addEventListener('keydown',e=>{ if(e.code==='Escape'){ A.scr==='game'?pause():A.scr==='sets'&&A.live&&resume(); return; } const k=KM[e.code]; if(!k||A.scr!=='game') return; e.preventDefault(); Snd.init(); if(e.repeat) return; keys[k]=true; if(k==='l'||k==='r') inp.x=(keys.r?1:0)-(keys.l?1:0); else if(k==='d') inp.down=true; else press(k); });

@@ -1,16 +1,18 @@
 // Maçı ekrana çizer. Motorun durumunu okur, değiştirmez.
 const FX_COL={panzer:['#ff5a1e','#ffd23c'],falso:['#2f8dff','#9fe0ff'],sarj:['#c06bff','#fff27a'],fuze:['#22c3ff','#ff8a2a'],adres:['#9a5bff','#ffe28a']};
 class Scene{
-  constructor(cv){ this.cv=cv; this.c=cv.getContext('2d',{alpha:false}); this.parts=[]; this.trail=[]; this.shake=0; this.flash=0; this.ex=0; this.cam=0; this.t=0; this.banner=null; this.goalA=null; this.expr=[0,0]; this.me=0; this.off=[[0,0],[0,0],[0,0]]; this.rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  constructor(cv){ this.cv=cv; this.c=cv.getContext('2d',{alpha:false}); this.parts=[]; this.trail=[]; this.shake=0; this.flash=0; this.ex=0; this.cam=0; this.t=0; this.banner=null; this.goalA=null; this.expr=[0,0]; this.sw=[{k:0,h:0},{k:0,h:0}]; this.me=0; this.off=[[0,0],[0,0],[0,0]]; this.rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }
   resize(w,h){ const d=Math.min(window.devicePixelRatio||1,2); this.w=w; this.h=h; const sc=Math.min(w/W,h/540); this.S=sc*d; this.vh=h/sc; this.vw=w/sc; this.gy=this.vh-Math.max(108,Math.min(190,this.vh*.245)); this.cv.width=Math.round(w*d); this.cv.height=Math.round(h*d); this.build(); }
   build(){ this.layers=buildStage(this.vh,this.gy,Math.min(this.S,1.7)); }
-  reset(){ this.parts=[]; this.trail=[]; this.banner=null; this.goalA=null; this.expr=[0,0]; this.off=[[0,0],[0,0],[0,0]]; this.shake=0; this.flash=0; }
+  reset(){ this.parts=[]; this.trail=[]; this.banner=null; this.goalA=null; this.expr=[0,0]; this.sw=[{k:0,h:0},{k:0,h:0}]; this.off=[[0,0],[0,0],[0,0]]; this.shake=0; this.flash=0; }
   add(o){ if(this.parts.length<260) this.parts.push(Object.assign({x:0,y:0,vx:0,vy:0,g:0,l:.5,t:0,r:5,c:'#fff',k:'dot',a:0,va:0},o)); }
   burst(x,y,n,col,sp,o={}){ for(let i=0;i<n;i++){ const a=Math.random()*6.28,v=sp*(.3+Math.random()*.7); this.add(Object.assign({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:Array.isArray(col)?col[i%col.length]:col,r:3+Math.random()*4,l:.25+Math.random()*.35,g:500},o)); } }
   event(e,m){
     const pc=s=>m.f[s].def.col;
     switch(e.t){
-      case 'foot': case 'head': this.add({k:'ring',x:e.x,y:e.y,r:e.perfect?54:36,l:.25,c:e.perfect?'#ffe04a':'#fff'}); this.burst(e.x,e.y,e.perfect?14:7,e.perfect?['#ffe04a','#fff']:'#fff',e.perfect?420:260); this.shake=Math.max(this.shake,(e.t==='head'?2.2:1.6)+Math.min(1,e.v/1200)*2.4+(e.perfect?1.5:0)); if(e.volley) this.burst(e.x,e.y,12,['#ff8a2a','#ffe04a'],520,{g:0}); this.expr[e.s]=.35; break;
+      case 'foot': case 'head': { const p=m.f[e.s],w=this.sw[e.s],bx=(e.x-p.x)*p.dir/p.size,by=(e.y-p.y)/p.size; // poz topun olduğu yere uzanır
+        if(e.t==='foot'){ w.k=1; w.kb=[clamp(bx-41,4,62),clamp(by+35,-44,2)]; } else { w.h=1; const dy=by+86,d=Math.hypot(bx,dy)||1; w.hb=[Math.max(-6,bx/d*22),dy/d*18]; } }
+        this.add({k:'ring',x:e.x,y:e.y,r:e.perfect?54:36,l:.25,c:e.perfect?'#ffe04a':'#fff'}); this.burst(e.x,e.y,e.perfect?14:7,e.perfect?['#ffe04a','#fff']:'#fff',e.perfect?420:260); this.shake=Math.max(this.shake,(e.t==='head'?2.2:1.6)+Math.min(1,e.v/1200)*2.4+(e.perfect?1.5:0)); if(e.volley) this.burst(e.x,e.y,12,['#ff8a2a','#ffe04a'],520,{g:0}); this.expr[e.s]=.35; break;
       case 'swing': this.expr[e.s]=.28; break;
       case 'jump': case 'land': this.burst(e.x,-3,5,'#cdeeb0',120,{g:-40,r:6,l:.3,k:'puff'}); break;
       case 'bounce': if(e.v>300) this.burst(e.x,-4,4,'#cdeeb0',100,{r:4}); break;
@@ -71,7 +73,10 @@ class Scene{
     const c=this.c,s=p.side,z=p.size,def=p.def,x=p.x+this.off[s][0],y=p.y+this.off[s][1]; if(this.expr[s]>0&&this.expr[s]<5) this.expr[s]-=dt;
     let ex='n'; if(p.stun>0) ex='s'; else if(m.state==='goal') ex=m.lastGoal===s?'h':'s'; else if(m.state==='end') ex=m.score[s]>m.score[1-s]?'h':m.score[s]<m.score[1-s]?'s':'n'; else if(this.expr[s]>0||p.dash>0) ex='g';
     const mv=Math.min(1,Math.abs(p.vx)/300), bob=p.ground?Math.abs(Math.sin(p.run))*7*mv:0;
-    const kick=p.kT>=0?Math.sin(Math.min(1,p.kT/.2)*Math.PI):0, nod=p.hT>=0?Math.sin(Math.min(1,p.hT/.22)*Math.PI):0;
+    // vuruş pozu gerçek zamanla ilerler: hızlı açılır, temas anında topa değer, yavaş toplanır (isabet donmasında da poz tamdır)
+    const sw=this.sw[s], go=(k,on)=>{ sw[k]=clamp(sw[k]+(on?dt/.04:-dt/.13),0,1); return sw[k]*sw[k]*(3-2*sw[k]); };
+    if(p.kT<0&&sw.k<=0) sw.kb=null; if(p.hT<0&&sw.h<=0) sw.hb=null;
+    const kick=go('k',p.kT>=0&&p.kT<.12), nod=go('h',p.hT>=0&&p.hT<.12), K=sw.kb||[54,-20], N=sw.hb||[24,4];
     const celeb=m.state==='goal'&&m.lastGoal===s?Math.abs(Math.sin(this.t*9))*34:0;
     c.save(); c.translate(x,y-celeb);
     const glow=(p.buff||p.armed>0)?1:0;
@@ -85,9 +90,9 @@ class Scene{
     c.beginPath(); c.moveTo(-26,-50); c.lineTo(28,-50); c.quadraticCurveTo(36,-26,27,-14); c.quadraticCurveTo(0,-6,-27,-14); c.quadraticCurveTo(-34,-30,-26,-50); c.fillStyle=vgrad(c,-50,-8,def.col,def.col2); c.fill(); c.lineWidth=4; c.strokeStyle=INK; c.stroke();
     c.save(); c.translate(-10,-27); c.scale(p.dir,1); c.fillStyle='#fff'; c.font='italic 800 21px "Barlow Condensed",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.lineWidth=4; c.strokeText(def.no,0,0); c.fillText(def.no,0,0); c.restore();
     // kafa
-    const br=Math.sin(this.t*3+s)*1.4; c.save(); c.translate(nod*24,-86-bob*.6+br+nod*4); c.rotate(nod*.34+(p.ground?mv*.05*Math.sign(p.vx*p.dir):-.08)-kick*.12); const H=156; c.drawImage(headSprite(def,ex),-H/2,-H/2,H,H); c.restore();
+    const br=Math.sin(this.t*3+s)*1.4; c.save(); c.translate(nod*N[0],-86-bob*.6+br+nod*N[1]); c.rotate(nod*.34+(p.ground?mv*.05*Math.sign(p.vx*p.dir):-.08)-kick*.12); const H=156; c.drawImage(headSprite(def,ex),-H/2,-H/2,H,H); c.restore();
     // öndeki ayak en üst katman: vuruşta ileri uzar, kafanın arkasında kaybolmaz
-    c.save(); c.translate(14+st+kick*40,(p.ground?-Math.max(0,-Math.cos(p.run))*8*mv:2)-kick*20); c.rotate(-kick*.55-(p.ground?0:.12)); c.drawImage(boot,-24,-42,72,50); c.restore();
+    c.save(); { const x0=14+st,y0=p.ground?-Math.max(0,-Math.cos(p.run))*8*mv:2; c.translate(x0+(K[0]-x0)*kick,y0+(K[1]-y0)*kick); }; c.rotate(-kick*.55-(p.ground?0:.12)); c.drawImage(boot,-24,-42,72,50); c.restore();
     if(kick>.2){ c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=6; c.lineCap='round'; c.beginPath(); c.arc(22,-52,84,.15,.95); c.stroke(); }
     c.restore();
     if(nod>.4){ c.save(); c.translate(x+p.dir*76*z,y-84*z); c.scale(p.dir,1); c.strokeStyle='rgba(255,255,255,.8)'; c.lineWidth=5; c.lineCap='round'; c.beginPath(); c.arc(-26,0,44,-.7,.7); c.stroke(); c.restore(); }
