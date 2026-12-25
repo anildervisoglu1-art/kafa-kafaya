@@ -1,0 +1,6 @@
+// node test/denge.js N '{"buzT":[1.2,1.4]}' | N  -> her değer için güçlü/güçsüz ayna maç; 4 işçiye bölünür
+const {Worker,isMainThread,parentPort,workerData:D}=require('worker_threads');
+const R=__dirname+'/../js/',{Match,Brain,PHY}=require(R+'engine.js'),{PLAYERS:P}=require(R+'data.js');
+if(isMainThread){const N=+process.argv[2],jobs=JSON.parse(process.argv[3]||'null')||P.map(p=>[p.power.k,{}]);const T=jobs.map(()=>[0,0,0,0]);let l=4;
+for(let w=0;w<4;w++)new Worker(__filename,{workerData:{N,jobs,w,sd:+(process.argv[4]||1)}}).on('message',r=>{r.forEach((a,j)=>a.forEach((v,i)=>T[j][i]+=v));if(!--l)jobs.forEach(([k,o],j)=>{const[n,w,g,g2]=T[j],m=g/n;console.log(k.padEnd(8),JSON.stringify(o).padEnd(34),'%'+(100*w/n).toFixed(1),'gol',m.toFixed(2),'±'+Math.sqrt((g2/n-m*m)/n).toFixed(2))})})}
+else{const base={...PHY.PW};parentPort.postMessage(D.jobs.map(([k,o])=>{Object.assign(PHY.PW,base,o);const p=P.find(p=>p.power.k===k),r=[0,0,0,0];for(let i=D.w;i<D.N;i+=4){const s=(i>>2)&1,m=new Match(p,p,{golden:true,powers:true,seed:D.sd*100000+i});m.f[1-s].used=3;m.ai=[new Brain(1),new Brain(1)];while(m.state!=='end'){m.step(1/120);m.ev.length=0}const d=m.score[s]-m.score[1-s];r[0]++;r[1]+=d>0?1:d?0:.5;r[2]+=d;r[3]+=d*d}return r}))}

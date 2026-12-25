@@ -187,8 +187,8 @@ function buildStage(viewH,groundY,scale){
   return L;
 }
 // Reklam panoları: iki kale arasında 4 göz. Uzun yazı iki göz kaplar; dizilişler sırayla döner.
-const ADS={kb:['KÂĞITSIZ BANKACILIK','#0d86c8','#ffffff'],qbr:['QBR','#6d28b8','#ffe04a'],on:['ONAYYY VARRR','#15902a','#fff6c8'],psm:['PSM MUTABAKAT','#c81d14','#ffffff'],sube:['ŞUBE KOORDİNASYON VE İŞ GELİŞTİRME','#ffc425','#3a1600',2],vibe:['VIBE CODING','#101426','#5dffb0']};
-const AD_SETS=[['kb','sube','vibe'],['psm','vibe','on','qbr'],['sube','kb','on'],['vibe','psm','sube'],['qbr','on','kb','psm'],['on','sube','qbr']];
+const ADS={kb:['KÂĞITSIZ BANKACILIK','#0d86c8','#ffffff'],qbr:['QBR','#6d28b8','#ffe04a'],on:['ONAYYY VARRR','#15902a','#fff6c8'],psm:['PSM MUTABAKAT','#c81d14','#ffffff'],sube:['ŞUBE KOORDİNASYON VE İŞ GELİŞTİRME','#ffc425','#3a1600',2],mut:['MUTABAKAT','#e8541a','#ffffff'],vibe:['VIBE CODING','#101426','#5dffb0']};
+const AD_SETS=[['mut','sube','vibe'],['kb','psm','on','qbr'],['sube','mut','kb'],['vibe','psm','sube'],['qbr','mut','on','kb'],['psm','sube','vibe']];
 const AD_W=(W-GOAL_X*2)/4;
 function adSprite(k){ const id='ad'+k; if(sprites[id]) return sprites[id]; const [t,bg,fg,n=1]=ADS[k],w=AD_W*n,cv=document.createElement('canvas'); cv.width=w*2; cv.height=80; const c=cv.getContext('2d'); c.scale(2,2);
   c.fillStyle='#0c0820'; c.fillRect(0,0,w,40); c.fillStyle=vgrad(c,3,37,lt(bg,.12),dk(bg,.2)); c.fillRect(3,3,w-6,34); c.fillStyle=fg; let fs=28; const f=()=>c.font=`italic 800 ${fs}px "Barlow Condensed",sans-serif`; f(); while(c.measureText(t).width>w-26){ fs--; f(); } c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,w/2,21); return sprites[id]=cv; }

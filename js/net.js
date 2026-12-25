@@ -1,7 +1,7 @@
 // Çevrim içi: tek rakamlık kod. Her taraf kendi "belge"sini yayınlar (mutlak durum; kayıp paket sorun olmaz).
 // Taşıyıcılar: Claude odası (paylaşılan sayfa) · WebRTC (kendi adresinde yayınlanınca) · BroadcastChannel (?yerel, test)
 const Net=(()=>{
-  const APP='kafakafaya-v3', q=new URLSearchParams(location.search);
+  const APP='kafakafaya-v4', q=new URLSearchParams(location.search);
   let pid=Math.random().toString(36).slice(2,12); try{ pid=sessionStorage.getItem('kk.pid')||pid; sessionStorage.setItem('kk.pid',pid); }catch(e){} // sayfa yenilense de aynı oyuncu
   const shuffled=()=>{ const d=[...'0123456789']; for(let i=9;i>0;i--){ const j=Math.random()*(i+1)|0; [d[i],d[j]]=[d[j],d[i]]; } return d; };
   const sleep=t=>new Promise(r=>setTimeout(r,t));

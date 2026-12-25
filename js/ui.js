@@ -119,7 +119,7 @@ function finish(m){ A.live=false; A.ended=true;
   const [a,b]=m.stats,tp=a.poss+b.poss||1,rows=[['Şut',a.shots,b.shots],['Kafa',a.heads,b.heads],['Kurtarış',a.saves,b.saves],['Alan hâkimiyeti','%'+Math.round(b.poss/tp*100),'%'+Math.round(a.poss/tp*100)]]; $('#eTab').innerHTML=rows.map(r=>`<tr><td>${r[1]}</td><td>${r[0]}</td><td>${r[2]}</td></tr>`).join('');
   compare($('#eCmp'),m.f[0].def,m.f[1].def);
   const cs=$$('#end canvas'); [0,1].forEach(i=>draw(cs[i],headSprite(m.f[i].def,m.score[i]>m.score[1-i]?'h':m.score[i]<m.score[1-i]?'s':'n'))); cs[1].style.transform='scaleX(-1)';
-  $('#eAgain').textContent=A.mode==='ladder'?(w>0?'Sonraki maç':'Tekrar dene'):'Rövanş'; $('#eAgain').disabled=false; if(w>0) setTimeout(()=>Snd.goal(),300); const cur=m; setTimeout(()=>{ if(A.m===cur&&A.ended){ show('end'); Snd.amb(0); } },1500); }
+  $('#eAgain').textContent=A.mode==='ladder'?(w>0?(A.lad>=9?'Ana menü':'Sonraki maç'):'Tekrar dene'):'Rövanş'; $('#eAgain').disabled=false; if(w>0) setTimeout(()=>Snd.goal(),300); const cur=m; setTimeout(()=>{ if(A.m===cur&&A.ended){ show('end'); Snd.amb(0); } },1500); }
 tap($('#eAgain'),()=>{ if(A.mode==='online'){ setReady(); $('#eAgain').disabled=true; $('#eN').textContent='Arkadaşın bekleniyor…'; return; } if(A.mode==='ladder'){ if(A.lad>=9){ leave(); return; } A.opp=by(ladderList()[A.lad]); } start(); });
 tap($('#ePick'),()=>{ if(A.mode==='online'&&O.c){ O.ready=false; O.c.set({ready:false}); } attract(); A.act=0; show('pick'); renderPick(); }); tap($('#eHome'),()=>{ if(A.mode==='online') quitOnline(); leave(); });
 
@@ -171,7 +171,7 @@ function netGuest(m,now){
 function handle(e,m){ if(e.t==='power'||e.t==='super'||e.t==='foot'||e.t==='head'||e.t==='goal'||e.t==='swing'||e.t==='ready'){ if(e.s!==0&&e.s!==1) return; } scene.event(e,m); if(A.live||e.t==='end') sounds(e); if(e.t==='end'&&A.live) finish(m); }
 
 /* --- Döngü --- */
-function step(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const m=A.m; const on=A.mode==='online'&&A.live;
+function step(now){ const dt=clamp((now-last)/1000,0,.05); last=now; const m=A.m; const on=A.mode==='online'&&A.live;
   const hold=A.paused||(on&&(O.gone||O.away)); if(on&&O.gone&&now-O.gone>25000){ quitOnline(); leave(); return; }
   if(m){ if(!hold) m.update(dt); const evs=m.ev; m.ev=[];
     if(on&&O.role==='host'){ for(const e of evs){ if(e.t!=='swing'&&e.t!=='land'){ const c={}; for(const k in e) c[k]=typeof e[k]==='number'?Math.round(e[k]*10)/10:e[k]; O.log.push(c); } } if(O.log.length>30) O.log.splice(0,10); netHost(m,now); evs.forEach(e=>handle(e,m)); }

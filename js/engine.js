@@ -15,6 +15,8 @@ const PHY={
   RUSH:15, RUSH_SPEED:1.08, GOLDEN:15,
   BODY_FWD:330, BODY_BACK:170, STUCK_PRESS:.12, STUCK_TIME:1.1, IDLE_TIME:3.5,  STUCK_R:26, HEAD_LOW:-44, ONE_ACTION:.18, BODY:.78,       // karakter boyu: kale yüksekliğinin yaklaşık üçte ikisi
   // özel güçler: her düzende en çok PW_MAX kullanım
+  // güçlerin ayarı: karakterin güçsüz haline karşı ölçülüp eşitlendi: node test/denge.js
+  PW:{ atomT:5,atomV:1.35,atomK:1.4,atomA:3,atomS:.54, dozerT:6,dozerK:1.25, turboT:2,turboV:1.2,turboD:.235, duvarT:1.8,duvarH:45, buzT:1.25, hayaletT:7,hayaletV:1.3, saklaT:2.5,saklaV:.78, panzerV:1040,panzerS:.35,panzerY:.8, fuzeA:1,fuzeV:1.55, adresT:.9 },
   PW_MAX:3, PW_WAIT:10, PW_EVERY:20, PW_HITS:6,
   HEAD_POP:[300,560], HEAD_CARRY:.72    // topun kafada sekmesi: en az/en çok yukarı hız, oyuncunun hızına uyma
 }, G_BALL=PHY.G_BALL, G_PL=PHY.G_PLAYER;
@@ -126,7 +128,8 @@ class Match{
     else if(mv&&this.state==='play') p.stam=Math.max(0,p.stam-dt*(.125-s.dayan*.00108));
     else p.stam=Math.min(1,p.stam+dt*(.1+s.dayan*.0012));
     const tired=p.stam<.3?lerp(.76,1,p.stam/.3):1;
-    let mx=p.maxV*tired*(this.rush()?PHY.RUSH_SPEED:1)*(atom?1.72:1)*(p.buff==='dozer'?1.18:p.buff==='turbo'?1.2:p.buff==='sakla'?.78:1), ac=p.acc*(p.ground?1:PHY.AIR_CONTROL)*(atom?1.5:1);
+    let mx=p.maxV*tired*(this.rush()?PHY.RUSH_SPEED:1)*(atom?PHY.PW.atomV:1)*(p.buff==='dozer'?1.18:p.buff==='turbo'?PHY.PW.turboV:p.buff==='sakla'?PHY.PW.saklaV:p.buff==='hayalet'?PHY.PW.hayaletV:1), ac=p.acc*(p.ground?1:PHY.AIR_CONTROL)*(atom?PHY.PW.atomA:1);
+    if(this.f[1-p.side].buff==='atom') mx*=PHY.PW.atomS; // Atom Hızı: rakip ağırlaşır
     if(p.ice>0) mx=0;
     const want=i.x*mx;
     if(p.dash>0){ p.dash-=dt; p.vx=p.dir*1080; if(p.dash<=0){ p.vx*=.35; } }
@@ -200,7 +203,7 @@ class Match{
       if(low){ // aşırtma: Pas belirler
         v=820+s.pas*2.2; a=this.aim(dx,95,v,true); const q=clamp(s.pas/100+c,.1,1); a=lerp(1.12,clamp(a,.8,1.36),q*.85)+rnd()*(1-q)*.2; spin=-7; // geri falso: havada asılı kalır
       } else {
-        volley=!p.ground&&p.y<-18; v=p.shot*(volley?PHY.VOLLEY_V:1)*(p.buff==="atom"||p.buff==='dozer'?1.4:1)*(perfect?1.12:1)*tired; const hb=clamp((-b.y-BR)/90,0,1);
+        volley=!p.ground&&p.y<-18; v=p.shot*(volley?PHY.VOLLEY_V:1)*(p.buff==='atom'?PHY.PW.atomK:p.buff==='dozer'?PHY.PW.dozerK:1)*(perfect?1.12:1)*tired; const hb=clamp((-b.y-BR)/90,0,1);
         spin=v*.0075*(volley?PHY.VOLLEY_SPIN:1); const nat=PHY.FOOT_ANGLE+hb*.12, ge=G_BALL+PHY.MAGNUS*spin*v*.8; /* üst falso topu aşağı büker */ a=lerp(nat,this.aim(dx,GOAL_H*lerp(.3+.4*this.o.rnd(),this.o.rnd()<.6?.84:.3,acc*.8)-Math.max(0,-b.y-BR),v,false,ge),acc*.55*far)+rnd()*(.06+(1-acc)*.34);
         a=clamp(a,-.12,1.05);
       }
@@ -224,21 +227,21 @@ class Match{
   usePower(p){
     const k=p.def.power.k, q=this.f[1-p.side]; p.power=0; p.used++; p.pcd=PHY.PW_WAIT; this.stats[p.side].powers++;
     this.emit('power',{s:p.side,k,x:p.x,y:p.y-80});
-    if(k==='atom'){ p.buff='atom'; p.buffT=5; p.stam=1; }
-    else if(k==='dozer'){ p.buff='dozer'; p.buffT=6; }
-    else if(k==='turbo'){ p.dash=.32; p.buff='turbo'; p.buffT=2; p.stam=1; }
-    else if(k==='duvar'){ this.wall={side:p.side,x:p.side?W-GOAL_X-26:GOAL_X+26,t:2.2,h:GOAL_H-20,born:this.t}; }
-    else if(k==='buz'){ q.ice=1.4; q.vx=0; q.dash=0; q.kT=q.hT=-1; if(q.buff==='sakla') q.buff=null; this.emit('ice',{x:q.x,y:q.y-60}); }
-    else if(k==='hayalet'){ p.buff='hayalet'; p.buffT=4; }
-    else if(k==='sakla'){ p.buff='sakla'; p.buffT=2.5; }
+    if(k==='atom'){ p.buff='atom'; p.buffT=PHY.PW.atomT; p.stam=1; }
+    else if(k==='dozer'){ p.buff='dozer'; p.buffT=PHY.PW.dozerT; }
+    else if(k==='turbo'){ p.dash=PHY.PW.turboD; p.buff='turbo'; p.buffT=PHY.PW.turboT; p.stam=1; }
+    else if(k==='duvar'){ this.wall={side:p.side,x:p.side?W-GOAL_X-26:GOAL_X+26,t:PHY.PW.duvarT,h:GOAL_H-PHY.PW.duvarH,born:this.t}; }
+    else if(k==='buz'){ q.ice=PHY.PW.buzT; q.vx=0; q.dash=0; q.kT=q.hT=-1; if(q.buff==='sakla') q.buff=null; this.emit('ice',{x:q.x,y:q.y-60}); }
+    else if(k==='hayalet'){ p.buff='hayalet'; p.buffT=PHY.PW.hayaletT; }
+    else if(k==='sakla'){ p.buff='sakla'; p.buffT=PHY.PW.saklaT; }
     else p.armed=7;
   }
   superShot(p){
     const b=this.ball,k=p.def.power.k,goalX=p.dir>0?W-GOAL_X:GOAL_X; p.armed=0; b.fx=k; b.fxT=0; b.owner=p.side; b.last=b.hit=p.side; b.lastT=0; b.touch[p.side]=0; b.spin=p.dir*30;
     this.stats[p.side].shots++;
-    if(k==='panzer'){ const a=Math.atan2(-b.y-85,Math.abs(goalX-b.x))-this.rnd()*.3+.06; b.vx=p.dir*Math.cos(a)*1040; b.vy=Math.sin(a)*1040; if(b.y>-40){b.y=-40;} }
-    else if(k==='fuze'){ b.vx=p.dir*620; b.vy=-420; b.seed=this.o.rnd()*6; b.tgt=this.o.rnd()<.93?-40-this.o.rnd()*140:-250-this.o.rnd()*90; }
-    else if(k==='adres'){ const dx=Math.max(90,Math.abs(goalX-b.x)+26), T=clamp(1.15+dx/1700,1.25,1.75); b.vx=p.dir*dx/T; b.vy=(-70-b.y-.5*G_BALL*T*T)/T; this.slow=1.1; }
+    if(k==='panzer'){ const a=Math.atan2(-b.y-85,Math.abs(goalX-b.x))-this.rnd()*PHY.PW.panzerY+.06; b.vx=p.dir*Math.cos(a)*PHY.PW.panzerV; b.vy=Math.sin(a)*PHY.PW.panzerV; if(b.y>-40){b.y=-40;} }
+    else if(k==='fuze'){ b.vx=p.dir*620; b.vy=-420; b.seed=this.o.rnd()*6; b.tgt=this.o.rnd()<PHY.PW.fuzeA?-40-this.o.rnd()*140:-250-this.o.rnd()*90; }
+    else if(k==='adres'){ const dx=Math.max(90,Math.abs(goalX-b.x)+26), T=clamp(PHY.PW.adresT+dx/1700,PHY.PW.adresT+.1,1.75); b.vx=p.dir*dx/T; b.vy=(-70-b.y-.5*G_BALL*T*T)/T; this.slow=1.1; }
     this.hitStop([.06,.06],1); this.emit('super',{s:p.side,k,x:b.x,y:b.y});
   }
 
@@ -248,7 +251,7 @@ class Match{
     const rvx=b.vx-p.vx, rvy=b.vy-p.vy, vn=rvx*nx+rvy*ny; if(vn>=0) return true;
     const inc=-vn, own=(p.dir>0?p.x<W/2:p.x>W/2);
     if(b.fx&&b.owner!==p.side){ // özel vuruşu gövdeyle karşılamak
-      if(b.fx==='panzer'){ p.vx+=Math.sign(b.vx)*620/p.mass*.9; p.vy=-260; p.ground=false; p.stun=.35; b.vx*=.5; b.vy=-150; b.pt=.3; b.ps=p.side; b.fx=null; /* gülle rakibi ezip yoluna devam eder */ this.emit('bigbump',{x:b.x,y:b.y}); return true; }
+      if(b.fx==='panzer'){ p.vx+=Math.sign(b.vx)*620/p.mass*.9; p.vy=-260; p.ground=false; p.stun=PHY.PW.panzerS; b.vx*=.5; b.vy=-150; b.pt=.3; b.ps=p.side; b.fx=null; /* gülle rakibi ezip yoluna devam eder */ this.emit('bigbump',{x:b.x,y:b.y}); return true; }
       b.fx=null; this.stats[p.side].saves++; this.emit('block',{x:b.x,y:b.y});
     } else if(b.fx) b.fx=null;
     // İlk Kontrol: sekmeyi yumuşatır; Savunma: kendi yarı sahasında sert topu söndürür
@@ -271,8 +274,8 @@ class Match{
     if(b.fx){
       const o=this.f[b.owner], gx=o.dir>0?W-GOAL_X+10:GOAL_X-10;
       if(b.fx==='panzer') g=b.fxT<.9?0:G_BALL;
-      else if(b.fx==='fuze'){ g=0; const tx=gx-b.x,ty=b.tgt-b.y,d=hyp(tx,ty)||1,w=clamp(b.fxT/1.1,0,1),k=1-Math.pow(.01,dt);
-        const a=Math.atan2(ty,tx)+Math.sin(b.fxT*9+b.seed)*1.5*(1-w); b.vx=lerp(b.vx,Math.cos(a)*lerp(620,1050,w),k); b.vy=lerp(b.vy,Math.sin(a)*lerp(620,1050,w),k); if(b.fxT>2.4) b.fx=null; }
+      else if(b.fx==='fuze'){ g=0; const fv=PHY.PW.fuzeV; const tx=gx-b.x,ty=b.tgt-b.y,d=hyp(tx,ty)||1,w=clamp(b.fxT/1.1,0,1),k=1-Math.pow(.01,dt);
+        const a=Math.atan2(ty,tx)+Math.sin(b.fxT*9+b.seed)*1.5*(1-w); b.vx=lerp(b.vx,Math.cos(a)*lerp(620,1050,w)*fv,k); b.vy=lerp(b.vy,Math.sin(a)*lerp(620,1050,w)*fv,k); if(b.fxT>2.4) b.fx=null; }
       if(b.fxT>3) b.fx=null;
     }
     // Magnus: dönen top, dönüş yönüne doğru kıvrılır
@@ -307,7 +310,9 @@ class Match{
     for(const p of this.f){
       const z=p.size;
       if(p.dash>0){ const rel=(b.x-p.x)*p.dir; if(rel>-45*z&&rel<150*z&&b.y>p.y-190*z){ // Tam Gaz: topu ayağına yapıştırıp sürükler, sonunda kaleye alçak vurur
-          b.x=clamp(p.x+p.dir*66*z,BR,W-BR); b.y+=(-46-b.y)*Math.min(1,dt*20); b.vx=p.dir*1080; b.vy=0; b.fx=null; b.last=b.hit=p.side; b.lastT=0; b.touch[p.side]=0;
+          b.x=clamp(p.x+p.dir*66*z,BR,W-BR);
+          { const w=this.wall; if(w&&w.side!==p.side&&(b.x-w.x)*p.dir>-(BR+18)){ b.x=w.x-p.dir*(BR+18); b.y=Math.min(b.y,-BR); b.vx=-p.dir*400; b.vy=-160; b.fx=null; b.last=b.hit=p.side; b.lastT=0; p.dash=0; p.vx*=.3; this.emit('wallHit',{x:b.x,y:b.y}); continue; } } // duvar Tam Gaz'ı da durdurur
+           b.y+=(-46-b.y)*Math.min(1,dt*20); b.vx=p.dir*1080; b.vy=0; b.fx=null; b.last=b.hit=p.side; b.lastT=0; b.touch[p.side]=0;
           if(p.dash<.05){ const v=1080,a=clamp(this.rnd()*.32-.1+this.aim(Math.max(60,Math.abs((p.dir>0?W-GOAL_X:GOAL_X)-b.x)+20),70+this.rnd()*70,v,false),.02,.7); b.vx=p.dir*Math.cos(a)*v; b.vy=-Math.sin(a)*v; b.spin=p.dir*8; this.stats[p.side].shots++; this.emit('foot',{x:b.x,y:b.y,s:p.side,v,perfect:true}); p.dash=0; p.vx*=.3; } }
         continue; }
       if(b.pt>0&&(b.ps===p.side||b.ps===2)) continue; // ps 2: sıkışmadan kurtulan top iki oyuncudan da geçer
@@ -341,7 +346,7 @@ class Match{
   }
   load(d){
     this.n=d.n; this.state=d.st; this.sT=d.sT; this.time=d.tm; this.score=d.sc.slice(); this.isGolden=!!d.g; this.rs=d.rs; [this.stop,this.stopCd]=d.hs; this.slow=d.sl; this.lastGoal=d.lg;
-    if(d.w){ const sd=d.w[0]; this.wall={side:sd,x:sd?W-GOAL_X-26:GOAL_X+26,t:d.w[1],h:GOAL_H+34,born:this.wall?this.wall.born:this.t}; } else this.wall=null;
+    if(d.w){ const sd=d.w[0]; this.wall={side:sd,x:sd?W-GOAL_X-26:GOAL_X+26,t:d.w[1],h:GOAL_H-PHY.PW.duvarH,born:this.wall?this.wall.born:this.t}; } else this.wall=null;
     BK.forEach((k,i)=>this.ball[k]=d.b[i]); this.ball.touch=d.bt.slice();
     d.f.forEach((a,s)=>{ const p=this.f[s]; FK.forEach((k,i)=>p[k]=FB.has(k)?!!a[0][i]:a[0][i]); p.buff=a[1]||null; p.in=unpackIn(a[2]); p.prev=unpackIn(a[3]); });
     this.stats=d.s.map(a=>({shots:a[0],heads:a[1],powers:a[2],saves:a[3],poss:a[4]}));

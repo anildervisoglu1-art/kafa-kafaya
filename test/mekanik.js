@@ -36,6 +36,7 @@ ok('Kafa/Ayak/Hız hiçbir oyuncuda 35 altına inmez',PLAYERS.every(p=>Math.min(
   { const m=G('kerem','anil'); use(m); const x=m.f[1].x; m.f[1].in.x=-1; m.f[1].in.jump=m.f[1].in.foot=true; run(m,1); const a=Math.abs(m.f[1].x-x)<3&&m.f[1].kT<0; run(m,1.2); ok('Dondurma: rakip kıpırdayamaz, sonra çözülür',a&&m.f[1].ice<=0&&Math.abs(m.f[1].x-x)>10,a); }
   { const m=G('anil','bilal'); m.ball.y=-BR; m.ball.x=545; use(m); m.f[0].in.x=-1; run(m,1); const d=Math.abs(m.ball.x-m.f[0].x); run(m,2.5); ok('Top saklama: top ayakta kalır, süre bitince bırakır',d<70&&m.f[0].buff!=='sakla',d.toFixed(0)+' px'); }
   { const m=G('zubeyir','bilal'); use(m); m.ball.x=100; m.f[0].in.x=1; run(m,1.5); ok('Görünmezlik: rakibin içinden geçemez',m.f[0].x<m.f[1].x&&m.f[0].buff==='hayalet',`${m.f[0].x|0} < ${m.f[1].x|0}`); }
+  { let g=0; for(let i=0;i<4;i++){ const m=G('burak','omer',[0,0],{seed:i}); m.f[0].x=700; m.f[1].x=1100; m.ball.x=750; m.ball.y=-20-i*15; use(m,m.f[1]); m.wall.t=5; use(m); run(m,1); g+=m.score[0]; } ok('Beton Duvar Tam Gaz gücünü de durdurur',g===0,g+' gol'); }
   { const m=G('burakcan','anil'); m.isGolden=true; m.o.powers&&use(m); ok('Altın golde güç yok',m.f[0].used===0||!m.f[0].buff,m.f[0].used); }
   const a=M('kerem','kerem'),v=k=>['maxV','acc','jumpV','shot','headP','mass'].map(q=>a.f[k][q]).join(); a.score=[0,5]; a.time=10; ok('Aynı kart, aynı fizik: skor ve süre değiştirmez',v(0)===v(1)&&a.pressure(a.f[0])===a.pressure(a.f[1]),'eşit'); }
 { // kafa-ayak uyumu
