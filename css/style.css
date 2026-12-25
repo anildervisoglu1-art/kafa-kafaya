@@ -140,3 +140,10 @@ img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 #edit{pointer-events:none;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;height:max(58px,calc(var(--u)*18));bottom:auto;padding:4px calc(var(--u)*5);background:rgba(18,11,48,.82)}#edit[hidden]{display:none}
 #edit p{margin:0;font-weight:700;font-size:max(15px,calc(var(--u)*4.6));line-height:1.15}#edit .row{pointer-events:auto;flex:none;display:flex;gap:8px}#edit .btn{white-space:nowrap}
 #ctl.revd #joy{border-color:#ff5bd0;background:rgba(160,20,130,.45)}
+
+/* maç öncesi hazırlık */
+.prep{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;gap:calc(var(--u)*3);width:100%;max-width:calc(var(--u)*200);margin:0 auto;align-items:center}
+#prep .box{background:#251a55;border-left:5px solid var(--c);gap:calc(var(--u)*1.6);padding:calc(var(--u)*3);justify-content:flex-start}#prep .pt{display:flex;align-items:center;gap:10px}#prep .pt canvas{width:calc(var(--u)*17);height:calc(var(--u)*17)}#prep .pt small{color:#cfc4ff;font-weight:600;font-size:max(13px,calc(var(--u)*3.4))}#prep p{margin:0;font-size:max(14px,calc(var(--u)*3.9));line-height:1.18}#prep .tip b{color:#ffd83a}#prep .sm{color:#cfc4ff;font-size:max(13px,calc(var(--u)*3.4))}
+#prep .opts{gap:calc(var(--u)*1.5);max-width:none;margin:0;grid-template-columns:minmax(0,1fr)}#prep .opts .sm{padding:0 calc(var(--u)*3);margin-top:calc(var(--u)*-.6)}#prep .seg button{min-height:max(34px,calc(var(--u)*8.5));font-size:max(14px,calc(var(--u)*3.8));padding:0 4px;white-space:nowrap}#prep .sg .seg,#prep .sg .btn{flex:1;max-width:68%}#prep .sg .btn{min-height:max(38px,calc(var(--u)*9));font-size:max(15px,calc(var(--u)*4.2))}
+#hOk{align-self:center;min-width:calc(var(--u)*80);flex:none}#prep{gap:calc(var(--u)*1.6)}
+@container (max-height:350px){#prep{padding-top:6px;padding-bottom:6px;gap:5px}#prep .box{padding:7px 10px;gap:5px}#prep .pt canvas{width:42px;height:42px}#prep .opts{gap:5px}#prep .sg{padding-top:2px;padding-bottom:2px}#prep header .rnd{transform:scale(.9)}#prep p{font-size:13px;line-height:1.12}#hOk{min-height:40px}}
