@@ -1,0 +1,168 @@
+// Ekranlar, kontroller, oyun döngüsü ve çevrim içi eşitleme
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], by=id=>PLAYERS.find(p=>p.id===id);
+const store={get(k,d){ try{ const v=localStorage.getItem('kk.'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },set(k,v){ try{ localStorage.setItem('kk.'+k,JSON.stringify(v)); }catch(e){} }};
+const opt=Object.assign({snd:true,jmp:false,big:false,dbg:false},store.get('opt',{}));
+const A={scr:'home',mode:'quick',me:by(store.get('me','anil'))||PLAYERS[0],opp:by('bilal'),level:store.get('lvl',1),act:0,m:null,live:false,paused:false,lad:store.get('lad',0),side:0};
+const stage=$('#stage'), scene=new Scene($('#cv'));
+
+/* --- Sahne boyutu: dokunmatik cihaz dikeyse oyunu yan çevir --- */
+let rot=false,SW=0,SH=0;
+function layout(){ const w=innerWidth,h=innerHeight,was=rot; rot=h>w&&matchMedia('(pointer:coarse)').matches; SW=rot?h:w; SH=rot?w:h; stage.style.width=SW+'px'; stage.style.height=SH+'px'; stage.style.transform=rot?`translateX(${w}px) rotate(90deg)`:'none'; scene.resize(SW,SH); if(was!==rot) relAll(); }
+const loc=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
+let rz; const relay=()=>{ clearTimeout(rz); rz=setTimeout(layout,80); }; addEventListener('resize',relay); addEventListener('orientationchange',()=>{ relay(); setTimeout(layout,450); });
+
+/* --- Ekran geçişi --- */
+function show(id){ A.scr=id; $$('.scr').forEach(s=>s.hidden=s.id!==id); const g=id==='game'; $('#hud').hidden=!g; $('#ctl').hidden=!g; $('#dim').className=g?'':id==='home'?'home':'full'; if(!g) relAll(); if(id==='home'){ $('#hLadS').textContent=A.lad>=9?'Kupa sende':`${A.lad}/9`; } }
+let toastT; function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),1500); }
+const draw=(cv,sp)=>{ const c=cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height); const k=Math.min(cv.width/sp.width,cv.height/sp.height); c.drawImage(sp,(cv.width-sp.width*k)/2,(cv.height-sp.height*k)/2,sp.width*k,sp.height*k); };
+const tap=(el,fn)=>el.addEventListener('click',e=>{ Snd.init(); Snd.ui(); fn(e); });
+
+/* --- Kartlar ve seçim ekranı --- */
+function card(p){ const k=STAT_KEYS, d=document.createElement('div'); d.className='card'; d.style.setProperty('--c',p.col); d.style.setProperty('--c2',p.col2);
+  const it=x=>`<dt>${STAT_NAMES[x]}</dt><dd class="${p.s[x]>=85?'hi':p.s[x]<45?'lo':''}">${p.s[x]}</dd>`;
+  d.innerHTML=`<div class="top"><div class="ov">${p.ovr}<small>${p.pos}</small></div><canvas width="260" height="260"></canvas><div class="no">${p.no}</div></div><h3>${p.name}</h3><div class="nk">${p.nick} · ${p.style} tarzı</div><dl>${k.slice(0,7).map((x,i)=>it(x)+it(k[i+7])).join('')}</dl><div class="pw"><b>${p.power.n}:</b> ${p.power.d}</div>`;
+  draw(d.querySelector('canvas'),headSprite(p,'n')); return d; }
+// İki oyuncuyu OVR, arketip ve Kafa/Ayak/Hız barlarıyla karşılaştırır
+function compare(el,a,b){ const row=(n,k)=>{ const x=a.core[k],y=b&&b.core[k]; return `<div class="cr"><b class="${b&&x>y?'up':''}">${x}</b><i class="l"><u style="width:${x}%;background:${a.col}"></u></i><span>${n}</span><i><u style="width:${y||0}%;background:${b?b.col:'none'}"></u></i><b class="${b&&y>x?'up':''}">${b?y:'–'}</b></div>`; };
+  const hd=p=>p?`<div class="ch"><b>${p.name} <em>${p.ovr}</em></b><small>${p.tag}</small></div>`:'<div class="ch"><b>?</b></div>'; el.innerHTML=`<div class="hd">${hd(a)}${hd(b)}</div>`+row('Kafa','kafa')+row('Ayak','ayak')+row('Hız','hiz'); }
+const ladderList=()=>LADDER.filter(i=>i!==A.me.id);
+function renderPick(){
+  const on=A.mode==='online', la=A.mode==='ladder'; if(la) A.opp=by(ladderList()[Math.min(A.lad,8)]);
+  const a=$('#cA'),b=$('#cB'); a.replaceChildren(); b.replaceChildren(); a.className='cardbox'+(A.act?' off':''); b.className='cardbox r'+(A.act||la||on?'':' off');
+  const tag=t=>{ const s=document.createElement('span'); s.className='tag'; s.textContent=t; return s; };
+  a.append(tag(on&&O.ready?'Sen · hazır':'Sen'),card(A.me));
+  if(on&&!O.pick){ const e=document.createElement('div'); e.className='empty'; e.textContent='Arkadaşın seçiyor…'; b.append(e); }
+  else b.append(tag(on?(O.oready?'Arkadaşın · hazır':'Arkadaşın'):la?`${A.lad+1}. maç`:'Rakip'),card(on?O.pick:A.opp));
+  $('#pTitle').textContent=on||la||!A.act?'Karakterini seç':'Rakibini seç';
+  $('#pInfo').textContent=on?`Oda kodu ${O.c.code}`:la?(A.lad>=9?'Kupayı kazandın!':'9 rakip, 1 kupa'):'Kartlara dokunarak taraf değiştir';
+  $('#lvl').hidden=on; $$('#lvl button').forEach(x=>{ x.classList.toggle('on',+x.dataset.l===A.level); x.setAttribute('role','radio'); x.setAttribute('aria-checked',+x.dataset.l===A.level); });
+  compare($('#pCmp'),A.me,on?O.pick:A.opp);
+  $('#path').innerHTML=la?ladderList().map((_,i)=>`<i class="${i<A.lad?'w':i===A.lad?'now':''}"></i>`).join(''):'';
+  const go=$('#pGo'); go.textContent=on?(O.ready?'Bekleniyor…':'Hazırım'):la&&A.lad>=9?'Baştan başla':'Maça çık'; go.disabled=on&&O.ready;
+  $$('#grid button').forEach(x=>{ x.classList.toggle('on',x.dataset.i===A.me.id); x.classList.toggle('op',!on&&!la&&x.dataset.i===A.opp.id&&A.opp!==A.me); });
+}
+PLAYERS.forEach(p=>{ const b=document.createElement('button'); b.dataset.i=p.id; b.setAttribute('aria-label',p.name); b.style.setProperty('--c',p.col); b.style.setProperty('--c2',p.col2); const c=document.createElement('canvas'); c.width=c.height=170; draw(c,headSprite(p,'n')); b.append(c); if(RECOMMENDED.includes(p.id)){ const s=document.createElement('span'); s.textContent='Önerilen'; b.append(s); } $('#grid').append(b);
+  tap(b,()=>{ if(A.mode==='online'){ if(O.ready) return; A.me=p; O.c.set({pick:p.id}); } else if(A.mode==='quick'&&A.act) A.opp=p; else A.me=p; store.set('me',A.me.id); renderPick(); }); });
+tap($('#cA'),()=>{ A.act=0; renderPick(); }); tap($('#cB'),()=>{ if(A.mode==='quick'){ A.act=1; renderPick(); } });
+$$('#lvl button').forEach(b=>tap(b,()=>{ A.level=+b.dataset.l; store.set('lvl',A.level); renderPick(); }));
+tap($('#pGo'),()=>{ if(A.mode==='online'){ setReady(); return; } if(A.mode==='ladder'&&A.lad>=9){ A.lad=0; store.set('lad',0); renderPick(); return; } start(); });
+tap($('#hQuick'),()=>{ A.mode='quick'; A.act=0; show('pick'); renderPick(); }); tap($('#hLadder'),()=>{ A.mode='ladder'; A.act=0; show('pick'); renderPick(); });
+tap($('#hHow'),()=>show('how')); tap($('#hSet'),()=>{ openSets(false); }); tap($('#hOnline'),()=>{ A.mode='online'; oMenu(); show('online'); Net.warm(); });
+$$('.back').forEach(b=>tap(b,()=>{ if(A.scr==='sets'&&A.live){ resume(); return; } if(A.mode==='online'&&O.c){ quitOnline(); leave(); return; } O.tok++; show('home'); }));
+
+/* --- Ayarlar / duraklatma --- */
+function openSets(p){ $('#sT').textContent=p?'Mola':'Ayarlar'; $('#pzRow').hidden=!p; $('#oSnd').checked=opt.snd; $('#oJmp').checked=opt.jmp; $('#oBig').checked=opt.big; $('#oDbg').checked=opt.dbg; show('sets'); }
+const applyOpt=()=>{ store.set('opt',opt); Snd.set(opt.snd); $('#kJump').hidden=!opt.jmp; $('#dbg').hidden=!opt.dbg; $('#ctl').classList.toggle('lg',opt.big); };
+for(const [i,k] of [['#oSnd','snd'],['#oJmp','jmp'],['#oBig','big'],['#oDbg','dbg']]) $(i).addEventListener('change',e=>{ opt[k]=e.target.checked; applyOpt(); });
+function pause(){ if(A.scr!=='game'||!A.live) return; if(A.mode!=='online') A.paused=true; openSets(true); Snd.amb(0); }
+function resume(){ A.paused=false; show('game'); last=performance.now(); }
+$('#bPause').addEventListener('pointerup',e=>{ e.preventDefault(); Snd.init(); Snd.ui(); setTimeout(pause); }); tap($('#zGo'),resume); tap($('#zQuit'),()=>{ if(A.mode==='online') quitOnline(); leave(); });
+function leave(){ A.live=false; A.ended=false; A.paused=false; A.m=null; attract(); show('home'); Snd.amb(0); }
+
+/* --- Kontroller --- */
+const inp={x:0,down:false,jump:false,foot:false,head:false,power:false}, cnt=[0,0,0,0], keys={};
+let joyId=null,joyC=[0,0],up=false; const joy=$('#joy'),knob=$('#knob'),zone=$('#joyZone');
+const press=k=>{ if(!inp[k]){ inp[k]=true; cnt[['jump','foot','head','power'].indexOf(k)]++; } };
+function joySet(x,y){ const R=joy.offsetWidth*.42||50; let dx=x-joyC[0],dy=y-joyC[1]; const d=Math.hypot(dx,dy); if(d>R*1.25){ joyC[0]+=dx*(1-R*1.25/d); if(dy>0) joyC[1]+=dy*(1-R*1.25/d); dx=x-joyC[0]; dy=y-joyC[1]; placeJoy(); } const n=Math.min(1,R/(Math.hypot(dx,dy)||1)); dx*=n; dy*=n;
+  knob.style.transform=`translate(${dx}px,${dy}px)`; const nx=dx/R,ny=dy/R; inp.x=Math.abs(nx)<.2?0:Math.sign(nx)*Math.min(1,(Math.abs(nx)-.2)/.4+.35); inp.down=ny>.45&&ny>Math.abs(nx)*.55;
+  if(!up&&ny<-.48){ up=true; press('jump'); } else if(up&&ny>-.32){ up=false; inp.jump=false; } }
+function placeJoy(){ joy.style.left=joyC[0]-joy.offsetWidth/2+'px'; joy.style.top=joyC[1]-joy.offsetHeight/2+'px'; joy.style.bottom='auto'; }
+function joyEnd(){ joyId=null; up=false; inp.x=0; inp.down=false; inp.jump=false; knob.style.transform=''; joy.style.left=joy.style.top=joy.style.bottom=''; }
+zone.addEventListener('pointerdown',e=>{ if(joyId!==null) return; Snd.init(); joyId=e.pointerId; try{ zone.setPointerCapture(joyId); }catch(_){} const [x,y]=loc(e),r=joy.offsetWidth/2; joyC=[Math.max(r*.9,x),Math.min(SH-r*1.02,y)]; placeJoy(); joySet(x,y); });
+zone.addEventListener('pointermove',e=>{ if(e.pointerId===joyId) joySet(...loc(e)); });
+for(const t of ['pointerup','pointercancel','lostpointercapture']) zone.addEventListener(t,e=>{ if(e.pointerId===joyId) joyEnd(); });
+for(const [i,k] of [['#kFoot','foot'],['#kHead','head'],['#kPow','power'],['#kJump','jump']]){ const b=$(i); b.addEventListener('pointerdown',e=>{ e.preventDefault(); Snd.init(); try{ b.setPointerCapture(e.pointerId); }catch(_){} press(k); b.classList.add('dn'); }); for(const t of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(t,()=>{ inp[k]=false; b.classList.remove('dn'); }); }
+function relAll(){ joyEnd(); for(const k of ['jump','foot','head','power']) inp[k]=false; $$('.key').forEach(b=>b.classList.remove('dn')); for(const k in keys) keys[k]=false; }
+const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'d',KeyS:'d',KeyX:'foot',KeyL:'foot',KeyZ:'head',KeyK:'head',KeyC:'power',KeyJ:'power'};
+addEventListener('keydown',e=>{ if(e.code==='Escape'){ A.scr==='game'?pause():A.scr==='sets'&&A.live&&resume(); return; } const k=KM[e.code]; if(!k||A.scr!=='game') return; e.preventDefault(); Snd.init(); if(e.repeat) return; keys[k]=true; if(k==='l'||k==='r') inp.x=(keys.r?1:0)-(keys.l?1:0); else if(k==='d') inp.down=true; else press(k); });
+addEventListener('keyup',e=>{ const k=KM[e.code]; if(!k) return; keys[k]=false; if(k==='l'||k==='r') inp.x=(keys.r?1:0)-(keys.l?1:0); else if(k==='d') inp.down=false; else inp[k]=false; });
+for(const t of ['contextmenu','gesturestart','dblclick','selectstart']) document.addEventListener(t,e=>e.preventDefault()); document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+
+/* --- Maç --- */
+let last=performance.now();
+function begin(a,b,o){ A.m=new Match(a,b,o); scene.reset(); A.live=true; A.paused=false; A.ended=false; relAll(); const cs=$$('.face'); cs[0].style.transform=''; draw(cs[0],headSprite(a,'n')); draw(cs[1],headSprite(b,'n')); cs[1].style.transform='scaleX(-1)';
+  $$('.side .nm b').forEach((e,i)=>e.textContent=(i?b:a).name); const me=A.side?b:a; draw($('#kHead canvas'),headSprite(me,'g')); draw($('#kFoot canvas'),bootSprite(me)); draw($('#kPow canvas'),headSprite(me,'g')); $('#kPow').style.setProperty('--c',me.col); $('#kPow span').textContent=''; $('#ping').hidden=A.mode!=='online';
+  H={}; show('game'); $('#toast').classList.remove('on'); last=performance.now(); seen=cnt.slice(); }
+function start(){ A.side=0; scene.me=0; const lv=A.mode==='ladder'?Math.min(2,Math.max(0,A.level-1+Math.floor(A.lad/4))):A.level; begin(A.me,A.opp,{golden:true}); A.m.ai[1]=new Brain(lv); A.m.onStep=()=>feed(A.m.f[0]); }
+let seen=[0,0,0,0];
+function feed(p){ // tuşlar → oyuncu (kısa dokunuş hiç kaybolmaz)
+  const i=p.in; i.x=inp.x; i.down=inp.down; ['jump','foot','head','power'].forEach((k,n)=>{ if(cnt[n]>seen[n]){ if(p.prev[k]) i[k]=false; else { i[k]=true; seen[n]=cnt[n]; } } else i[k]=k==='jump'?inp.jump:false; }); }
+function attract(){ const r=()=>PLAYERS[Math.random()*10|0]; let a=r(),b=r(); while(b===a) b=r(); A.m=new Match(a,b,{duration:999}); A.m.ai=[new Brain(1),new Brain(1)]; scene.reset(); }
+function sounds(e){ switch(e.t){ case 'foot': Snd.kick(e.v); if(e.s===A.side) buzz(12); break; case 'head': Snd.head(); if(e.s===A.side) buzz(12); break; case 'bounce': Snd.bounce(e.v); break; case 'touch': Snd.bounce(e.v+200); break; case 'jump': Snd.jump(); break; case 'land': Snd.land(); break; case 'swing': Snd.swing(); break; case 'post': Snd.post(); if(e.v>380) toast('DİREK!'); break; case 'whistle': Snd.whistle(1); break; case 'end': Snd.whistle(3); break;
+  case 'goal': Snd.goal(); buzz([40,40,80]); break; case 'power': Snd.power(); break; case 'super': Snd.super(); buzz(60); break; case 'ready': if(e.s===A.side){ Snd.ready(); } break; case 'tick': Snd.tick(e.n); break; case 'rush': toast('SON 15 SANİYE!'); Snd.whistle(1); break; case 'free': Snd.bounce(500); break; case 'double': toast('SON 30 SANİYE!'); Snd.ready(); break; case 'golden': toast('ALTIN GOL · 15 SANİYE'); Snd.whistle(2); break; case 'zap': Snd.zap(); break; case 'chain': case 'wallHit': case 'bigbump': Snd.wall(); break; case 'block': Snd.kick(900); toast(e.t==='block'?'BLOK!':''); break; } }
+const buzz=v=>{ try{ navigator.vibrate&&navigator.vibrate(v); }catch(e){} };
+for(const k of ['#kHead','#kFoot']) $(k).insertAdjacentHTML('beforeend','<svg class="cd" viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="30" pathLength="1"/></svg>'); const ring=$$('.cd rect');
+let H={}; const setT=(k,sel,v)=>{ if(H[k]!==v){ H[k]=v; $(sel).textContent=v; } };
+const bars=$$('.bar.pw i,.bar.st i'), pw=[bars[0],bars[2]], sb=[bars[1],bars[3]];
+function hud(m){ const me=m.f[A.side]; [me.hCd/.42,me.kCd/.34].forEach((v,i)=>{ v=Math.max(0,Math.min(1,v)); const q=Math.round(v*25)/25; if(H['c'+i]!==q){ H['c'+i]=q; ring[i].style.strokeDashoffset=q; ring[i].style.opacity=q>0?1:0; } }); setT('a','#s0',m.score[0]); setT('b','#s1',m.score[1]); const t=Math.ceil(m.time),tx=m.isGolden?'ALTIN':`${t/60|0}:${String(t%60).padStart(2,'0')}`; if(H.t!==tx){ $('#tm').textContent=H.t=tx; $('#tm').className=t<=15||m.isGolden?'hot':''; $('#tm').style.fontSize=m.isGolden?'calc(var(--u)*6)':''; $('#x2').classList.toggle('on',m.double()); }
+  m.f.forEach((p,i)=>{ const P=Math.round(p.power*50)/50,S=Math.round(p.stam*50)/50; if(H['p'+i]!==P){ H['p'+i]=P; pw[i].style.transform=`scaleX(${P})`; pw[i].parentNode.classList.toggle('full',P>=1); if(i===A.side){ const k=$('#kPow'); k.style.setProperty('--p',P); k.classList.toggle('rdy',p.power>=1); } } if(H['s'+i]!==S){ H['s'+i]=S; sb[i].style.transform=`scaleX(${S})`; sb[i].parentNode.classList.toggle('low',S<.3); } }); }
+function debug(m){ const b=m.ball,a=m.ai[1-A.side]; $('#dbg').textContent=`top ${Math.round(Math.hypot(b.vx,b.vy))} px/sn · falso ${b.spin.toFixed(0)} · son donma ${Math.round((m.lastStop||0)*1000)} ms`+(a?` · rakip: ${{savun:'savunma',hucum:'hücum',hava:'hava topu'}[a.mode]}, panik %${Math.round(a.panic*100)}`:''); }
+function finish(m){ A.live=false; A.ended=true;
+  if(A.mode==='online'&&O.role==='host') for(const t of [60,200,500,1200]) setTimeout(()=>{ if(A.m===m) netHost(m,performance.now(),true); },t); // son paket kaybolursa misafir sonucu yine görsün
+  const s=A.side,me=m.score[s],op=m.score[1-s],w=me>op?1:me<op?-1:0; let n='';
+  if(A.mode==='ladder'){ if(w>0){ A.lad++; store.set('lad',A.lad); n=A.lad>=9?'Bütün mahalleyi yendin. Kupa senin!':`Sıradaki rakip: ${by(ladderList()[A.lad]).name}`; } else n=w?'Bu rakibi geçmeden kupa yok.':'Altın golde de bozulmadı. Geçmek için kazanman gerek.'; }
+  $('#eT').textContent=A.mode==='ladder'&&A.lad>=9&&w>0?'Şampiyon!':w>0?'Kazandın!':w<0?'Kaybettin':'Berabere'; $('#eS').textContent=`${m.score[0]} - ${m.score[1]}`; $('#eN').textContent=n;
+  const [a,b]=m.stats,tp=a.poss+b.poss||1,rows=[['Şut',a.shots,b.shots],['Kafa',a.heads,b.heads],['Kurtarış',a.saves,b.saves],['Alan hâkimiyeti','%'+Math.round(b.poss/tp*100),'%'+Math.round(a.poss/tp*100)]]; $('#eTab').innerHTML=rows.map(r=>`<tr><td>${r[1]}</td><td>${r[0]}</td><td>${r[2]}</td></tr>`).join('');
+  compare($('#eCmp'),m.f[0].def,m.f[1].def);
+  const cs=$$('#end canvas'); [0,1].forEach(i=>draw(cs[i],headSprite(m.f[i].def,m.score[i]>m.score[1-i]?'h':m.score[i]<m.score[1-i]?'s':'n'))); cs[1].style.transform='scaleX(-1)';
+  $('#eAgain').textContent=A.mode==='ladder'?(w>0?'Sonraki maç':'Tekrar dene'):'Rövanş'; $('#eAgain').disabled=false; if(w>0) setTimeout(()=>Snd.goal(),300); const cur=m; setTimeout(()=>{ if(A.m===cur&&A.ended){ show('end'); Snd.amb(0); } },1500); }
+tap($('#eAgain'),()=>{ if(A.mode==='online'){ setReady(); $('#eAgain').disabled=true; $('#eN').textContent='Arkadaşın bekleniyor…'; return; } if(A.mode==='ladder'){ if(A.lad>=9){ leave(); return; } A.opp=by(ladderList()[A.lad]); } start(); });
+tap($('#ePick'),()=>{ if(A.mode==='online'&&O.c){ O.ready=false; O.c.set({ready:false}); } attract(); A.act=0; show('pick'); renderPick(); }); tap($('#eHome'),()=>{ if(A.mode==='online') quitOnline(); leave(); });
+
+/* --- Çevrim içi --- */
+const O={c:null,pick:null,ready:false,oready:false,doc:{},tok:0};
+function oMenu(m){ $('#oMenu').hidden=false; $('#oWait').hidden=true; if(m) oWait(m,'',' '); }
+function oWait(m,code,sub){ $('#oMenu').hidden=true; $('#oWait').hidden=false; $('#oMsg').textContent=m; $('#oCode').textContent=code; $('#oSub').textContent=sub||''; }
+const ERR={yok:'Bu kodda açık oda yok. Rakamı arkadaşından tekrar iste.',nat:'Oda bulundu ama iki telefon birbirine bağlanamadı. Biriniz Wi-Fi ile mobil veri arasında geçiş yapıp tekrar denesin.',dolu:'Bütün odalar dolu. Biraz sonra tekrar dene.',claude:'Çevrim içi oyun bu sayfada açılamadı. Claude hesabınla giriş yapıp tekrar dene.',ag:'Sunucuya bağlanılamadı. İnternetini kontrol et.'};
+async function connect(role,code){ const tok=++O.tok; Object.assign(O,{pick:null,ready:false,oready:false,doc:{},mid:0,role}); oWait(role==='host'?'Oda açılıyor…':'Bağlanılıyor…',role==='host'?'':code,'');
+  const h={onOpen(){ if(tok!==O.tok) return; O.gone=0; $('#over').hidden=true; if(!O.on){ O.on=true; A.side=role==='host'?0:1; scene.me=A.side; O.c.set({pick:A.me.id,ready:false,mid:O.mid}); Snd.ready(); show('pick'); renderPick(); } },
+    onGone(f){ if(tok!==O.tok||!O.on) return; O.gone=performance.now()||1; over(A.scr==='game'||A.scr==='sets'?'Bağlantı koptu, arkadaşın bekleniyor…':'Arkadaşın odadan ayrıldı.'); },
+    onBusy(){ if(tok!==O.tok) return; quitOnline(); show('online'); oWait('Bu odada başka bir maç var.','',''); setTimeout(()=>A.scr==='online'&&!O.c&&oMenu(),2200); },
+    onDoc(d){ if(tok===O.tok) onDoc(d); }};
+  try{ const c=await (role==='host'?Net.host(h):Net.join(code,h)); if(tok!==O.tok){ c.close(); return; } O.c=c; O.on=false; if(role==='host') oWait('Arkadaşına bu rakamı söyle',c.code,Net.inClaude()?'Arkadaşın bu sayfayı kendi Claude hesabıyla açsın, “Arkadaşınla oyna”ya dokunup rakamı seçsin.':'Aynı oyunu açıp “Arkadaşınla oyna”ya dokunsun, bu rakamı seçsin.'); }
+  catch(e){ if(tok!==O.tok) return; oWait(ERR[e.message]||ERR.ag,'',''); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') oMenu(); },2800); } }
+function over(t){ $('#over').hidden=false; $('#over p').textContent=t; } tap($('#over button'),()=>{ quitOnline(); leave(); });
+function quitOnline(){ O.tok++; if(O.c) O.c.close(); O.c=null; O.on=false; O.gone=0; $('#over').hidden=true; }
+tap($('#oHost'),()=>connect('host')); [...'1234567890'].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; $('#oPad').append(b); tap(b,()=>connect('guest',n)); });
+function setReady(){ if(!O.c) return; O.ready=true; O.c.set({ready:true,pick:A.me.id,mid:O.mid}); if(A.scr==='pick') renderPick(); tryStart(); }
+function onDoc(d){ const p=by(d.pick),ch=p&&p!==O.pick,or=!!d.ready&&d.mid===O.mid; if(p) O.pick=p; const rc=or!==O.oready; O.oready=or; if(d.away!==O.away){ O.away=d.away; if(A.live) d.away?over('Arkadaşın uygulamadan çıktı, bekleniyor…'):($('#over').hidden=true); }
+  if((ch||rc)&&A.scr==='pick') renderPick(); if(rc&&or&&A.scr==='end') $('#eN').textContent='Arkadaşın rövanş istiyor!';
+  if(O.role==='host'){ if(d.inp) O.inp=d.inp; tryStart(); }
+  else { const g=d.match; if(g&&typeof g==='object'&&g.id>O.mid&&by(g.a)&&by(g.b)){ O.mid=g.id; startNet(g); } if(d.snap&&d.snap.mid===O.mid) O.snap=d.snap; } }
+function tryStart(){ if(O.role!=='host'||!O.ready||!O.oready||!O.pick) return; const g={id:O.mid+1,seed:Math.random()*2**31|0,a:A.me.id,b:O.pick.id}; O.mid=g.id; O.c.set({match:g}); startNet(g); }
+function startNet(g){ O.ready=O.oready=false; O.c.set({ready:false,mid:g.id}); O.snap=null; O.inp=null; O.sent=0; O.log=[]; O.lastEv=0; O.hist=new Map(); O.tick=0; O.rs=[0,0,0,0]; O.since=0; O.k=0; O.rtt=0; O.lastSnap=0; A.act=0;
+  begin(by(g.a),by(g.b),{seed:g.seed,golden:true}); const m=A.m;
+  if(O.role==='host') m.onStep=()=>{ feed(m.f[0]); const r=O.inp,i=m.f[1].in; if(!r||r.m!==g.id) return; if(r.k!==O.k){ O.k=r.k; O.since=0; } else O.since++; const u=packU(r); i.x=u.x; i.down=u.down; ['jump','foot','head','power'].forEach((k,n)=>{ const c=+r.c[n]||0; if(c>O.rs[n]){ if(m.f[1].prev[k]) i[k]=false; else { i[k]=true; O.rs[n]=c; } } else i[k]=k==='jump'?u.jump:false; }); };
+  else { m.remote=true; m.onStep=()=>{ const p=m.f[1]; feed(p); O.hist.set(++O.tick,packIn(p.in)); O.hist.delete(O.tick-240); const q=m.f[0].in; q.foot=q.head=q.power=false; }; O.c0=cnt.slice(); } }
+const packU=r=>unpackIn([r.x,r.f]);
+const OWN=new Set(['jump','swing','foot','head','power','super','land']);
+function netHost(m,now,force){ if(!O.c||(!force&&m.state!=='end'&&now-O.sent<O.c.rate)) return; O.sent=now; const s=m.save(); s.mid=O.mid; s.ack=O.k?O.k+Math.min(O.since,14):0; s.ev=O.log.slice(-8); s.e=O.inp?O.inp.e:0; O.c.set({snap:s}); }
+function netGuest(m,now){
+  if(now-O.sent>=O.c.rate){ O.sent=now; O.c.set({inp:{m:O.mid,k:O.tick,x:Math.round(inp.x*100)/100,f:packIn(inp)[1],c:cnt.map((v,i)=>v-O.c0[i]),e:Math.round(now)}}); }
+  const s=O.snap; if(!s) return; O.snap=null; if(s.n<=O.lastSnap) return; O.lastSnap=s.n; if(s.e){ const r=now-s.e; O.rtt=O.rtt?O.rtt*.9+r*.1:r; }
+  const pos=()=>[[m.f[0].x,m.f[0].y],[m.f[1].x,m.f[1].y],[m.ball.x,m.ball.y]], old=pos(), st=m.state;
+  m.mute=true; try{ m.load(s); const from=s.ack?Math.max(s.ack,O.tick-72):O.tick; for(let t=from+1;t<=O.tick;t++){ const h=O.hist.get(t); if(h) m.f[1].in=unpackIn(h); m.step(STEP); const q=m.f[0].in; q.foot=q.head=q.power=false; } }catch(e){ console.warn('eşitleme',e); } m.mute=false;
+  pos().forEach((p,i)=>{ const o=scene.off[i]; o[0]+=old[i][0]-p[0]; o[1]+=old[i][1]-p[1]; if(Math.hypot(...o)>230||m.state!==st) o[0]=o[1]=0; });
+  for(const e of s.ev||[]) if(e.id>O.lastEv){ O.lastEv=e.id; if(!(e.s===1&&OWN.has(e.t))) handle(e,m); }
+}
+function handle(e,m){ if(e.t==='power'||e.t==='super'||e.t==='foot'||e.t==='head'||e.t==='goal'||e.t==='swing'||e.t==='ready'){ if(e.s!==0&&e.s!==1) return; } scene.event(e,m); if(A.live||e.t==='end') sounds(e); if(e.t==='end'&&A.live) finish(m); }
+
+/* --- Döngü --- */
+function step(now){ const dt=Math.min(.05,(now-last)/1000); last=now; const m=A.m; const on=A.mode==='online'&&A.live;
+  const hold=A.paused||(on&&(O.gone||O.away)); if(on&&O.gone&&now-O.gone>25000){ quitOnline(); leave(); return; }
+  if(m){ if(!hold) m.update(dt); const evs=m.ev; m.ev=[];
+    if(on&&O.role==='host'){ for(const e of evs){ if(e.t!=='swing'&&e.t!=='land'){ const c={}; for(const k in e) c[k]=typeof e[k]==='number'?Math.round(e[k]*10)/10:e[k]; O.log.push(c); } } if(O.log.length>30) O.log.splice(0,10); netHost(m,now); evs.forEach(e=>handle(e,m)); }
+    else if(on){ evs.forEach(e=>{ if(e.s===1&&OWN.has(e.t)) handle(e,m); }); netGuest(m,now); }
+    else evs.forEach(e=>handle(e,m));
+    if(m.state==='end'&&!A.live&&!A.ended&&A.scr!=='end') attract();
+    const p=m.f[A.side], sight=A.live?Math.max(0,(p.st.gorus-25)/75)*.85:0;
+    if(A.scr!=='pick'&&A.scr!=='online'&&A.scr!=='how'||A.fr++%6===0) scene.draw(m,hold?0:dt,{sight,marker:A.scr==='game'}); if(A.scr==='game'){ hud(m); if(opt.dbg&&A.fr++%4===0) debug(m); if(on&&O.role==='guest') setT('g','#ping',Math.round(O.rtt)+' ms'); Snd.amb(.05+scene.ex*.16); } }
+}
+A.fr=0; const loop=t=>{ requestAnimationFrame(loop); try{ step(t); }catch(e){ if(!A.err){ A.err=1; console.error(e); } } };
+document.addEventListener('visibilitychange',()=>{ if(O.c) O.c.set({away:document.hidden}); if(document.hidden){ relAll(); if(A.live&&A.mode!=='online') pause(); Snd.amb(0); } else { last=performance.now(); Snd.wake(); } });
+for(const t of ['pointerup','touchend']) addEventListener(t,()=>Snd.wake(),{passive:true});
+applyOpt(); layout(); attract(); show('home'); requestAnimationFrame(loop);
+if(document.fonts&&document.fonts.load) Promise.all(['italic 800','italic 700','600','700'].map(w=>document.fonts.load(w+' 40px "Barlow Condensed"','AaĞğİıŞşÇçÖöÜü'))).then(()=>scene.build()).catch(()=>{});
+window.KK={A,O,scene,inp,cnt,Net}; // test ve hata ayıklama
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kafa Kafaya</title>
+<meta name="claude:search" content="Kafa Kafaya, kafa topu (head ball, head soccer) tarzında yatay oynanan bir futbol oyunu. Gece halı sahasında iki koca kafa 90 saniye karşılaşır; solda yön ve zıplama için joystick, sağda kafa ve ayak tuşu vardır. On karakter, on özel güç, yapay zekâya karşı maç, şampiyonluk yolu ve tek rakamlık kodla uzaktan karşılıklı oyun içerir.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#120b30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kafa Kafaya">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:title" content="Kafa Kafaya">
+<meta property="og:description" content="Koca kafalar, 90 saniye, tek rakamlık kodla karşılıklı maç.">
+<meta property="og:image" content="https://anildervisoglu1-art.github.io/kafa-kafaya/kapak.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="Oyun sahası"></canvas>
+  <div id="dim"></div>
+
+  <div id="hud" hidden>
+    <button class="rnd" id="bPause" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM14 4h4v16h-4z"/></svg></button>
+    <div id="sb">
+      <div class="side l"><div class="nm"><b></b></div><div class="bar pw"><i></i></div><div class="bar st"><i></i></div></div>
+      <canvas class="face" width="160" height="160"></canvas>
+      <div class="led"><b id="s0">0</b><span id="tm">90</span><b id="s1">0</b><em id="x2">2X GÜÇ</em></div>
+      <canvas class="face" width="160" height="160"></canvas>
+      <div class="side r"><div class="nm"><b></b></div><div class="bar pw"><i></i></div><div class="bar st"><i></i></div></div>
+    </div>
+    <div id="ping" hidden></div>
+    <div id="dbg" hidden></div>
+    <div id="toast" role="status"></div>
+  </div>
+
+  <div id="ctl" hidden>
+    <div id="joyZone"><div id="joy"><i class="up"></i><i class="lf"></i><i class="rt"></i><i class="dn"></i><div id="knob"></div></div></div>
+    <button id="kPow" class="key pow" aria-label="Özel güç"><canvas width="140" height="140"></canvas><span></span></button>
+    <button id="kJump" class="key" aria-label="Zıpla" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v8H9v-8H4z"/></svg><span>Zıpla</span></button>
+    <button id="kHead" class="key" aria-label="Kafa vur"><canvas width="200" height="200"></canvas><span>Kafa</span></button>
+    <button id="kFoot" class="key" aria-label="Ayakla vur"><canvas width="200" height="200"></canvas><span>Ayak</span></button>
+  </div>
+
+  <section class="scr" id="home">
+    <div class="logo"><h1>Kafa<br>Kafaya</h1><p>Halı saha kadrosu sahada</p></div>
+    <nav class="menu">
+      <button class="btn big" id="hQuick">Hızlı maç</button>
+      <button class="btn big blue" id="hOnline">Arkadaşınla oyna</button>
+      <button class="btn big gold" id="hLadder">Şampiyonluk yolu <small id="hLadS"></small></button>
+      <div class="row"><button class="btn flat" id="hHow">Nasıl oynanır</button><button class="btn flat" id="hSet">Ayarlar</button></div>
+    </nav>
+  </section>
+
+  <section class="scr" id="pick" hidden>
+    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pTitle">Karakterini seç</h2><span id="pInfo"></span></header>
+    <div class="cols">
+      <div class="cardbox" id="cA"></div>
+      <div class="mid">
+        <div class="grid" id="grid"></div>
+        <div class="cmp" id="pCmp"></div>
+        <div class="seg" id="lvl" role="radiogroup" aria-label="Zorluk"><button data-l="0">Kolay</button><button data-l="1">Orta</button><button data-l="2">Zor</button></div>
+        <div id="path"></div>
+        <button class="btn big" id="pGo">Maça çık</button>
+      </div>
+      <div class="cardbox" id="cB"></div>
+    </div>
+  </section>
+
+  <section class="scr pan" id="online" hidden>
+    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Arkadaşınla oyna</h2></header>
+    <div class="two" id="oMenu">
+      <div class="box"><h3>Oda kur</h3><p>Sana tek rakamlık bir kod verilir. Arkadaşına söyle, o da aynı oyunu açıp dokunsun.</p><button class="btn big" id="oHost">Oda kur</button></div>
+      <div class="box"><h3>Odaya gir</h3><p>Arkadaşının söylediği rakama dokun.</p><div class="pad" id="oPad"></div></div>
+    </div>
+    <div class="wait" id="oWait" hidden><p id="oMsg"></p><strong id="oCode"></strong><p id="oSub"></p></div>
+  </section>
+
+  <section class="scr pan" id="how" hidden>
+    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Nasıl oynanır</h2></header>
+    <div class="how">
+      <div><h3>Joystick</h3><p>Sağa sola it, koş. <b>Yukarı</b> itince zıplar; kısa dokunuş alçak, uzun basış yüksek zıplatır. Bilgisayarda ok tuşları.</p></div>
+      <div><h3>Ayak</h3><p>Alçak ve sert şut. <b>Havada</b> basarsan vole. Joystick <b>aşağıdayken</b> basarsan rakibin üstünden aşırtma olur. Klavyede X.</p></div>
+      <div><h3>Kafa</h3><p>Topu yüksek yayla ileri atar. Havadayken joystick <b>aşağıdaysa</b> smaç vurur. Klavyede Z.</p></div>
+      <div><h3>Özel güç</h3><p>Halka dolunca küçük tuş parlar. Her karakterin gücü farklı; son 30 saniyede iki kat hızlı dolar. Klavyede C.</p></div>
+      <div><h3>Kart puanları</h3><p>Hız koşuyu, Dayanıklılık yeşil çubuğu, Bitiricilik isabeti, Oyun Görüşü topun yolunu gösteren noktaları belirler. Kafa, Ayak ve Hız rozetleri bu puanlardan hesaplanır.</p></div>
+      <div><h3>Tam isabet</h3><p>Topa tam ortasından vurursan sarı halka çıkar ve şut sertleşir. Maç 1.30 dakika; berabere biterse 15 saniyelik altın gol.</p></div>
+    </div>
+  </section>
+
+  <section class="scr pan" id="sets" hidden>
+    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="sT">Ayarlar</h2></header>
+    <div class="opts">
+      <label><span>Ses</span><input type="checkbox" id="oSnd"></label>
+      <label><span>Ayrı zıplama tuşu<small>Sağa üçüncü tuş ekler. Joystick yukarı da zıplatmaya devam eder.</small></span><input type="checkbox" id="oJmp"></label>
+      <label><span>Büyük tuşlar</span><input type="checkbox" id="oBig"></label>
+      <label><span>Fizik göstergesi<small>Maçta top hızı, falso, donma süresi ve rakibin kararı görünür.</small></span><input type="checkbox" id="oDbg"></label>
+    </div>
+    <div class="row pz" id="pzRow" hidden><button class="btn big" id="zGo">Devam et</button><button class="btn flat" id="zQuit">Maçtan çık</button></div>
+  </section>
+
+  <section class="scr" id="end" hidden>
+    <h2 id="eT"></h2>
+    <div class="vs"><canvas width="360" height="360"></canvas><div class="sc"><b id="eS"></b><div class="et"><table id="eTab"></table><div class="cmp" id="eCmp"></div></div></div><canvas width="360" height="360"></canvas></div>
+    <div class="row"><button class="btn big" id="eAgain">Rövanş</button><button class="btn blue big" id="ePick">Karakter değiştir</button><button class="btn flat" id="eHome">Ana menü</button></div>
+    <p id="eN"></p>
+  </section>
+
+  <div id="over" hidden><p></p><button class="btn flat">Çık</button></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/net.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
