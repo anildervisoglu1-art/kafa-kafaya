@@ -16,7 +16,7 @@ const PHY={
   BODY_FWD:330, BODY_BACK:170, STUCK_PRESS:.12, STUCK_TIME:1.1, IDLE_TIME:3.5,  STUCK_R:26, HEAD_LOW:-34, ONE_ACTION:.18, BODY:.78,       // karakter boyu: kale yüksekliğinin yaklaşık üçte ikisi
   // özel güçler: her düzende en çok PW_MAX kullanım
   // güçlerin ayarı: karakterin güçsüz haline karşı ölçülüp eşitlendi: node test/denge.js
-  PW:{ atomT:5,atomV:1.35,atomK:1.4,atomA:3,atomS:.54, dozerT:3,dozerK:1,dozerZ:1.95,dozerV:.9, tersT:2.2,tersV:.7, turboT:2,turboV:1.2,turboD:.235, duvarT:1.3,duvarH:0, buzT:1.05, hayaletT:7,hayaletV:1.45, saklaT:2.5,saklaV:.78, panzerV:1000,panzerS:1.2,panzerB:.4, fuzeA:1,fuzeV:1.8, adresT:.75 },
+  PW:{ atomT:5,atomV:1.35,atomK:1.4,atomA:3,atomS:.54, dozerT:3,dozerK:1,dozerZ:1.95,dozerV:.9, tersT:4,tersV:.7, turboT:2,turboV:1.2,turboD:.235, duvarT:1.3,duvarH:0, buzT:3, hayaletT:6,hayaletV:1.45, saklaT:2.5,saklaV:.78, panzerV:1000,panzerS:1.2,panzerB:.4, fuzeA:1,fuzeV:1.8, adresT:.75 },
   KO_HITS:4, KO_FADE:.9, KO_T:.9, KO_SAFE:6,   // üst üste 4 darbe bayıltır; darbeler sn'de .9 unutulur; ayılınca 6 sn bayılmaz
   PW_MAX:3, PW_WAIT:10, PW_EVERY:20, PW_HITS:6,
   HEAD_POP:[300,560], HEAD_CARRY:.72    // topun kafada sekmesi: en az/en çok yukarı hız, oyuncunun hızına uyma
