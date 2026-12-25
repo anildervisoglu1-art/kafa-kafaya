@@ -86,7 +86,13 @@ function relAll(){ joyEnd(); for(const k of ['jump','foot','head','power']) inp[
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'d',KeyS:'d',KeyX:'foot',KeyL:'foot',KeyZ:'head',KeyK:'head',KeyC:'power',KeyJ:'power'};
 addEventListener('keydown',e=>{ if(e.code==='Escape'){ A.scr==='game'?pause():A.scr==='sets'&&A.live&&resume(); return; } const k=KM[e.code]; if(!k||A.scr!=='game') return; e.preventDefault(); Snd.init(); if(e.repeat) return; keys[k]=true; if(k==='l'||k==='r') inp.x=(keys.r?1:0)-(keys.l?1:0); else if(k==='d') inp.down=true; else press(k); });
 addEventListener('keyup',e=>{ const k=KM[e.code]; if(!k) return; keys[k]=false; if(k==='l'||k==='r') inp.x=(keys.r?1:0)-(keys.l?1:0); else if(k==='d') inp.down=false; else inp[k]=false; });
-for(const t of ['contextmenu','gesturestart','dblclick','selectstart']) document.addEventListener(t,e=>e.preventDefault()); document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+for(const t of ['contextmenu','gesturestart','gesturechange','gestureend','dblclick','selectstart']) document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+// Yakınlaştırma yok: iPhone çift dokunuşta ve basılı tutunca büyütür. Oyun alanında dokunuşun tarayıcı davranışı tümden kapanır;
+// menülerde yalnızca hızlı ikinci dokunuş yakalanır, düğme yine çalışır.
+const menuTap=e=>e.target.closest&&e.target.closest('button:not(.key):not(.pow),label,a,input');
+document.addEventListener('touchstart',e=>{ if(e.cancelable&&(e.touches.length>1||!menuTap(e))) e.preventDefault(); },{passive:false});
+let lastTap=0; document.addEventListener('touchend',e=>{ const t=menuTap(e),dbl=e.timeStamp-lastTap<400; lastTap=e.timeStamp; if(!e.cancelable) return; if(!t) e.preventDefault(); else if(dbl){ e.preventDefault(); const c=e.changedTouches[0],u=c&&document.elementFromPoint(c.clientX,c.clientY); if(u&&t.contains(u)) t.click(); } },{passive:false});
+ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 
 /* --- Maç --- */
 let last=performance.now();
@@ -116,7 +122,7 @@ function finish(m){ A.live=false; A.ended=true;
   const s=A.side,me=m.score[s],op=m.score[1-s],w=me>op?1:me<op?-1:0; let n='';
   if(A.mode==='ladder'){ if(w>0){ A.lad++; store.set('lad',A.lad); n=A.lad>=9?'Bütün mahalleyi yendin. Kupa senin!':`Sıradaki rakip: ${by(ladderList()[A.lad]).name}`; } else n=w?'Bu rakibi geçmeden kupa yok.':'Altın golde de bozulmadı. Geçmek için kazanman gerek.'; }
   $('#eT').textContent=A.mode==='ladder'&&A.lad>=9&&w>0?'Şampiyon!':w>0?'Kazandın!':w<0?'Kaybettin':'Berabere'; $('#eS').textContent=`${m.score[0]} - ${m.score[1]}`; $('#eN').textContent=n;
-  const [a,b]=m.stats,tp=a.poss+b.poss||1,rows=[['Şut',a.shots,b.shots],['Kafa',a.heads,b.heads],['Kurtarış',a.saves,b.saves],['Alan hâkimiyeti','%'+Math.round(b.poss/tp*100),'%'+Math.round(a.poss/tp*100)]]; $('#eTab').innerHTML=rows.map(r=>`<tr><td>${r[1]}</td><td>${r[0]}</td><td>${r[2]}</td></tr>`).join('');
+  const [a,b]=m.stats,tp=Math.round(a.poss)+Math.round(b.poss)||1,rows=[['Şut',a.shots,b.shots],['Kafa',a.heads,b.heads],['Kurtarış',a.saves,b.saves],['Alan hâkimiyeti','%'+Math.round(Math.round(b.poss)/tp*100),'%'+(100-Math.round(Math.round(b.poss)/tp*100))]]; $('#eTab').innerHTML=rows.map(r=>`<tr><td>${r[1]}</td><td>${r[0]}</td><td>${r[2]}</td></tr>`).join('');
   compare($('#eCmp'),m.f[0].def,m.f[1].def);
   const cs=$$('#end canvas'); [0,1].forEach(i=>draw(cs[i],headSprite(m.f[i].def,m.score[i]>m.score[1-i]?'h':m.score[i]<m.score[1-i]?'s':'n'))); cs[1].style.transform='scaleX(-1)';
   $('#eAgain').textContent=A.mode==='ladder'?(w>0?(A.lad>=9?'Ana menü':'Sonraki maç'):'Tekrar dene'):'Rövanş'; $('#eAgain').disabled=false; if(w>0) setTimeout(()=>Snd.goal(),300); const cur=m; setTimeout(()=>{ if(A.m===cur&&A.ended){ show('end'); Snd.amb(0); } },1500); }

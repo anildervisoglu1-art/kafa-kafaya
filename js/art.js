@@ -6,7 +6,7 @@ const dk=(c,t)=>mix(c,'#1a0b20',t), lt=(c,t)=>mix(c,'#ffffff',t);
 
 const FACE='M-60,-34 C-62,-92 62,-98 68,-34 C71,-12 71,8 67,26 C62,56 42,88 12,90 C-18,90 -46,66 -56,30 Z';
 const HEADS={
-  burakcan:{ skin:'#f7d2b4', hair:'#4b2f20', eye:'#5a3d22', brow:'#3a2417', nose:1.12, stub:'#a07a62', jaw:-3,
+  burakcan:{ skin:'#f7d2b4', hair:'#4b2f20', eye:'#4f8a7d', brow:'#3a2417', nose:1.12, hook:1, ruddy:1, stub:'#a07a62', jaw:-3,
     fade:'M-60,-40 C-66,-20 -62,0 -56,16 L-44,10 C-48,-12 -46,-30 -36,-50Z',
     front:'M68,-40 C80,-62 74,-84 58,-92 L56,-106 L38,-101 L28,-116 L10,-105 L-8,-116 L-22,-102 L-42,-104 L-50,-88 C-72,-76 -76,-42 -66,-6 L-56,2 C-54,-18 -48,-36 -36,-48 C-18,-54 -6,-60 6,-54 L20,-64 L32,-54 L46,-62 Z',
     lines:['M50,-72 C40,-90 24,-94 8,-92','M26,-72 C10,-88 -12,-90 -30,-82','M-6,-66 C-26,-76 -46,-66 -56,-42'] },
@@ -23,21 +23,22 @@ const HEADS={
     bun:[-34,-106,24], front:'M66,-44 C62,-88 24,-104 -10,-102 C-54,-98 -78,-62 -68,-10 L-58,6 C-56,-16 -50,-34 -38,-48 C-12,-66 40,-68 66,-44Z',
     lines:['M58,-58 C28,-86 -8,-94 -30,-96','M34,-66 C10,-82 -12,-90 -32,-94','M-46,-44 C-52,-66 -46,-84 -34,-94'], band:'#23262e', bandY:8 },
   cihad:{ skin:'#dfa277', hair:'#4a2f1d', eye:'#4f3a20', brow:'#3a2315', nose:1.15, beard:'full', bcol:'#5a3a22', jaw:5,
-    fade:'M-60,-40 C-66,-20 -62,0 -56,16 L-44,10 C-48,-12 -46,-30 -36,-50Z',
-    front:'M70,-46 C88,-78 78,-112 44,-116 C20,-126 -26,-118 -44,-96 C-60,-84 -62,-64 -56,-46 C-20,-62 36,-66 70,-46Z', lines:['M66,-70 C48,-96 10,-102 -30,-88','M52,-62 C30,-84 0,-88 -36,-74'] },
+    back:'M30,-96 C-36,-124 -98,-84 -94,-14 C-94,20 -108,44 -102,72 C-92,92 -66,92 -46,82 C-34,76 -34,50 -36,24 L-20,-40 Z',
+    front:'M74,-14 C92,-66 62,-116 8,-114 C-54,-118 -98,-72 -90,-6 C-90,20 -98,42 -90,66 C-74,78 -56,68 -52,46 C-48,24 -54,2 -50,-20 C-44,-42 -18,-56 12,-74 C40,-62 60,-42 74,-14Z',
+    lines:['M10,-76 C-26,-76 -62,-48 -70,8 C-72,28 -78,42 -76,58','M8,-94 C-36,-96 -76,-60 -82,-4','M18,-82 C44,-78 64,-56 72,-30'] },
   omer:{ skin:'#a86d45', hair:'#1b1314', eye:'#33210f', brow:'#160d0c', nose:1.2, lips:1, beard:'full', bcol:'#1e1413', jaw:4,
     bun:[-78,-62,25], front:'M66,-44 C60,-90 24,-102 -10,-100 C-56,-98 -80,-62 -68,-14 L-58,4 C-56,-18 -50,-36 -38,-48 C-10,-66 42,-66 66,-44Z',
     lines:['M58,-58 C20,-84 -30,-84 -62,-64','M44,-60 C10,-74 -30,-70 -62,-54','M20,-62 C-8,-66 -36,-58 -60,-44'] },
   anil:{ skin:'#e9b48c', hair:'#1f1715', eye:'#4a3420', brow:'#1b1210', nose:1.2, stub:'#6b5145',
     curls:1, front:'M68,-38 C74,-78 40,-104 -4,-102 C-52,-100 -80,-64 -72,-12 L-60,14 L-50,8 C-54,-14 -50,-32 -38,-46 C-8,-56 40,-58 68,-38Z' },
-  bilal:{ skin:'#f6cdac', hair:'#e2b755', eye:'#4f86b8', brow:'#a87b34', nose:1.08, beard:'light', stub:'#cf9f5c', jaw:-1,
-    back:'M0,-90 C-60,-104 -98,-62 -90,-6 C-88,18 -90,36 -76,52 C-64,46 -52,40 -44,22 L-30,-30Z',
-    front:'M66,-46 C72,-84 40,-112 -6,-110 C-60,-106 -92,-66 -84,-10 C-82,10 -80,24 -72,36 C-60,26 -54,8 -52,-12 C-48,-36 -34,-52 -8,-60 C20,-68 48,-62 66,-46Z',
-    lines:['M56,-64 C24,-92 -34,-90 -68,-44','M40,-70 C4,-84 -44,-70 -66,-20','M50,-80 C20,-104 -30,-102 -62,-74'], band:'#23262e' },
-  arda:{ skin:'#f8d3b5', hair:'#f0ca6a', eye:'#4c7d5a', brow:'#b0813a', nose:1.08, lid:.24, stub:'#d8ab72', stud:1,
-    back:'M20,-90 C-40,-112 -96,-76 -92,-10 C-92,18 -92,38 -76,54 C-60,50 -46,42 -40,24 L-30,-30Z',
-    front:'M74,-8 C88,-62 56,-108 8,-106 C-58,-112 -94,-62 -86,2 C-84,18 -80,32 -68,42 C-56,32 -50,16 -51,-4 C-48,-30 -22,-54 14,-74 C38,-58 60,-40 74,-8Z',
-    lines:['M12,-74 C-24,-76 -60,-46 -68,14','M10,-90 C-32,-90 -72,-58 -78,0','M18,-80 C42,-74 64,-52 72,-24'] },
+  bilal:{ skin:'#f3c49f', hair:'#b9853f', eye:'#4f86b8', brow:'#7d5726', nose:1.08, beard:'light', stub:'#b5803f', jaw:-1,
+    back:'M0,-90 C-60,-108 -100,-62 -92,-8 C-90,10 -102,22 -94,38 C-88,50 -100,60 -90,74 C-76,82 -60,74 -48,62 C-40,50 -44,30 -36,20 L-30,-30Z',
+    front:'M66,-46 C72,-84 40,-112 -6,-110 C-60,-106 -92,-66 -86,-14 C-84,0 -94,12 -88,26 C-84,38 -92,46 -84,60 C-72,62 -60,52 -58,38 C-64,26 -52,14 -56,2 C-58,-14 -46,-46 -8,-60 C20,-68 48,-62 66,-46Z',
+    lines:['M56,-64 C24,-92 -34,-90 -68,-44','M50,-80 C20,-104 -30,-102 -62,-74','M-66,-20 C-76,-4 -66,8 -74,20 C-80,32 -68,40 -76,52'], band:'#23262e' },
+  arda:{ skin:'#f6cfae', hair:'#d9ac55', eye:'#5b8a6a', brow:'#8a6128', nose:1, calm:1, beard:'light', stub:'#c99a62', stud:1, cheek:1,
+    fade:'M-60,-44 C-66,-20 -62,4 -57,20 L-44,14 C-48,-12 -46,-32 -36,-54Z',
+    front:'M70,-48 C92,-70 90,-104 62,-112 C46,-128 14,-124 -4,-112 C-30,-114 -52,-100 -58,-80 C-70,-66 -70,-46 -64,-30 C-56,-40 -48,-48 -38,-52 C-14,-62 18,-58 40,-66 C54,-64 64,-58 70,-48Z',
+    lines:['M66,-66 C62,-92 30,-104 0,-94','M44,-70 C30,-88 0,-92 -30,-78','M72,-84 C58,-108 30,-114 6,-106','M10,-64 C-10,-78 -34,-74 -52,-56'] },
 };
 
 function P(c,d,fill,stroke,w=6){ const p=new Path2D(d); if(fill){c.fillStyle=fill;c.fill(p);} if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(p);} return p; }
@@ -60,6 +61,8 @@ function drawHead(c,def,ex){ // ex: n normal, g diş sıkma, h sevinç, s sersem
   let g=c.createRadialGradient(34,-26,10,10,0,112); g.addColorStop(0,lt(skin,.28)); g.addColorStop(.45,skin); g.addColorStop(1,sh2); c.fillStyle=g; c.fillRect(-110,-110,220,220);
   P(c,'M-60,-30 C-44,20 -30,66 20,92 L-70,100 Z',sh+'99');           // ense gölgesi
   c.fillStyle='#ff6a4a30'; c.beginPath(); c.ellipse(-8,30,19,13,0,0,7); c.fill(); c.beginPath(); c.ellipse(58,28,10,12,0,0,7); c.fill();
+  if(h.ruddy){ c.fillStyle='#ff5a4a30'; c.beginPath(); c.ellipse(-10,28,24,16,0,0,7); c.fill(); }
+  if(h.cheek){ c.strokeStyle=sh2+'88'; c.lineWidth=5; c.stroke(new Path2D('M-40,26 C-28,34 -18,44 -12,58')); }
   if(h.stub){ c.fillStyle=h.stub+'55'; c.beginPath(); c.moveTo(-60,14); c.bezierCurveTo(-30,24,-10,46,8,34); c.bezierCurveTo(24,28,44,28,56,36); c.lineTo(74,20); c.lineTo(60,100); c.lineTo(-60,100); c.fill(); }
   if(h.beard==='full'){ P(c,'M-60,4 C-46,20 -40,44 -18,40 C-6,30 4,26 20,28 C36,24 48,26 58,36 C64,32 68,22 72,10 L72,100 L-60,100Z',vgrad(c,10,92,lt(h.bcol,.08),dk(h.bcol,.4))); }
   if(h.beard==='light'){ c.globalAlpha=.8; P(c,'M-60,6 C-46,26 -36,50 -12,46 C0,34 8,30 22,31 C38,28 48,30 56,40 C64,34 68,24 72,14 L72,100 L-60,100Z',h.stub); c.globalAlpha=1; }
@@ -82,11 +85,15 @@ function drawHead(c,def,ex){ // ex: n normal, g diş sıkma, h sevinç, s sersem
     c.restore(); c.lineWidth=5/ez; c.strokeStyle=INK; c.stroke(e); c.restore();
   }
   // burun
-  const n=h.nose; c.save(); c.translate(30,6); c.scale(n,n); P(c,'M2,-14 C6,0 14,8 13,16 C10,24 -6,23 -9,16 C-10,11 -6,9 -3,10',lt(skin,.1)); P(c,'M4,-12 C7,0 15,8 13,16 C10,24 -6,23 -9,16',null,INK,4.6); c.fillStyle='#ffffff66'; c.beginPath(); c.ellipse(5,8,3,5,0,0,7); c.fill(); c.restore();
+  if(h.hook){ // kemerli, uzun Karadeniz burnu
+    c.save(); c.translate(9,9); c.scale(.8,.8);
+    const d='M27,-12 C42,-20 58,-8 68,6 C74,14 90,22 88,34 C85,45 70,41 61,40 C50,48 32,45 32,34 C32,28 37,26 42,29'; const p=P(c,d+' C34,14 28,4 27,-12Z',vgrad(c,-14,44,lt(skin,.14),dk(skin,.08))); c.save(); c.clip(p); c.fillStyle='#ff5a4a3a'; c.beginPath(); c.ellipse(80,32,15,12,0,0,7); c.fill(); c.restore(); P(c,d,null,INK,5.5); P(c,'M58,39 C61,33 69,33 72,38',null,INK,4); c.fillStyle='#ffffff88'; c.beginPath(); c.ellipse(60,6,4,11,-.75,0,7); c.fill(); c.restore();
+  } else {  const n=h.nose; c.save(); c.translate(30,6); c.scale(n,n); P(c,'M2,-14 C6,0 14,8 13,16 C10,24 -6,23 -9,16 C-10,11 -6,9 -3,10',lt(skin,.1)); P(c,'M4,-12 C7,0 15,8 13,16 C10,24 -6,23 -9,16',null,INK,4.6); c.fillStyle='#ffffff66'; c.beginPath(); c.ellipse(5,8,3,5,0,0,7); c.fill(); c.restore(); }
   // kaşlar
   const br=dk(h.brow,.1);
   if(ex==='h'){ P(c,'M-20,-30 C-10,-42 10,-42 20,-32 L18,-26 C8,-34 -8,-34 -18,-24Z',br,INK,2.5); P(c,'M34,-32 C42,-42 56,-40 62,-30 L58,-25 C52,-33 44,-34 37,-27Z',br,INK,2.5); }
   else if(ex==='s'){ P(c,'M-22,-24 C-10,-36 8,-38 18,-36 L18,-29 C6,-31 -8,-28 -19,-18Z',br,INK,2.5); P(c,'M34,-36 C44,-36 56,-30 62,-20 L57,-16 C52,-24 44,-29 35,-29Z',br,INK,2.5); }
+  else if(h.calm&&ex==='n'){ P(c,'M-24,-30 C-10,-39 10,-36 25,-25 L23,-17 C8,-26 -8,-28 -22,-22Z',br,INK,2.5); P(c,'M34,-21 C42,-32 54,-35 65,-31 L64,-23 C55,-26 46,-23 38,-15Z',br,INK,2.5); }
   else { P(c,'M-26,-34 C-12,-40 10,-32 25,-17 L22,-8 C8,-18 -10,-24 -24,-24Z',br,INK,2.5); P(c,'M33,-9 C40,-20 54,-30 66,-32 L66,-23 C56,-20 46,-14 40,-4Z',br,INK,2.5); if(h.mono) P(c,'M20,-18 L36,-14 L34,-6 L20,-9Z',br); }
   // saç
   if(h.front){ const p=P(c,h.front,hair,INK,7); c.save(); c.clip(p); c.strokeStyle=lt(h.hair,.3); c.globalAlpha=.55; c.lineWidth=9; c.beginPath(); c.arc(8,-18,72,Math.PI*1.2,Math.PI*1.62); c.stroke(); c.globalAlpha=1; c.strokeStyle=dk(h.hair,.5); c.lineWidth=4; (h.lines||[]).forEach(l=>c.stroke(new Path2D(l))); c.restore(); }
@@ -96,10 +103,11 @@ function drawHead(c,def,ex){ // ex: n normal, g diş sıkma, h sevinç, s sersem
 }
 function mouth(c,h,ex,skin){
   const lip=h.lips?'#7a4334':dk(skin,.4), y=h.jaw||0;
-  c.save(); c.translate(0,y*.5);
+  c.save(); c.translate(h.hook?-9:0,y*.5+(h.hook?10:0));
   if(ex==='h'){ const p=P(c,'M-2,40 C14,48 40,46 56,38 C56,62 40,76 24,75 C10,74 0,60 -2,40Z','#5b0f1c',INK,5); c.save(); c.clip(p); c.fillStyle='#fff'; c.fillRect(-10,34,80,17); c.fillStyle='#f0607a'; c.beginPath(); c.ellipse(26,76,18,11,0,0,7); c.fill(); c.restore(); }
   else if(ex==='s'){ P(c,'M4,56 C12,46 20,62 28,52 C36,44 42,58 50,50',null,INK,6); }
   else if(ex==='g'){ const p=P(c,'M-2,46 C10,38 42,36 55,42 C60,52 56,64 48,66 C34,70 14,70 4,66 C-4,62 -6,54 -2,46Z','#fff',INK,5.5); c.save(); c.clip(p); c.strokeStyle='#9aa3b8'; c.lineWidth=3; for(let x=6;x<56;x+=10){ c.beginPath(); c.moveTo(x,34); c.lineTo(x,72); c.stroke(); } c.beginPath(); c.moveTo(-8,54); c.lineTo(62,53); c.stroke(); c.restore(); }
+  else if(h.calm){ P(c,'M4,50 C18,57 38,54 53,43',null,INK,6); P(c,'M52,38 C56,41 57,45 55,48',null,INK,4); P(c,'M18,64 C26,67 36,65 42,61',null,lip,4); }
   else { P(c,'M4,54 C18,49 38,48 52,45',null,INK,6); P(c,'M14,63 C24,66 36,65 42,61',null,lip,4); }
   c.restore();
 }
