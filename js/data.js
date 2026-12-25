@@ -15,7 +15,7 @@ const PLAYERS = [
     {k:'ters',n:'Ters Yön',d:'Rakibin yönleri ters döner: sola basınca sağa gider.'}),
   mk('zubeyir','ZÜBEYİR','Dalgın Maestro',81,'OOS',10,'Özil','#2f8dff','#0a2f7a',
     [68,76,86,74,85,84,63,62,70,88,85,63,85,88],'Ayağında futbol zekâsı var, kafasında ise biraz başka işler…',
-    {k:'hayalet',n:'Görünmezlik',d:'7 saniye kaybolur, rakip yalnızca gölgesini görür.'}),
+    {k:'hayalet',n:'Görünmezlik',d:'7 saniye kaybolur, rakip onu hiç göremez, gölgesi bile çıkmaz.'}),
   mk('taha','TAHA','Dizel Panzer',79,'ST',9,'Gerd Müller','#ff3b2b','#7a0f08',
     [40,73,86,76,80,94,44,80,53,79,82,47,74,88],'Hızlanması zaman alır ama ceza sahasında affetmez.',
     {k:'panzer',n:'Panzer Topu',d:'Sıradaki vuruş dümdüz kaleye gider, çarptığı rakibi bayıltır.'}),

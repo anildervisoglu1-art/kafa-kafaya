@@ -149,7 +149,7 @@ class Match{
     if(p.hT>=0){ p.hT+=dt; if(p.hT>.26) p.hT=-1; }
     // hareket
     p.vy+=G_PL*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
-    if(p.y>=0){ if(!p.ground&&p.vy>300){ p.squash=.2; this.emit('land',{x:p.x}); } p.y=0; p.vy=0; p.ground=true; } else p.ground=false;
+    if(p.y>=0){ if(!p.ground&&p.vy>300){ p.squash=.2; this.emit('land',{s:p.side,x:p.x}); } p.y=0; p.vy=0; p.ground=true; } else p.ground=false;
     const lo=GOAL_X-8, hi=W-GOAL_X+8; if(p.x<lo){p.x=lo;p.vx=0;} if(p.x>hi){p.x=hi;p.vx=0;}
     p.run+=Math.abs(p.vx)*dt*.045;
   }
