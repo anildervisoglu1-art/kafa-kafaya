@@ -1,3 +1,5 @@
+// Eski telefonlar: yuvarlak köşeli kutu desteği yoksa ekle
+if(typeof CanvasRenderingContext2D!=='undefined') for(const C of [CanvasRenderingContext2D,window.Path2D]) if(C&&!C.prototype.roundRect) C.prototype.roundRect=function(x,y,w,h,r){ r=Math.max(0,Math.min(Array.isArray(r)?r[0]:r||0,Math.abs(w)/2,Math.abs(h)/2)); this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r); this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath(); };
 // Karakter kafaları, kramponlar, top ve saha: hepsi kodla çizilir.
 // Kafa tasarım kutusu: merkez (0,0), yaklaşık ±100 birim, yüz sağa bakar.
 const INK='#170d1c';
