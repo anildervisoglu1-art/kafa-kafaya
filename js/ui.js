@@ -63,7 +63,7 @@ const segs=()=>{ for(const k in SEG) $$(SEG[k][0]+' button').forEach((b,i)=>{ b.
 for(const k in SEG) SEG[k][1].forEach((t,i)=>{ const b=document.createElement('button'); b.textContent=t; $(SEG[k][0]).append(b); tap(b,()=>{ opt[k]=i; applyOpt(); layout(); segs(); }); });
 /* Tam ekran: tarayıcı izin veriyorsa doğrudan; iPhone'da yalnızca Ana Ekran'a eklenince olur */
 const root=document.documentElement, fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement, fsReq=root.requestFullscreen||root.webkitRequestFullscreen, fsCan=!!fsReq&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
-const alone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||(matchMedia('(display-mode:fullscreen)').matches&&!fsEl());
+const alone=/KafaKafayaApp/.test(navigator.userAgent)||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||(matchMedia('(display-mode:fullscreen)').matches&&!fsEl());
 async function full(){
   if(!fsCan){ $('#fsTip').hidden=false; return; }
   try{ if(fsEl()){ await (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; } await fsReq.call(root); try{ await screen.orientation.lock('landscape'); }catch(e){} }
