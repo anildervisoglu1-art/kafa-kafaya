@@ -18,7 +18,7 @@ const PLAYERS = [
     {k:'falso',n:'Dalgın Falso',d:'Sıradaki vuruş havada kıvrılıp kaleye döner.'}),
   mk('taha','TAHA','Dizel Panzer',79,'ST',9,'Gerd Müller','#ff3b2b','#7a0f08',
     [40,73,86,76,80,94,44,80,53,79,82,47,74,88],'Hızlanması zaman alır ama ceza sahasında affetmez.',
-    {k:'panzer',n:'Panzer Topu',d:'Sıradaki vuruş gülle olur, rakibi savurur.'}),
+    {k:'panzer',n:'Panzer Topu',d:'Sıradaki vuruş gülle olur, rakibi ezip geçer.'}),
   mk('kerem','KEREM','Yarım Depo',77,'SF',11,'Cantona','#b04dff','#43107a',
     [60,85,84,62,78,82,58,75,58,72,77,72,81,85],'Tekniği kaliteli ancak bataryası maçın yarısında güç tasarrufuna geçiyor.',
     {k:'sarj',n:'Son Şarj',d:'Depoyu doldurur. Sıradaki vuruş çarptığını çarpar.'}),
