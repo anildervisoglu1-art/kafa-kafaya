@@ -13,7 +13,7 @@ const PHY={
   STOP_HEAD:[.04,.06], STOP_FOOT:[.03,.05], STOP_GAP:.2,
   GOAL_TIME:1.8, KICK_TIME:.7,          // 1.8 + ağır çekim payı = gerçekte 2 sn
   RUSH:15, RUSH_SPEED:1.08, GOLDEN:15,
-  BODY_FWD:330, BODY_BACK:170, STUCK_PRESS:.12, STUCK_TIME:1.1, IDLE_TIME:6, STUCK_R:26
+  BODY_FWD:330, BODY_BACK:170, STUCK_PRESS:.12, STUCK_TIME:1.1, IDLE_TIME:3.5, STUCK_R:26
 }, G_BALL=PHY.G_BALL, G_PL=PHY.G_PLAYER;
 // y=0 zemin, yukarısı negatif.
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, hyp=Math.hypot;
