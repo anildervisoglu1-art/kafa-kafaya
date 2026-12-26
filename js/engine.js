@@ -25,8 +25,8 @@ const PHY={
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, hyp=Math.hypot;
 
 const BK=['x','y','vx','vy','spin','rot','fx','fxT','last','lastT','still','owner','seed','tgt','ax','ay','at','hit','idle','pt','ps','bar'];
-const FK=['x','y','vx','vy','ground','size','kT','hT','kCd','hCd','kHit','hHit','kLow','hLow','pk','rise','jumpBuf','footBuf','headBuf','powBuf','coyote','buffT','stun','ice','rev','dz','safe','armed','dash','power','used','pcd','hits','stam','run','squash'];
-const FB=new Set(['ground','kHit','hHit','kLow','hLow','pk','rise']);
+const FK=['x','y','vx','vy','ground','size','kT','hT','kCd','hCd','kHit','hHit','kLow','hLow','rv','pk','rise','jumpBuf','footBuf','headBuf','powBuf','coyote','buffT','stun','ice','rev','dz','safe','armed','dash','power','used','pcd','hits','stam','run','squash'];
+const FB=new Set(['ground','kHit','hHit','kLow','hLow','rv','pk','rise']);
 const packIn=i=>[Math.round((i.x||0)*100)/100,(i.down?1:0)|(i.jump?2:0)|(i.foot?4:0)|(i.head?8:0)|(i.power?16:0)];
 const unpackIn=a=>({x:clamp(+a[0]||0,-1,1),down:!!(a[1]&1),jump:!!(a[1]&2),foot:!!(a[1]&4),head:!!(a[1]&8),power:!!(a[1]&16)});
 
@@ -41,7 +41,7 @@ const c=def.core; // üç saha değeri: Kafa, Ayak, Hız (data.js)
   }
   reset(){
     this.x=this.side?W-360:360; this.y=0; this.vx=0; this.vy=0; this.ground=true; this.size=PHY.BODY;
-    this.kT=-1; this.hT=-1; this.kCd=0; this.hCd=0; this.pk=false; this.kHit=false; this.hHit=false; this.kLow=false; this.hLow=false;
+    this.kT=-1; this.hT=-1; this.kCd=0; this.hCd=0; this.pk=false; this.kHit=false; this.hHit=false; this.kLow=false; this.hLow=false; this.rv=false;
     this.jumpBuf=this.footBuf=this.headBuf=this.powBuf=0; this.coyote=0; this.rise=false; this.buff=null; this.buffT=0; this.stun=0; this.ice=0; this.rev=0; this.dz=0; this.safe=0; /* Ters Yön: sağ-sol ters */ this.armed=0; this.dash=0;
     this.run=0; this.squash=0; this.in={x:0,down:false,jump:false,foot:false,head:false,power:false}; this.prev={};
   }
@@ -144,7 +144,7 @@ class Match{
     if(!i.jump&&p.rise){ p.rise=false; p.vy=-430-(-p.vy-430)*.55; } // kısa dokunuş = alçak zıplama
     // vuruş ve kafa: aynı anda yalnızca biri. İlk basılan başlar, öteki onun hamlesi bitmeden çalışmaz.
     const busy=t=>t>=0&&t<PHY.ONE_ACTION;
-    if(p.footBuf>0&&p.kCd<=0&&!busy(p.hT)){ p.footBuf=p.headBuf=0; p.hT=-1; p.kT=0; p.kHit=false; p.pk=false; p.kCd=.34; p.kLow=!!i.down; this.emit('swing',{s:p.side}); }
+    if(p.footBuf>0&&p.kCd<=0&&!busy(p.hT)){ p.footBuf=p.headBuf=0; p.hT=-1; p.kT=0; p.kHit=false; p.pk=false; p.kCd=.34; { const by=(this.ball.y-p.y)/p.size; p.rv=!p.ground&&p.y<-25&&i.x*(p.rev>0?-1:1)*p.dir<-.35&&(by<-75||hyp(this.ball.x-p.x,by)>150); } p.kLow=!!i.down&&!p.rv; this.emit('swing',{s:p.side}); } // havada geriye çekip Ayak = röveşata (önündeki alçak topa normal vole)
     if(p.headBuf>0&&p.hCd<=0&&!busy(p.kT)){ p.headBuf=p.footBuf=0; p.kT=-1; p.hT=0; p.hHit=false; p.pk=false; p.hCd=.34; p.hLow=!!i.down; this.emit('swing',{s:p.side}); }
     if(this.o.powers&&p.powBuf>0&&p.power>=1&&this.state==='play'){ p.powBuf=0; this.usePower(p); }
     p.footBuf-=dt; p.headBuf-=dt; p.powBuf-=dt;
@@ -180,7 +180,7 @@ class Match{
     // boy sınırı: ayak ayak hizasındaki, kafa kafa hizasındaki topa vurur.
     const by=(b.y-p.y)/z, bx=(b.x-p.x)*p.dir/z, headOk=by<PHY.HEAD_LOW&&(bx>-30||by<-120);
     if(p.kT>=0&&!p.kHit&&p.kT<win){
-      const zx=p.x+p.dir*36*z, zy=p.y-30*z, d=hyp(b.x-zx,b.y-zy);
+      const zx=p.x+p.dir*36*z, zy=p.y-30*z, d=Math.min(hyp(b.x-zx,b.y-zy),p.rv?hyp(b.x-p.x,b.y-p.y+128*z):1e9); // röveşatada başının üstündeki topa da uzanır; şutun gücü normal voleyle aynı
       if(d<(44+reach)*z+BR){ p.kHit=true; this.strike(p,'foot',d<30*z+BR*.6); }
       else this.poke(p);
     }
@@ -197,11 +197,11 @@ class Match{
   }
 
   // Golün nasıl atıldığı (yalnızca yazı ve sevinç için; fiziği etkilemez)
-  note(p,type,pw){ const q=this.f[1-p.side],b=this.ball; this.sh={s:p.side,type,near:Math.abs(q.x-p.x)<110,x:b.x,air:p.y<-100,t:this.t,pw:pw||(p.buff&&p.buff!=='atom'?p.buff:q.ice>0?'buz':q.rev>0?'ters':'')}; }
+  note(p,type,pw){ const q=this.f[1-p.side],b=this.ball; this.sh={s:p.side,type,near:Math.abs(q.x-p.x)<110,x:b.x,air:p.y<-100,rv:type==='foot'&&p.rv,t:this.t,pw:pw||(p.buff&&p.buff!=='atom'?p.buff:q.ice>0?'buz':q.rev>0?'ters':'')}; }
   kind(s,own){ const h=this.sh; if(own) return {}; const last=this.isGolden||(!this.o.goals&&this.time<=5); if(!h||h.s!==s||this.t-h.t>3.5) return last?{h:'son'}:{};
     const ok=!h.df&&!h.bn; // güzel gol: yere ve rakibe değmeden girdi
     const d=Math.round(Math.abs((s?GOAL_X:W-GOAL_X)-h.x)/(W-GOAL_X*2)*60); // saha 60 metre sayılır
-    return {d,h:last?'son':h.pw?h.pw:d>=46&&!h.df?'uzak':h.post?'direk':!ok?'':h.over?'asirt':h.air?'vole':h.type==='head'?'kafa':''}; }
+    return {d,h:last?'son':h.pw?h.pw:d>=46&&!h.df?'uzak':h.post?'direk':!ok?'':h.rv?'rov':h.over?'asirt':h.air?'vole':h.type==='head'?'kafa':''}; }
   strike(p,type,perfect){
     const b=this.ball, s=p.st, c=this.pressure(p), rnd=()=>this.o.rnd()*2-1;
     const goalX=p.dir>0?W-GOAL_X:GOAL_X, dx=Math.max(60,Math.abs(goalX-b.x)+20);
@@ -228,7 +228,7 @@ class Match{
     if(Math.abs(b.x-(p.dir>0?GOAL_X:W-GOAL_X))<150) this.stats[p.side].saves++;
     p.hits++;
     this.hitStop(PHY.STOP_HIT,Math.max(inV,v*.6));
-    this.emit(type,{x:b.x,y:b.y,s:p.side,v,perfect,volley});
+    this.emit(type,{x:b.x,y:b.y,s:p.side,v,perfect,volley,rv:type==='foot'&&p.rv});
   }
 
   usePower(p){
@@ -410,7 +410,8 @@ class Brain{
     if(r()<this.panic*.35){ this.x*=r()<.5?0:-.5; this.t+=.05; } // panik: duraksar ya da yanlış adım atar
     // vuruşlar
     const dx=(bx-px)/p.size,dy=(b.y-p.y)/p.size,ease=this.l===0&&m.score[p.side]-m.score[1-p.side]>=2?.2:0, ok=!(this.nap>0)&&r()>this.miss+ease+this.panic*.4; // Kolay, öne geçince gevşer
-    if(ok&&dx>-6&&dx<92&&dy>-86){ i.foot=true; const block=qx-px<230&&qx>px; i.down=block&&p.ground&&r()<(.25+s.pas/250); }
+    if(ok&&!p.ground&&p.y<-25&&this.x*d*flip()<-.35&&dx>-40&&dx<4&&dy<-118&&dy>-180) i.foot=true; // geri giderken başının üstündeki top: röveşata
+    else if(ok&&dx>-6&&dx<92&&dy>-86){ i.foot=true; const block=qx-px<230&&qx>px; i.down=block&&p.ground&&r()<(.25+s.pas/250); }
     else if(ok&&dx>-18&&dx<96&&dy<-62&&dy>-175){ i.head=true; i.down=qx-px<230&&qx>px&&p.ground&&r()<.2; }
     if(p.ground&&qx>px&&qx-px<120&&bx>qx&&r()<.25) this.jump(i,.3); // rakibin üstünden aş
     // özel güç

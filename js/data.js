@@ -57,6 +57,7 @@ const MATCH_MODES=[['1.30 dk','Maç 1.30 dakika sürer.',{duration:90}],['1 dk',
 const GOALS = {
   kafa:{r:1,a:'Kafa golü',t:['KAFAYI KULLANDI!']},
   son:{r:2,a:'Son saniye golü',t:['GOOOL!']},
+  rov:{r:5,a:'Röveşata',t:['RÖVEŞATAAA!']},
   vole:{r:4,a:'Havada vuruş',t:['UÇTU VURDU!']},
   asirt:{r:5,a:'Aşırtma',t:['ŞAPKAYI TAKTI!']},
   direk:{r:6,a:'Direkten içeri',t:['GOOOL!']},

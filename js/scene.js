@@ -1,7 +1,7 @@
 // Maçı ekrana çizer. Motorun durumunu okur, değiştirmez.
 const FX_COL={panzer:['#ff5a1e','#ffd23c'],fuze:['#22c3ff','#ff8a2a'],adres:['#9a5bff','#ffe28a']};
 class Scene{
-  constructor(cv){ this.cv=cv; this.c=cv.getContext('2d',{alpha:false}); this.parts=[]; this.trail=[]; this.shake=0; this.flash=0; this.ex=0; this.cam=0; this.t=0; this.banner=null; this.goalA=null; this.expr=[0,0]; this.sw=[{k:0,h:0},{k:0,h:0}]; this.me=0; this.off=[[0,0],[0,0],[0,0]]; this.rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  constructor(cv){ this.cv=cv; this.c=cv.getContext('2d',{alpha:false}); this.parts=[]; this.trail=[]; this.shake=0; this.flash=0; this.ex=0; this.cam=0; this.t=0; this.banner=null; this.goalA=null; this.expr=[0,0]; this.acr=[null,null]; this.rvOn=[false,false]; this.sw=[{k:0,h:0},{k:0,h:0}]; this.me=0; this.off=[[0,0],[0,0],[0,0]]; this.rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }
   resize(w,h,size=1){ // alt şerit iki tuşu üst üste alacak kadar yüksek; tuşlar sahaya ve kaleye taşmaz
     const d=Math.min(window.devicePixelRatio||1,2),k=clamp(h*[.12,.146,.165][size],[42,46,50][size],104),need=2*k+[12,26,26][size]; this.k=k; this.w=w; this.h=h;
     const sc=Math.min(w/W,(h-need)/(30-CEIL-70)); this.sc=sc; this.S=sc*d; this.vh=h/sc; this.vw=w/sc; this.gy=this.vh-need/sc-30; this.strip=need; this.cv.width=Math.round(w*d); this.cv.height=Math.round(h*d); this.build(); }
@@ -15,7 +15,7 @@ class Scene{
     const pc=s=>m.f[s].def.col;
     switch(e.t){
       case 'foot': case 'head': { const p=m.f[e.s],w=this.sw[e.s],bx=(e.x-p.x)*p.dir/p.size,by=(e.y-p.y)/p.size; // poz topun olduğu yere uzanır
-        if(e.t==='foot'){ w.k=1; w.kb=[clamp(bx-41,4,62),clamp(by+35,-44,2)]; } else { w.h=1; const dy=by+86,d=Math.hypot(bx,dy)||1; w.hb=[Math.max(-6,bx/d*22),dy/d*18]; } }
+        if(e.t==='foot'){ w.k=1; if(e.volley&&!p.rv&&p.y<-40&&by<-20) this.acr[e.s]={k:'makas',t:0}; w.kb=[clamp(bx-41,4,62),clamp(by+35,-44,2)]; } else { w.h=1; if(!p.ground&&p.y<-40&&p.vx*p.dir>90&&by>-125) this.acr[e.s]={k:'balik',t:0}; const dy=by+86,d=Math.hypot(bx,dy)||1; w.hb=[Math.max(-6,bx/d*22),dy/d*18]; } }
         this.add({k:'ring',x:e.x,y:e.y,r:e.perfect?54:36,l:.25,c:e.perfect?'#ffe04a':'#fff'}); this.burst(e.x,e.y,e.perfect?14:7,e.perfect?['#ffe04a','#fff']:'#fff',e.perfect?420:260); this.shake=Math.max(this.shake,1.8+Math.min(1,e.v/1200)*2.4+(e.perfect?1.5:0)); if(e.volley) this.burst(e.x,e.y,12,['#ff8a2a','#ffe04a'],520,{g:0}); this.expr[e.s]=.35; break;
       case 'swing': this.expr[e.s]=.28; break;
       case 'jump': case 'land': if(m.f[e.s]&&this.gone(m,m.f[e.s])) break; this.burst(e.x,-3,5,'#cdeeb0',120,{g:-40,r:6,l:.3,k:'puff'}); break;
@@ -86,10 +86,14 @@ class Scene{
     // vuruş pozu gerçek zamanla ilerler: hızlı açılır, temas anında topa değer, yavaş toplanır (isabet donmasında da poz tamdır)
     const sw=this.sw[s], go=(k,on)=>{ sw[k]=clamp(sw[k]+(on?dt/.04:-dt/.13),0,1); return sw[k]*sw[k]*(3-2*sw[k]); };
     if(p.kT<0&&sw.k<=0) sw.kb=null; if(p.hT<0&&sw.h<=0) sw.hb=null;
-    const kick=go('k',p.kT>=0&&p.kT<.12), nod=go('h',p.hT>=0&&p.hT<.12), K=sw.kb||[54,-20], N=sw.hb||[24,4];
+    const kick=go('k',p.kT>=0&&p.kT<.12), nod=go('h',p.hT>=0&&p.hT<.12), K=this.acr[s]&&this.acr[s].k==='rov'?[26,16]:sw.kb||[54,-20], N=sw.hb||[24,4];
     const celeb=m.state==='goal'&&m.lastGoal===s?Math.abs(Math.sin(this.t*9))*34:0;
     const GA=m.state==='goal'&&this.goalA&&!this.rm?this.goalA:null, how=GA&&m.lastGoal===s?GA.h:'', shame=GA&&m.lastGoal!==s&&GA.h==='asirt';
-    this.birds(p,x,y,dt,false); c.save(); c.translate(x,y-celeb);
+    // havadaki hareketler (yalnızca görüntü): röveşata geriye takla, makas yana yatış, balıklama kafa
+    if(p.kT>=0&&p.kT<.1&&p.rv&&!this.rvOn[s]) this.acr[s]={k:'rov',t:0}; this.rvOn[s]=p.kT>=0&&p.rv;
+    let ac=this.acr[s]; if(ac&&((ac.t+=dt*(p.ground?1.7:1))>=(ac.k==='rov'?.52:.4)||p.stun>0||p.ice>0||how)) ac=this.acr[s]=null;
+    const rov=ac&&ac.k==='rov'?ac.t:-1, tilt=!ac?0:rov>=0?-6.283*(rov<.09?rov/.09*.42:rov<.2?lerp(.42,.54,(rov-.09)/.11):lerp(.54,1,1-Math.pow(1-(rov-.2)/.32,1.6))):(ac.k==='makas'?-1.05:1.2)*Math.min(1,ac.t/.07)*Math.min(1,(.4-ac.t)/.2);
+    this.birds(p,x,y,dt,false); c.save(); c.translate(x,y-celeb); if(tilt){ c.translate(0,-70*z); c.rotate(p.dir*tilt); c.translate(0,70*z); }
     if(how==='vole'){ const q=clamp((GA.t-.1)/.75,0,1),a=q*q*(3-2*q)*6.283; c.translate(0,-Math.sin(q*3.14)*70-70); c.rotate(-p.dir*a); c.translate(0,70); } // takla
     // görünmezlik: sahibi yarı saydam görür, rakip hiçbir şey görmez (gölge, toz ve vuruş izi de yok)
     if(p.buff==='hayalet'&&m.state==='play'){ const f=clamp(Math.max((p.buffT-PHY.PW.hayaletT+.25)*4,1-p.buffT*4),0,1), hid=s===this.me?.38:0; c.globalAlpha=Math.max(f,hid); }
@@ -108,7 +112,8 @@ class Scene{
     const br=Math.sin(this.t*3+s)*1.4; c.save(); c.translate(nod*N[0],-86-bob*.6+br+nod*N[1]); c.rotate(nod*.34+(p.ground?mv*.05*Math.sign(p.vx*p.dir):-.08)-kick*.12+(how==='kafa'?Math.sin(GA.t*17)*.34:shame?Math.sin(GA.t*9)*.2:0)); const H=156; c.drawImage(headSprite(def,ex),-H/2,-H/2,H,H); c.restore();
     // öndeki ayak en üst katman: vuruşta ileri uzar, kafanın arkasında kaybolmaz
     c.save(); { const x0=14+st,y0=p.ground?-Math.max(0,-Math.cos(p.run))*8*mv:2; c.translate(x0+(K[0]-x0)*kick,y0+(K[1]-y0)*kick); }; c.rotate(-kick*.55-(p.ground?0:.12)); c.drawImage(boot,-24,-42,72,50); c.restore();
-    if(kick>.2){ c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=6; c.lineCap='round'; c.beginPath(); c.arc(22,-52,84,.15,.95); c.stroke(); }
+    if(rov>=0&&rov<.3){ c.strokeStyle='rgba(255,255,255,'+(.85*(1-rov/.3))+')'; c.lineWidth=9; c.lineCap='round'; c.beginPath(); c.arc(0,-70,98,1.25,2.75); c.stroke(); } // ayağın çizdiği yay
+    else if(kick>.2){ c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=6; c.lineCap='round'; c.beginPath(); c.arc(22,-52,84,.15,.95); c.stroke(); }
     c.restore();
     if(nod>.4&&!this.gone(m,p)){ c.save(); c.translate(x+p.dir*76*z,y-84*z); c.scale(p.dir,1); c.strokeStyle='rgba(255,255,255,.8)'; c.lineWidth=5; c.lineCap='round'; c.beginPath(); c.arc(-26,0,44,-.7,.7); c.stroke(); c.restore(); }
     if(shame&&GA.t>.25) for(const i of [-1,0,1]) this.text('?',x+i*36,y-182*z-Math.abs(Math.sin(GA.t*6+i))*14,38,'#ffe04a'); // üstünden geçti, top nerede?
