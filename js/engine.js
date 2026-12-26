@@ -302,7 +302,7 @@ class Match{
       const ax=out,ay=-GOAL_H,bx=px,by=-GOAL_H; const abx=bx-ax,aby=by-ay;
       const t=clamp(((b.x-ax)*abx+(b.y-ay)*aby)/(abx*abx+aby*aby),0,1), cx=ax+abx*t, cy=ay+aby*t;
       let nx=b.x-cx, ny=b.y-cy, d=hyp(nx,ny); const R=BR+7;
-      if(d<R&&d>0){ nx/=d; ny/=d; b.x=cx+nx*R; b.y=cy+ny*R; const vn=b.vx*nx+b.vy*ny; if(vn<0){ if(this.sh&&this.sh.s===(sd?0:1)) this.sh.post=true; if(vn<-160) this.emit('post',{x:b.x,y:b.y,v:-vn}); b.vx-=(1+PHY.POST)*vn*nx; b.vy-=(1+PHY.POST)*vn*ny; const tv=-b.vx*ny+b.vy*nx,jt=clamp((-b.spin*BR-tv)*.2,.25*vn,-.25*vn); b.vx-=ny*jt; b.vy+=nx*jt; b.spin-=jt/(.6*BR); if(b.fx) b.fx=null; } }
+      if(d<R&&d>0){ nx/=d; ny/=d; b.x=cx+nx*R; b.y=cy+ny*R; const vn=b.vx*nx+b.vy*ny; if(vn<0){ if(this.sh&&this.sh.s===(sd?0:1)) this.sh.post=true; if(vn<-160) this.emit('post',{x:b.x,y:b.y,v:-vn,sp:Math.hypot(b.vx,b.vy)}); b.vx-=(1+PHY.POST)*vn*nx; b.vy-=(1+PHY.POST)*vn*ny; const tv=-b.vx*ny+b.vy*nx,jt=clamp((-b.spin*BR-tv)*.2,.25*vn,-.25*vn); b.vx-=ny*jt; b.vy+=nx*jt; b.spin-=jt/(.6*BR); if(b.fx) b.fx=null; } }
       if(this.state==='play'&&b.y>-GOAL_H&&(sd?b.x>px+BR*.7:b.x<px-BR*.7)) this.goal(sd?0:1);
     }
     const low=b.y>-GOAL_H-20, inset=low&&this.state==='goal'?16:0;
