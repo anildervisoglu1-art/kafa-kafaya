@@ -216,7 +216,7 @@ function onDoc(d){ const p=by(d.pick),pm=clamp(d.pm|0,0,3),ch=p&&(p!==O.pick||pm
   if(O.role==='host'){ if(d.inp) O.inp=d.inp; tryStart(); }
   else { const g=d.match; if(g&&typeof g==='object'&&g.id>O.mid&&by(g.a)&&by(g.b)){ O.mid=g.id; startNet(g); } if(d.snap&&d.snap.mid===O.mid) O.snap=d.snap; } }
 function tryStart(){ if(O.role!=='host'||!O.ready||!O.oready||!O.pick) return; const g={id:O.mid+1,seed:Math.random()*2**31|0,pw:opt.pm<3&&O.pm<3?[opt.pm,O.pm]:0,ml:O.ml,a:A.me.id,b:O.pick.id}; O.mid=g.id; O.c.set({match:g}); startNet(g); }
-function startNet(g){ O.ready=O.oready=false; O.c.set({ready:false,hold:false,mid:g.id}); O.snap=null; O.inp=null; O.sent=0; O.log=[]; O.lastEv=0; O.hist=new Map(); O.tick=0; O.rs=[0,0,0,0]; O.since=0; O.k=0; O.rtt=0; O.lastSnap=0; A.act=0;
+function startNet(g){ O.ready=O.oready=false; O.c.set({ready:false,hold:false,mid:g.id}); O.snap=null; O.inp=null; O.sent=0; O.log=[]; O.lastEv=0; O.own=[]; O.ownT=0; O.hist=new Map(); O.tick=0; O.rs=[0,0,0,0]; O.since=0; O.k=0; O.rtt=0; O.lastSnap=0; A.act=0;
   begin(by(g.a),by(g.b),{...MATCH_MODES[clamp(g.ml|0,0,2)][2],seed:g.seed,golden:true,powers:Array.isArray(g.pw),modes:Array.isArray(g.pw)?g.pw.map(v=>clamp(v|0,0,2)):[0,0]}); const m=A.m;
   if(O.role==='host') m.onStep=()=>{ feed(m.f[0]); const r=O.inp,i=m.f[1].in; if(!r||r.m!==g.id) return; if(r.k!==O.k){ O.k=r.k; O.since=0; } else O.since++; const u=packU(r); i.x=u.x; i.down=u.down; ['jump','foot','head','power'].forEach((k,n)=>{ const c=+r.c[n]||0; if(c>O.rs[n]){ if(m.f[1].prev[k]) i[k]=false; else { i[k]=true; O.rs[n]=c; } } else i[k]=k==='jump'?u.jump:false; }); };
   else { m.remote=true; m.onStep=()=>{ const p=m.f[1]; feed(p); O.hist.set(++O.tick,packIn(p.in)); O.hist.delete(O.tick-240); const q=m.f[0].in; q.foot=q.head=q.power=false; }; O.c0=cnt.slice(); }
@@ -230,8 +230,12 @@ function netGuest(m,now){
   const pos=()=>[[m.f[0].x,m.f[0].y],[m.f[1].x,m.f[1].y],[m.ball.x,m.ball.y]], old=pos(), st=m.state;
   m.mute=true; try{ m.load(s); const from=s.ack?Math.max(s.ack,O.tick-72):O.tick; for(let t=from+1;t<=O.tick;t++){ const h=O.hist.get(t); if(h) m.f[1].in=unpackIn(h); m.step(STEP); const q=m.f[0].in; q.foot=q.head=q.power=false; } }catch(e){ console.warn('eşitleme',e); } m.mute=false;
   pos().forEach((p,i)=>{ const o=scene.off[i]; o[0]+=old[i][0]-p[0]; o[1]+=old[i][1]-p[1]; if(Math.hypot(...o)>230||m.state!==st) o[0]=o[1]=0; });
-  for(const e of s.ev||[]) if(e.id>O.lastEv){ O.lastEv=e.id; if(!(e.s===1&&OWN.has(e.t))) handle(e,m); }
+  for(const e of s.ev||[]) if(e.id>O.lastEv){ O.lastEv=e.id; if(!(e.s===1&&OWN.has(e.t))||(HIT.has(e.t)&&lateHit())) handle(e,m); }
 }
+// Misafirin kendi vuruşu: tahminle hemen gösterilir. Düzeltme yüzünden aynı hamle iki kez çıkmasın, tahminde kaçan vuruş da ev sahibinin onayıyla duyulsun.
+const HIT=new Set(['foot','head','super']);
+function ownHit(){ const n=performance.now(); if(n-O.ownT<260) return false; O.ownT=n; O.own.push(n); return true; }
+function lateHit(){ const n=performance.now(); O.own=O.own.filter(t=>n-t<900); if(O.own.length){ O.own.shift(); return false; } if(n-O.ownT<260) return false; O.ownT=n; return true; }
 function handle(e,m){ if(e.t==='power'||e.t==='super'||e.t==='foot'||e.t==='head'||e.t==='goal'||e.t==='swing'||e.t==='ready'){ if(e.s!==0&&e.s!==1) return; } scene.event(e,m); if(A.live||e.t==='end') sounds(e); if(e.t==='end'&&A.live) finish(m); }
 
 /* --- Döngü --- */
@@ -239,7 +243,7 @@ function step(now){ const dt=clamp((now-last)/1000,0,.05); last=now; const m=A.m
   const hold=A.paused||(on&&(O.gone||O.away||O.hold)); if(on&&O.gone&&now-O.gone>25000){ quitOnline(); leave(); return; }
   if(m){ if(!hold) m.update(dt); const evs=m.ev; m.ev=[];
     if(on&&O.role==='host'){ for(const e of evs){ if(e.t!=='swing'&&e.t!=='land'){ const c={}; for(const k in e) c[k]=typeof e[k]==='number'?Math.round(e[k]*10)/10:e[k]; O.log.push(c); } } if(O.log.length>30) O.log.splice(0,10); netHost(m,now); evs.forEach(e=>handle(e,m)); }
-    else if(on){ evs.forEach(e=>{ if(e.s===1&&OWN.has(e.t)) handle(e,m); }); netGuest(m,now); }
+    else if(on){ evs.forEach(e=>{ if(e.s===1&&OWN.has(e.t)&&(!HIT.has(e.t)||ownHit())) handle(e,m); }); netGuest(m,now); }
     else evs.forEach(e=>handle(e,m));
     if(m.state==='end'&&!A.live&&!A.ended&&A.scr!=='end') attract();
     const p=m.f[A.side], sight=A.live?Math.max(0,(p.st.gorus-25)/75)*.85:0;
