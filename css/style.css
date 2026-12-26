@@ -148,3 +148,4 @@ img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 @container (max-height:350px){#prep{padding-top:6px;padding-bottom:6px;gap:5px}#prep .box{padding:7px 10px;gap:5px}#prep .pt canvas{width:42px;height:42px}#prep .opts{gap:5px}#prep .sg{padding-top:2px;padding-bottom:2px}#prep header .rnd{transform:scale(.9)}#prep p{font-size:13px;line-height:1.12}#hOk{min-height:40px}}
 #eBest{margin:0;background:#251a55;border-radius:99px;padding:calc(var(--u)*1) calc(var(--u)*5);font-size:max(15px,calc(var(--u)*4.4))}#eBest[hidden]{display:none}#eBest b{color:#ffd83a}
 #pick .seg button{white-space:nowrap;padding-left:2px;padding-right:2px}#pwr button:first-child{min-width:2.6em}
+#joy .ul{left:17%;top:15%;transform:rotate(-45deg)}#joy .ur{left:83%;top:15%;transform:rotate(45deg)}

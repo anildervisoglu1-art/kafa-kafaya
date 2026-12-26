@@ -30,7 +30,7 @@ let rz; const relay=()=>{ clearTimeout(rz); rz=setTimeout(layout,80); }; addEven
 function show(id){ A.scr=id; $$('.scr').forEach(s=>s.hidden=s.id!==id); const g=id==='game'; $('#hud').hidden=!g; $('#ctl').hidden=!g&&id!=='edit'; $('#ctl').classList.toggle('edit',id==='edit'); keysPlace(); $('#dim').className=g||id==='edit'?'':id==='home'?'home':'full'; if(!g) relAll(); if(id==='home'){ $('#hLadS').textContent=A.lad>=9?'Kupa sende':`${A.lad}/9`; } }
 let toastT; function toast(t){ const e=$('#toast'); e.textContent=t; e.style.left=''; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),1500); }
 const draw=(cv,sp)=>{ const c=cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height); const k=Math.min(cv.width/sp.width,cv.height/sp.height); c.drawImage(sp,(cv.width-sp.width*k)/2,(cv.height-sp.height*k)/2,sp.width*k,sp.height*k); };
-const tap=(el,fn)=>el.addEventListener('click',e=>{ Snd.init(); Snd.ui(); fn(e); });
+const tap=(el,fn)=>el.addEventListener('click',e=>{ Snd.init(); fn(e); });
 
 /* --- Kartlar ve seçim ekranı --- */
 function card(p){ const k=STAT_KEYS, d=document.createElement('div'); d.className='card'; d.style.setProperty('--c',p.col); d.style.setProperty('--c2',p.col2);
@@ -73,7 +73,7 @@ function openPrep(){ renderPrep(); show('prep'); }
 function renderPrep(){ const p=A.me,on=A.mode==='online',pm=opt.pm,off=pm>2||(on&&O.pick&&O.pm>2); draw($('#prep canvas'),headSprite(p,'g')); $('#prep .box').style.setProperty('--c',p.col);
   $('#hPow').textContent=p.power.n; $('#hDesc').textContent=p.power.d; $('#hHowTo').textContent=off?'Bu maçta güçler kapalı'+(pm>2?'.':', arkadaşın öyle seçti.'):p.power.h; $('#hPmT').textContent=POWER_MODES[pm][1];
   const seg=(id,v)=>$$(id+' button').forEach((b,i)=>{ b.classList.toggle('on',i===v); b.setAttribute('aria-pressed',i===v); }); seg('#hPm',pm); seg('#hJb',+opt.jb); seg('#hSize',opt.size); seg('#hSwap',+opt.swap);
-  $('#hJbT').textContent=opt.jb?'Sağdaki Zıpla tuşuna basarsın, joystick yalnızca koşturur.':"Joystick'i yukarı itince zıplarsın. Kısa itiş alçak, uzun itiş yüksek."; $('#hOk').textContent=on?'Tamam, hazırım':'Tamam, maça çık'; $('#hInfo').textContent=on?(O.oready?'Arkadaşın hazır, seni bekliyor':'Arkadaşın da hazırlanıyor'):''; }
+  $('#hJbT').textContent=opt.jb?'Sağdaki Zıpla tuşuna basarsın, joystick yalnızca koşturur.':"Joystick'i yukarı ya da çapraz yukarı itince zıplarsın. Kısa itiş alçak, uzun itiş yüksek."; $('#hOk').textContent=on?'Tamam, hazırım':'Tamam, maça çık'; $('#hInfo').textContent=on?(O.oready?'Arkadaşın hazır, seni bekliyor':'Arkadaşın da hazırlanıyor'):''; }
 { const mk=(id,l,fn)=>l.forEach((t,i)=>{ const b=document.createElement('button'); b.textContent=t; $(id).append(b); tap(b,()=>{ fn(i); renderPrep(); }); });
   mk('#hPm',POWER_MODES.map(q=>q[0]),i=>{ opt.pm=i; applyOpt(); if(A.mode==='online'&&O.c) O.c.set({pm:i}); }); mk('#hJb',["Joystick'te",'Sağda tuş'],i=>{ opt.jb=!!i; applyOpt(); }); mk('#hSize',['Küçük','Büyük','Çok büyük'],i=>{ opt.size=i; applyOpt(); layout(); }); mk('#hSwap',['Kafa','Ayak'],i=>{ opt.swap=!!i; applyOpt(); }); }
 tap($('#hOk'),()=>{ const l=store.get('hz',[]); if(!l.includes(A.me.id)) store.set('hz',[...l,A.me.id]); applyOpt(); if(A.mode!=='online'){ start(); return; } if(!O.c) return; show('pick'); setReady(); });
@@ -107,10 +107,10 @@ async function full(){
 const fsShow=()=>{ $('#bFull').hidden=alone; $('#gFull').hidden=alone||!fsCan; $$('.fs').forEach(b=>b.classList.toggle('in',!!fsEl())); relay(); };
 for(const t of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(t,fsShow);
 tap($('#bFull'),full); tap($('#gFull'),full); tap($('#fsTip button'),()=>{ $('#fsTip').hidden=true; }); fsShow();
-function pause(){ if(A.scr!=='game'||!A.live) return; A.paused=true; if(A.mode==='online'&&O.c) O.c.set({hold:true}); relAll(); openSets(true); Snd.amb(0); } // çevrim içinde iki tarafta da durur
+function pause(){ if(A.scr!=='game'||!A.live) return; A.paused=true; if(A.mode==='online'&&O.c) O.c.set({hold:true}); relAll(); openSets(true); Snd.hush(); } // çevrim içinde iki tarafta da durur
 function resume(){ A.paused=false; if(A.mode==='online'&&O.c) O.c.set({hold:false}); show('game'); waiting(); last=performance.now(); }
-$('#bPause').addEventListener('pointerup',e=>{ e.preventDefault(); Snd.init(); Snd.ui(); setTimeout(pause); }); tap($('#zGo'),resume); tap($('#zQuit'),()=>{ if(A.mode==='online') quitOnline(); leave(); });
-function leave(){ A.live=false; A.ended=false; A.paused=false; A.m=null; attract(); show('home'); Snd.amb(0); }
+$('#bPause').addEventListener('pointerup',e=>{ e.preventDefault(); Snd.init(); setTimeout(pause); }); tap($('#zGo'),resume); tap($('#zQuit'),()=>{ if(A.mode==='online') quitOnline(); leave(); });
+function leave(){ A.live=false; A.ended=false; A.paused=false; A.m=null; attract(); show('home'); Snd.hush(); }
 
 /* --- Kontroller --- */
 const inp={x:0,down:false,jump:false,foot:false,head:false,power:false}, cnt=[0,0,0,0], keys={};
@@ -122,13 +122,14 @@ function joySet(x,y){ const R=joy.offsetWidth*.42||50, now=performance.now();
   // yukarı hareket yana hareketten belirgin büyük olmalı, koşarken yavaş kaymada joystick'in ortası parmağı izler.
   const w0=joyY.length?joyY[joyY.length-1][0]:now; joyY.push([now,y,x]); while(joyY.length>1&&now-joyY[0][0]>240) joyY.shift(); if(up) joyTop=Math.min(joyTop,y);
   let dx=x-joyC[0],dy=y-joyC[1]; const d=Math.hypot(dx,dy); if(d>R*1.25){ joyC[0]+=dx*(1-R*1.25/d); if(dy>0) joyC[1]+=dy*(1-R*1.25/d); dx=x-joyC[0]; dy=y-joyC[1]; placeJoy(); }
-  if(!up&&!opt.jb&&dy<0&&Math.abs(dx)>R*.45){ const e=dy*(1-Math.exp(-Math.min(60,now-w0)/260)); joyC[1]+=e; joyE-=e; dy-=e; placeJoy(); }
+  if(!up&&!opt.jb&&dy<0&&-dy<Math.abs(dx)*.75&&Math.abs(dx)>R*.45){ const e=dy*(1-Math.exp(-Math.min(60,now-w0)/260)); joyC[1]+=e; joyE-=e; dy-=e; placeJoy(); }
   else if(dy>0&&joyE>0){ const e=Math.min(dy,joyE); joyC[1]+=e; joyE-=e; dy-=e; placeJoy(); } // parmak inince orta da ilk yerine iner, yoksa aşırtma sanılır
   const n=Math.min(1,R/(Math.hypot(dx,dy)||1)); dx*=n; dy*=n;
   knob.style.transform=`translate(${dx}px,${dy}px)`; const nx=dx/R,ny=dy/R; inp.x=Math.abs(nx)<.2?0:Math.sign(nx)*Math.min(1,(Math.abs(nx)-.2)/.4+.35); inp.down=ny>.45&&ny>Math.abs(nx)*.55;
   if(opt.jb) return; // zıplama sağdaki tuşta
-  if(!up){ let lo=joyY[0]; for(const q of joyY) if(q[1]>=lo[1]) lo=q; const rise=lo[1]-y,side=Math.abs(x-lo[2]); const turn=(lo[2]-joyC[0])*(x-lo[2])<0&&Math.abs(lo[2]-joyC[0])>R*.45; /* yön değiştiriyor */ let xs=0; for(const q of joyY) xs=Math.max(xs,Math.abs(x-q[2]));
-    if((rise>R*.42&&rise>side*(turn?1.7:1.05)&&ny<-.2)||(ny<-.62&&Math.abs(nx)<-ny*.75&&xs<R*.45)){ up=true; joyTop=y; press('jump'); } }
+  if(!up){ let lo=joyY[0]; for(const q of joyY) if(q[1]>=lo[1]) lo=q; const rise=lo[1]-y,side=Math.abs(x-lo[2]); const turn=(lo[2]-joyC[0])*(x-lo[2])<0&&Math.abs(lo[2]-joyC[0])>R*.45; /* yön değiştiriyor */ let xs=0,still=0; for(const q of joyY){ const e=Math.abs(x-q[2]); xs=Math.max(xs,e); if(now-q[0]<=60) still=Math.max(still,e); }
+    if((rise>R*.42&&rise>side*(turn?1.7:.76)&&ny<-.2)||(ny<-.62&&Math.abs(nx)<-ny*.75&&xs<R*.45)||(ny<-.55&&Math.abs(nx)<-ny*1.3&&still<R*.22&&now-joyY[0][0]>60)){ // son satır: parmak çapraz yukarıda durunca da zıplar
+       up=true; joyTop=y; press('jump'); } }
   else if(y-joyTop>R*.26||ny>-.15){ up=false; inp.jump=false; joyY=[[now,y,x]]; } }
 function placeJoy(){ joy.style.left=joyC[0]-zone.offsetLeft-joy.offsetWidth/2+'px'; joy.style.top=joyC[1]-zone.offsetTop-joy.offsetHeight/2+'px'; joy.style.bottom='auto'; }
 function joyEnd(){ joyId=null; up=false; inp.x=0; inp.down=false; inp.jump=false; knob.style.transform=''; joy.style.left=joyHome?joyHome[0]+'px':''; joy.style.top=joyHome?joyHome[1]+'px':''; joy.style.bottom=joyHome?'auto':''; }
@@ -158,8 +159,8 @@ let seen=[0,0,0,0];
 function feed(p){ // tuşlar → oyuncu (kısa dokunuş hiç kaybolmaz)
   const i=p.in; i.x=inp.x; i.down=inp.down; ['jump','foot','head','power'].forEach((k,n)=>{ if(cnt[n]>seen[n]){ if(p.prev[k]) i[k]=false; else { i[k]=true; seen[n]=cnt[n]; } } else i[k]=k==='jump'?inp.jump:false; }); }
 function attract(){ const r=()=>PLAYERS[Math.random()*10|0]; let a=r(),b=r(); while(b===a) b=r(); A.m=new Match(a,b,{duration:999}); A.m.ai=[new Brain(1),new Brain(1)]; scene.reset(); }
-function sounds(e){ switch(e.t){ case 'foot': Snd.kick(e.v); if(e.s===A.side) buzz(12); break; case 'head': Snd.head(); if(e.s===A.side) buzz(12); break; case 'bounce': Snd.bounce(e.v); break; case 'touch': Snd.bounce(e.v+200); break; case 'jump': Snd.jump(); break; case 'land': Snd.land(); break; case 'swing': Snd.swing(); break; case 'post': Snd.post(); if(e.v>380) toast('DİREK!'); break; case 'whistle': Snd.whistle(1); break; case 'end': Snd.whistle(3); toast('MAÇ BİTTİ!'); break;
-  case 'goal': $('#toast').classList.remove('on'); Snd.goal(); buzz([40,40,80]); { const p=A.m.f[e.s].def,g=goalText(e,p); if(g){ Snd.wow(); if(e.h==='direk') Snd.post(); if(!A.best||g.r>A.best.r) A.best={r:g.r,t:p.name+' · '+g.a}; } } break; case 'power': Snd.power(); if(e.k==='ters'&&e.s!==A.side){ toast('YÖNLERİN TERS!'); $('#toast').style.left=e.s?'34%':'66%'; /* güç afişinin karşısı */ buzz([30,30,30]); } break; case 'super': Snd.super(); buzz(60); break; case 'ready': if(e.s===A.side){ Snd.ready(); } break; case 'tick': Snd.tick(e.n); break; case 'rush': setTimeout(()=>A.live&&toast('SON 15 SANİYE!'),scene.banner?Math.max(0,1250-scene.banner.t*1000):0); Snd.whistle(1); break; case 'free': Snd.bounce(500); break; case 'golden': toast('ALTIN GOL · 15 SANİYE'); Snd.whistle(2); break; case 'ko': Snd.wall(); toast(e.s===A.side?'BAYILDIN!':'BAYILTTIN!'); if(e.s===A.side) buzz(80); break; case 'ice': case 'wallHit': case 'bigbump': Snd.wall(); break; case 'block': Snd.kick(900); toast(e.t==='block'?'BLOK!':''); break; } }
+function sounds(e){ switch(e.t){ case 'foot': Snd.kick(e.v); if(e.s===A.side) buzz(12); break; case 'head': Snd.kick(e.v); if(e.s===A.side) buzz(12); break; case 'post': if(e.v>380) toast('DİREK!'); break; case 'whistle': if(A.m.isGolden||!(A.m.score[0]+A.m.score[1])) Snd.whistle(); break; /* yalnızca maç başında; her golden sonra çalmaz */ case 'end': Snd.whistle(true); toast('MAÇ BİTTİ!'); break;
+  case 'goal': $('#toast').classList.remove('on'); Snd.goal(); buzz([40,40,80]); { const p=A.m.f[e.s].def,g=goalText(e,p); if(g){ if(!A.best||g.r>A.best.r) A.best={r:g.r,t:p.name+' · '+g.a}; } } break; case 'power': if(e.k==='ters'&&e.s!==A.side){ toast('YÖNLERİN TERS!'); $('#toast').style.left=e.s?'34%':'66%'; /* güç afişinin karşısı */ buzz([30,30,30]); } break; case 'super': Snd.kick(1200); buzz(60); break; case 'rush': setTimeout(()=>A.live&&toast('SON 15 SANİYE!'),scene.banner?Math.max(0,1250-scene.banner.t*1000):0); break; case 'golden': toast('ALTIN GOL · 15 SANİYE'); break; case 'ko': toast(e.s===A.side?'BAYILDIN!':'BAYILTTIN!'); if(e.s===A.side) buzz(80); break; case 'block': toast('BLOK!'); break; } }
 const buzz=v=>{ try{ navigator.vibrate&&navigator.vibrate(v); }catch(e){} };
 let H={}; const setT=(k,sel,v)=>{ if(H[k]!==v){ H[k]=v; $(sel).textContent=v; } };
 const bars=$$('.bar.pw i,.bar.st i'), pw=[bars[0],bars[2]], sb=[bars[1],bars[3]];
@@ -179,7 +180,7 @@ function finish(m){ A.live=false; A.ended=true;
   const [a,b]=m.stats,tp=Math.round(a.poss)+Math.round(b.poss)||1,rows=[['Şut',a.shots,b.shots],['Kafa',a.heads,b.heads],['Kurtarış',a.saves,b.saves],['Alan hâkimiyeti','%'+Math.round(Math.round(b.poss)/tp*100),'%'+(100-Math.round(Math.round(b.poss)/tp*100))]]; $('#eTab').innerHTML=rows.map(r=>`<tr><td>${r[1]}</td><td>${r[0]}</td><td>${r[2]}</td></tr>`).join('');
   compare($('#eCmp'),m.f[0].def,m.f[1].def);
   const cs=$$('#end canvas'); [0,1].forEach(i=>draw(cs[i],headSprite(m.f[i].def,m.score[i]>m.score[1-i]?'h':m.score[i]<m.score[1-i]?'s':'n'))); cs[1].style.transform='scaleX(-1)';
-  $('#eAgain').textContent=A.mode==='ladder'?(w>0?(A.lad>=9?'Ana menü':'Sonraki maç'):'Tekrar dene'):'Rövanş'; $('#eAgain').disabled=false; if(w>0) setTimeout(()=>Snd.goal(),300); const cur=m; setTimeout(()=>{ if(A.m===cur&&A.ended){ show('end'); Snd.amb(0); } },1500); }
+  $('#eAgain').textContent=A.mode==='ladder'?(w>0?(A.lad>=9?'Ana menü':'Sonraki maç'):'Tekrar dene'):'Rövanş'; $('#eAgain').disabled=false; const cur=m; setTimeout(()=>{ if(A.m===cur&&A.ended){ show('end'); } },1500); }
 tap($('#eAgain'),()=>{ if(A.mode==='online'){ const v=!O.ready; $('#eAgain').textContent=v?'Vazgeç':'Rövanş'; $('#eN').textContent=v?'Arkadaşın bekleniyor…':O.oready?'Arkadaşın rövanş istiyor!':''; setReady(v); return; } if(A.mode==='ladder'){ if(A.lad>=9){ leave(); return; } A.opp=by(ladderList()[A.lad]); } start(); });
 tap($('#ePick'),()=>{ if(A.mode==='online'&&O.c){ O.ready=false; O.c.set({ready:false}); } attract(); A.act=0; show('pick'); renderPick(); }); tap($('#eHome'),()=>{ if(A.mode==='online') quitOnline(); leave(); });
 
@@ -190,7 +191,7 @@ function oWait(m,code,sub){ $('#oMenu').hidden=true; $('#oWait').hidden=false; $
 const ERR={yok:'Bu kodda açık oda yok. Rakamı arkadaşından tekrar iste. Olmazsa ikiniz de sayfayı yenileyin.',nat:'Oda bulundu ama iki telefon birbirine bağlanamadı. Biriniz Wi-Fi ile mobil veri arasında geçiş yapıp tekrar denesin.',dolu:'Bütün odalar dolu. Biraz sonra tekrar dene.',claude:'Çevrim içi oyun bu sayfada açılamadı. Claude hesabınla giriş yapıp tekrar dene.',ag:'Sunucuya bağlanılamadı. İnternetini kontrol et.'};
 async function connect(role,code,till=0,again){ // till: davet linkiyle gelen, oda açılana dek bu ana kadar dener
   const tok=++O.tok; Object.assign(O,{pick:null,ready:false,oready:false,doc:{},mid:0,ml:role==='host'?opt.ml:0,mln:role==='host'?1:0,role}); if(!again) oWait(role==='host'?'Oda açılıyor…':'Bağlanılıyor…',role==='host'?'':code,'');
-  const h={onOpen(){ if(tok!==O.tok) return; O.gone=0; waiting(); if(!O.on){ O.on=true; A.side=role==='host'?0:1; scene.me=A.side; O.c.set({pick:A.me.id,pm:opt.pm,ready:false,mid:O.mid,ml:[O.ml,O.mln]}); Snd.ready(); show('pick'); renderPick(); } },
+  const h={onOpen(){ if(tok!==O.tok) return; O.gone=0; waiting(); if(!O.on){ O.on=true; A.side=role==='host'?0:1; scene.me=A.side; O.c.set({pick:A.me.id,pm:opt.pm,ready:false,mid:O.mid,ml:[O.ml,O.mln]}); show('pick'); renderPick(); } },
     onGone(f){ if(tok!==O.tok||!O.on) return; O.gone=performance.now()||1; over(A.scr==='game'||A.scr==='sets'?'Bağlantı koptu, arkadaşın bekleniyor…':'Arkadaşın odadan ayrıldı.'); },
     onBusy(){ if(tok!==O.tok) return; quitOnline(); show('online'); oWait('Bu odada başka bir maç var.','',''); setTimeout(()=>A.scr==='online'&&!O.c&&oMenu(),2200); },
     onDoc(d){ if(tok===O.tok) onDoc(d); }};
@@ -242,10 +243,10 @@ function step(now){ const dt=clamp((now-last)/1000,0,.05); last=now; const m=A.m
     else evs.forEach(e=>handle(e,m));
     if(m.state==='end'&&!A.live&&!A.ended&&A.scr!=='end') attract();
     const p=m.f[A.side], sight=A.live?Math.max(0,(p.st.gorus-25)/75)*.85:0;
-    if(A.scr!=='pick'&&A.scr!=='online'&&A.scr!=='how'||A.fr++%6===0) scene.draw(m,hold?0:dt,{sight,marker:A.scr==='game'}); if(A.scr==='game'){ hud(m); if(opt.dbg&&A.fr++%4===0) debug(m); if(on&&O.role==='guest') setT('g','#ping',Math.round(O.rtt)+' ms'); Snd.amb(.05+scene.ex*.16); } }
+    if(A.scr!=='pick'&&A.scr!=='online'&&A.scr!=='how'||A.fr++%6===0) scene.draw(m,hold?0:dt,{sight,marker:A.scr==='game'}); if(A.scr==='game'){ hud(m); if(opt.dbg&&A.fr++%4===0) debug(m); if(on&&O.role==='guest') setT('g','#ping',Math.round(O.rtt)+' ms'); } }
 }
 A.fr=0; const loop=t=>{ requestAnimationFrame(loop); try{ step(t); }catch(e){ if(!A.err){ A.err=1; console.error(e); } } };
-document.addEventListener('visibilitychange',()=>{ if(O.c) O.c.set({away:document.hidden}); if(document.hidden){ relAll(); if(A.live&&A.mode!=='online') pause(); Snd.amb(0); } else { last=performance.now(); Snd.wake(); if(O.c&&O.c.wake) O.c.wake(); } });
+document.addEventListener('visibilitychange',()=>{ if(O.c) O.c.set({away:document.hidden}); if(document.hidden){ relAll(); if(A.live&&A.mode!=='online') pause(); Snd.hush(); } else { last=performance.now(); Snd.wake(); if(O.c&&O.c.wake) O.c.wake(); } });
 for(const t of ['pointerup','touchend']) addEventListener(t,()=>Snd.wake(),{passive:true});
 applyOpt(); layout(); attract(); show(store.get('kontrol',0)?'home':'ctlsel');
 for(const [id,v] of [['#cJoy',false],['#cBtn',true]]) tap($(id),()=>{ opt.jb=v; applyOpt(); store.set('kontrol',1); show('home'); });
