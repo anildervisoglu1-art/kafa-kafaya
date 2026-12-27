@@ -113,7 +113,7 @@ class Match{
   fate(){ // oyuncular dokunmazsa top hangi tarafın golü olur (-1: gol olmaz)
     const q=this.gh||(this.gh=new Match(this.f[0].def,this.f[1].def,{goals:99,seed:1})); q.load(this.save()); q.late=0; q.mute=true; q.sh=null; q.state='play'; q.stop=0; const n=q.score[0]+q.score[1];
     q.ball.touch=[9,9]; q.ball.at=q.ball.idle=q.ball.bar=0; q.f.forEach(p=>{ p.y=-9999; p.buff=null; p.dash=0; });
-    for(let i=0;i<300;i++){ q.moveBall(STEP); if(q.score[0]+q.score[1]>n) return q.lastGoal; if(q.ball.bar>1) return -1; } return -1; }
+    for(let i=0;i<300;i++){ if(q.wall&&(q.wall.t-=STEP)<=0) q.wall=null; q.moveBall(STEP); if(q.score[0]+q.score[1]>n) return q.lastGoal; if(q.ball.bar>1) return -1; } return -1; }
   finish(sv){ if(this.remote) return; this.state='end'; this.emit('end',{sv:!!sv}); }
 
   // Soğukkanlılık: rakip dibindeyken vuruş ne kadar dağılır. Skora ya da süreye göre kimseye avantaj verilmez.
