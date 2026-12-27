@@ -25,6 +25,14 @@ ok('Kafa/Ayak/Hız hiçbir oyuncuda 35 altına inmez',PLAYERS.every(p=>Math.min(
   const m=M(); let r=0; m.goal(0); m.ev=[]; while(!m.ev.some(e=>e.t==='reset')&&r<5){ m.update(1/60); r+=1/60; } ok('Gol sevinci 2 sn',Math.abs(r-2)<.12,r.toFixed(2)+' sn'); 
   const g=M('anil','bilal',{golden:true}); g.time=.01; g.ball.y=-300; g.step(STEP); g.step(STEP); ok('Beraberlikte 15 sn altın gol',g.isGolden&&g.time===15&&g.state==='kick',g.time); run(g,1.5); g.goal(1); run(g,2); ok('Altın gol maçı bitirir',g.state==='end'&&g.score[1]===1,g.state);
   const z=M('anil','bilal',{golden:true}); z.isGolden=true; z.time=.01; run(z,.05); ok('Altın golde gol yoksa berabere biter',z.state==='end',z.state);
+  { // son top: süre dolarken kaleye giden top sayılır
+    const L=(o,ball,f1=640,o2={})=>{ const m=M('anil','bilal',{golden:true,...o}); m.score=[1,2]; m.time=.02; m.f[0].x=300; m.f[1].x=f1; Object.assign(m.ball,{x:700,y:-120,vx:1000,vy:-150,spin:0,last:0,hit:0,lastT:.2},ball); m.ball.touch=[.2,9]; Object.assign(m,o2); run(m,.1); const live=m.late; run(m,6); return {m,live}; };
+    const a=L({},{}); ok('Son top: süre bitince giren şut gol sayılır, 2-2 altın gole gider',a.live===1&&a.m.ev.some(e=>e.t==='goal')&&a.m.isGolden,a.m.score.join('-'));
+    const w=L({},{x:500,vx:-1000},900); ok('Son top: iki taraf için aynı',w.live===2&&w.m.score[1]===3&&w.m.state==='end',w.m.score.join('-'));
+    const c=L({},{vx:-120}); ok('Son top: kaleye gitmeyen topta maç hemen biter',!c.live&&c.m.score[0]===1&&c.m.state==='end',c.m.score.join('-'));
+    const d=L({},{vy:-900}); ok('Son top: üstten dışarı giden topta maç biter',!d.live&&d.m.state==='end',d.m.score.join('-'));
+    const k=L({},{y:-80,vy:0},1000); ok('Son top: kurtarılırsa gol yok, maç biter',k.live===1&&k.m.score[0]===1&&k.m.state==='end',k.m.score.join('-'));
+    const g=L({},{},640,{isGolden:true,score:[2,2]}); ok('Son top: altın golde de geçerli',g.m.score[0]===3&&g.m.state==='end',g.m.score.join('-')); }
   const t=M(); t.time=16; t.ball.y=-400; run(t,2.2); ok('Son 15 sn geri sayım',t.rush()&&t.ev.some(e=>e.t==='rush')&&t.ev.filter(e=>e.t==='tick').length>=2,'rush + tick');
   const s=M(); s.f[0].x=560; s.f[1].x=720; Object.assign(s.ball,{x:640,y:-BR,vx:0,vy:0}); let T=0; while(!s.ev.some(e=>e.t==='free')&&T<4){ s.f[0].in.x=1; s.f[1].in.x=-1; s.step(STEP); T+=STEP; } ok('İki oyuncu arasında sıkışma çözülür',T<4,T.toFixed(2)+' sn');
   const c=M(); Object.assign(c.ball,{x:40,y:-GOAL_H-50,vx:0,vy:0}); c.f[1].x=900; T=0; while(c.ball.x<GOAL_X+40&&T<5){ c.step(STEP); T+=STEP; } ok('Kale üstünde kalan top sahaya döner',T<5,T.toFixed(2)+' sn'); }
