@@ -87,7 +87,7 @@ class Match{
         if(b!==n && n===PHY.RUSH) this.emit('rush');
         if(b!==n && n<=PHY.RUSH && n>0) this.emit('tick',{n});
       }
-      if(this.time<=0){ this.time=0; if(!this.lastBall(dt)) return this.buzzer(); }
+      if(this.time<=0){ this.time=0; if(!this.lastBall(dt)) return this.buzzer(this.late&&this.ball.touch[2-this.late]<.2); }
     }
     // Sıra her adımda değişir ve herkes önce koşar, sonra vurur: iki taraf da tam eşit
     const ord=this.n&1?this.f:[this.f[1],this.f[0]];
@@ -98,22 +98,23 @@ class Match{
     if(this.state!=='kick') this.moveBall(dt);
     if(this.wall){ this.wall.t-=dt; if(this.wall.t<=0){ this.emit('wallEnd',{x:this.wall.x}); this.wall=null; } }
   }
-  buzzer(){ // süre doldu: beraberlikte altın gol, yoksa maç biter
+  buzzer(sv){ // süre doldu: beraberlikte altın gol, yoksa maç biter
     if(this.remote) return; this.late=0;
     if(!this.isGolden&&this.o.golden&&this.score[0]===this.score[1]){ this.isGolden=true; this.time=PHY.GOLDEN; this.f.forEach(p=>p.reset()); this.wall=null; this.resetBall(this.rnd()<.5?1:-1); this.state='kick'; this.sT=1.4; this.emit('golden'); }
-    else this.finish(); }
+    else this.finish(sv); }
   // Basketboldaki gibi: süre dolduğunda top kaleye gidiyorsa pozisyon biter, girerse gol sayılır.
-  // Kurtarılırsa, geri dönerse, hücumcu yeniden dokunursa ya da 3 sn geçerse maç biter.
+  // Topun kendi hâlinde girip girmeyeceği gerçek fizikle denenir; savunan topu çelince yeniden bakılır.
   lastBall(dt){
     const b=this.ball;
-    if(!this.late){ const s=b.vx>0?0:1,p=this.f[s]; if(Math.abs(b.vx)<150||(b.touch[s]<.1&&(p.buff==='sakla'||Math.abs(b.vx)<450))||!this.heading(s)) return false;
-      this.late=s+1; this.lT=0; p.dash=0; this.emit('late',{s}); return true; }
-    this.lT+=dt; const s=this.late-1; return this.lT<3&&(!!b.fx||b.vx*(s?-1:1)>60)&&!(this.lT>.12&&b.touch[s]<=dt+1e-6);
+    if(!this.late){ const s=this.fate(); if(s<0) return false; const p=this.f[s]; this.late=s+1; this.lT=0; p.dash=0; if(p.buff==='sakla') p.buff=null; this.emit('late',{s}); return true; }
+    this.lT+=dt; const s=this.late-1; if(this.lT>3.5) return false;
+    return (b.touch[1-s]>dt*1.5&&this.n%12)||this.fate()===s;
   }
-  heading(s){ // top, kimse dokunmazsa s tarafının hücum ettiği kaleye girer mi (direğe değecek toplar da sayılır)
-    const b=this.ball; if(b.fx) return b.owner===s; const m=s?-1:1,g=s?GOAL_X:W-GOAL_X; let x=b.x,y=b.y;
-    for(const [X,Y] of this.predict(2.2,88)){ if((X-g)*m>=0){ const k=(g-x)/((X-x)||1); return y+(Y-y)*clamp(k,0,1)>-GOAL_H-30; } if((X-x)*m<=0) return false; x=X; y=Y; } return false; }
-  finish(){ if(this.remote) return; this.state='end'; this.emit('end'); }
+  fate(){ // oyuncular dokunmazsa top hangi tarafın golü olur (-1: gol olmaz)
+    const q=this.gh||(this.gh=new Match(this.f[0].def,this.f[1].def,{goals:99,seed:1})); q.load(this.save()); q.late=0; q.mute=true; q.sh=null; q.state='play'; q.stop=0; const n=q.score[0]+q.score[1];
+    q.ball.touch=[9,9]; q.ball.at=q.ball.idle=q.ball.bar=0; q.f.forEach(p=>{ p.y=-9999; p.buff=null; p.dash=0; });
+    for(let i=0;i<300;i++){ q.moveBall(STEP); if(q.score[0]+q.score[1]>n) return q.lastGoal; if(q.ball.bar>1) return -1; } return -1; }
+  finish(sv){ if(this.remote) return; this.state='end'; this.emit('end',{sv:!!sv}); }
 
   // Soğukkanlılık: rakip dibindeyken vuruş ne kadar dağılır. Skora ya da süreye göre kimseye avantaj verilmez.
   pressure(p){ const q=this.f[1-p.side]; return Math.abs(q.x-p.x)<170&&Math.abs(q.y-p.y)<150?-(100-p.st.soguk)/100*.3:0; }
@@ -337,6 +338,7 @@ class Match{
            b.y+=(-46-b.y)*Math.min(1,dt*20); b.vx=p.dir*1080; b.vy=0; b.fx=null; b.last=b.hit=p.side; b.lastT=0; b.touch[p.side]=0;
           if(p.dash<.05){ this.note(p,'foot','turbo'); const v=1080,a=clamp(this.rnd()*.06-.03+this.aim(Math.max(60,Math.abs((p.dir>0?W-GOAL_X:GOAL_X)-b.x)+20),70+this.rnd()*70,v,false),.02,.7); b.vx=p.dir*Math.cos(a)*v; b.vy=-Math.sin(a)*v; b.spin=p.dir*8; this.stats[p.side].shots++; this.emit('foot',{x:b.x,y:b.y,s:p.side,v,perfect:true}); p.dash=0; p.vx*=.3; } }
         continue; }
+      if(this.late===p.side+1) continue; // süreden sonra hücumcu topa etki edemez, top içinden geçer
       if(b.pt>0&&(b.ps===p.side||b.ps===2)) continue; // ps 2: sıkışmadan kurtulan top iki oyuncudan da geçer
       if(b.owner===p.side&&b.fx&&b.fxT<.25) continue;
       if(b.last===p.side&&(p.kT>=0||p.hT>=0)&&(b.lastT<.05||(p.kT>=0?p.kHit:p.hHit))) continue; // vurduğu top kendi gövdesine takılmaz

@@ -26,8 +26,14 @@ let joyHome=null;
 const loc=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
 let rz; const relay=()=>{ clearTimeout(rz); rz=setTimeout(layout,80); }; addEventListener('resize',relay); addEventListener('orientationchange',()=>{ relay(); setTimeout(layout,450); });
 
+/* --- Sürüm: yeni sürüm çıktıysa ana menüdeyken kendiliğinden yenilenir --- */
+const VER=+((document.querySelector('script[src*="ui.js"]')||{src:''}).src.match(/v=(\d+)/)||[0,0])[1]; $('#ver').textContent=VER?'Sürüm '+VER:''; let verT=-1e9,verN=0;
+async function checkVer(){ if(!VER||Net.inClaude()) return; const n=performance.now();
+  try{ if(n-verT>60000){ verT=n; const t=await (await fetch(location.pathname+'?n='+Date.now(),{cache:'no-store'})).text(); verN=+(t.match(/ui\.js\?v=(\d+)/)||[0,0])[1]; }
+    if(verN>VER&&A.scr==='home'&&!O.c&&sessionStorage.getItem('yeni')!==String(verN)){ sessionStorage.setItem('yeni',verN); const u=new URL(location.href); u.searchParams.set('g',verN); location.replace(u); } }catch(e){} }
+
 /* --- Ekran geçişi --- */
-function show(id){ A.scr=id; $$('.scr').forEach(s=>s.hidden=s.id!==id); const g=id==='game'; $('#hud').hidden=!g; $('#ctl').hidden=!g&&id!=='edit'; $('#ctl').classList.toggle('edit',id==='edit'); keysPlace(); $('#dim').className=g||id==='edit'?'':id==='home'?'home':'full'; if(!g) relAll(); if(id==='home'){ $('#hLadS').textContent=A.lad>=9?'Kupa sende':`${A.lad}/9`; } }
+function show(id){ A.scr=id; $$('.scr').forEach(s=>s.hidden=s.id!==id); const g=id==='game'; $('#hud').hidden=!g; $('#ctl').hidden=!g&&id!=='edit'; $('#ctl').classList.toggle('edit',id==='edit'); keysPlace(); $('#dim').className=g||id==='edit'?'':id==='home'?'home':'full'; if(!g) relAll(); if(id==='home'){ checkVer(); $('#hLadS').textContent=A.lad>=9?'Kupa sende':`${A.lad}/9`; } }
 let toastT; function toast(t){ const e=$('#toast'); e.textContent=t; e.style.left=''; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),1500); }
 const draw=(cv,sp)=>{ const c=cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height); const k=Math.min(cv.width/sp.width,cv.height/sp.height); c.drawImage(sp,(cv.width-sp.width*k)/2,(cv.height-sp.height*k)/2,sp.width*k,sp.height*k); };
 const tap=(el,fn)=>el.addEventListener('click',e=>{ Snd.init(); fn(e); });
@@ -52,6 +58,7 @@ function renderPick(){
   $('#pInfo').textContent=on?`Oda kodu ${O.c.code}`:la?(A.lad>=9?'Kupayı kazandın!':'9 rakip, 1 kupa'):POWER_MODES[opt.pm][1];
   if(on&&O.pick) $('#pInfo').textContent=opt.pm>2||O.pm>2?'Güçler kapalı: '+(opt.pm>2?'sen öyle seçtin':'arkadaşın öyle istedi'):`Güç: sen ${POWER_MODES[opt.pm][0]}, arkadaşın ${POWER_MODES[O.pm][0]}`;
   if(on&&O.pick&&(O.ready||O.oready)) $('#pInfo').textContent=O.ready?'Hazırsın, arkadaşın bekleniyor…':'Arkadaşın hazır, seni bekliyor';
+  if(on&&O.pick&&!O.ready&&!O.oready&&O.v!==VER) $('#pInfo').textContent=O.v<VER?'Arkadaşında eski sürüm var, oyunu kapatıp açsın':'Sende eski sürüm var, oyunu kapatıp aç';
   $$('#pwr button').forEach((x,i)=>{ x.classList.toggle('on',i===opt.pm); x.setAttribute('role','radio'); x.setAttribute('aria-checked',i===opt.pm); x.disabled=on&&O.ready; });
   // maç türü: hızlı maçta 1. adımda, çevrim içinde zorluğun yerinde; odada ortaktır, son değiştirenin seçimi geçer
   const step1=!on&&!la&&!A.act; $('#mln').hidden=la||(!on&&!step1); $$('#mln button').forEach((x,i)=>{ const v=on?O.ml:opt.ml; x.classList.toggle('on',i===v); x.setAttribute('role','radio'); x.setAttribute('aria-checked',i===v); x.disabled=on&&(O.ready||O.oready); });
@@ -167,7 +174,7 @@ let seen=[0,0,0,0];
 function feed(p){ // tuşlar → oyuncu (kısa dokunuş hiç kaybolmaz)
   const i=p.in; i.x=inp.x; i.down=inp.down; ['jump','foot','head','power'].forEach((k,n)=>{ if(cnt[n]>seen[n]){ if(p.prev[k]) i[k]=false; else { i[k]=true; seen[n]=cnt[n]; } } else i[k]=k==='jump'?inp.jump:false; }); }
 function attract(){ const r=()=>PLAYERS[Math.random()*10|0]; let a=r(),b=r(); while(b===a) b=r(); A.m=new Match(a,b,{duration:999}); A.m.ai=[new Brain(1),new Brain(1)]; scene.reset(); scene.setStage(opt.st); scene.sv=[a,b].map(p=>PLAYERS.indexOf(p)%4); }
-function sounds(e){ switch(e.t){ case 'foot': Snd.kick(e.v); if(e.s===A.side) buzz(12); break; case 'head': Snd.kick(e.v); if(e.s===A.side) buzz(12); break; case 'post': if(Snd.post(e.v,e.sp)) toast('DİREK!'); break; case 'whistle': if(A.m.isGolden||!(A.m.score[0]+A.m.score[1])) Snd.whistle(); break; /* yalnızca maç başında; her golden sonra çalmaz */ case 'end': Snd.whistle(true); toast('MAÇ BİTTİ!'); break;
+function sounds(e){ switch(e.t){ case 'foot': Snd.kick(e.v); if(e.s===A.side) buzz(12); break; case 'head': Snd.kick(e.v); if(e.s===A.side) buzz(12); break; case 'post': if(Snd.post(e.v,e.sp)) toast('DİREK!'); break; case 'whistle': if(A.m.isGolden||!(A.m.score[0]+A.m.score[1])) Snd.whistle(); break; /* yalnızca maç başında; her golden sonra çalmaz */ case 'end': Snd.whistle(true); toast(e.sv?'KURTARDI! MAÇ BİTTİ':'MAÇ BİTTİ!'); break;
   case 'goal': $('#toast').classList.remove('on'); Snd.goal(); buzz([40,40,80]); { const p=A.m.f[e.s].def,g=goalText(e,p); if(g){ if(!A.best||g.r>A.best.r) A.best={r:g.r,t:p.name+' · '+g.a}; } } break; case 'power': if(e.k==='ters'&&e.s!==A.side){ toast('YÖNLERİN TERS!'); $('#toast').style.left=e.s?'34%':'66%'; /* güç afişinin karşısı */ buzz([30,30,30]); } break; case 'super': Snd.kick(1200); buzz(60); break; case 'rush': setTimeout(()=>A.live&&toast('SON 15 SANİYE!'),scene.banner?Math.max(0,1250-scene.banner.t*1000):0); break; case 'late': toast('SON TOP! GİRERSE GOL'); break; case 'golden': toast('ALTIN GOL · 15 SANİYE'); break; case 'ko': toast(e.s===A.side?'BAYILDIN!':'BAYILTTIN!'); if(e.s===A.side) buzz(80); break; case 'block': toast('BLOK!'); break; } }
 const buzz=v=>{ try{ navigator.vibrate&&navigator.vibrate(v); }catch(e){} };
 let H={}; const setT=(k,sel,v)=>{ if(H[k]!==v){ H[k]=v; $(sel).textContent=v; } };
@@ -199,7 +206,7 @@ function oWait(m,code,sub){ $('#oMenu').hidden=true; $('#oWait').hidden=false; $
 const ERR={yok:'Bu kodda açık oda yok. Rakamı arkadaşından tekrar iste. Olmazsa ikiniz de sayfayı yenileyin.',nat:'Oda bulundu ama iki telefon birbirine bağlanamadı. Biriniz Wi-Fi ile mobil veri arasında geçiş yapıp tekrar denesin.',dolu:'Bütün odalar dolu. Biraz sonra tekrar dene.',claude:'Çevrim içi oyun bu sayfada açılamadı. Claude hesabınla giriş yapıp tekrar dene.',ag:'Sunucuya bağlanılamadı. İnternetini kontrol et.'};
 async function connect(role,code,till=0,again){ // till: davet linkiyle gelen, oda açılana dek bu ana kadar dener
   const tok=++O.tok; Object.assign(O,{pick:null,ready:false,oready:false,doc:{},mid:0,ml:role==='host'?opt.ml:0,mln:role==='host'?1:0,st:role==='host'?opt.st:0,stn:role==='host'?1:0,sv:0,role}); if(!again) oWait(role==='host'?'Oda açılıyor…':'Bağlanılıyor…',role==='host'?'':code,'');
-  const h={onOpen(){ if(tok!==O.tok) return; O.gone=0; waiting(); if(!O.on){ O.on=true; A.side=role==='host'?0:1; scene.me=A.side; O.c.set({pick:A.me.id,pm:opt.pm,ready:false,mid:O.mid,ml:[O.ml,O.mln],st:[O.st,O.stn],sv:opt.sv}); show('pick'); renderPick(); } },
+  const h={onOpen(){ if(tok!==O.tok) return; O.gone=0; waiting(); if(!O.on){ O.on=true; A.side=role==='host'?0:1; scene.me=A.side; O.c.set({pick:A.me.id,pm:opt.pm,ready:false,mid:O.mid,ml:[O.ml,O.mln],st:[O.st,O.stn],sv:opt.sv,v:VER}); show('pick'); renderPick(); } },
     onGone(f){ if(tok!==O.tok||!O.on) return; O.gone=performance.now()||1; over(A.scr==='game'||A.scr==='sets'?'Bağlantı koptu, arkadaşın bekleniyor…':'Arkadaşın odadan ayrıldı.'); },
     onBusy(){ if(tok!==O.tok) return; quitOnline(); show('online'); oWait('Bu odada başka bir maç var.','',''); setTimeout(()=>A.scr==='online'&&!O.c&&oMenu(),2200); },
     onDoc(d){ if(tok===O.tok) onDoc(d); }};
@@ -220,6 +227,7 @@ tap($('#oHost'),()=>connect('host')); [...'1234567890'].forEach(n=>{ const b=doc
 function setReady(v=true){ if(!O.c) return; O.ready=v; O.c.set({ready:v,pick:A.me.id,pm:opt.pm,mid:O.mid}); if(A.scr==='pick') renderPick(); tryStart(); }
 function onDoc(d){ const p=by(d.pick),pm=clamp(d.pm|0,0,3),ch=p&&(p!==O.pick||pm!==O.pm),or=!!d.ready&&d.mid===O.mid; if(p){ O.pick=p; O.pm=pm; } const rc=or!==O.oready; O.oready=or; { const aw=!!d.away,ho=!!d.hold; if(aw!==!!O.away||ho!==!!O.hold){ const was=O.hold&&!ho; O.away=aw; O.hold=ho; if(A.live){ relAll(); waiting(); if(was&&!A.paused) toast('DEVAM!'); } } }
   let mc=false; if(Array.isArray(d.ml)){ const v=clamp(d.ml[0]|0,0,2),n=d.ml[1]|0; if(n>O.mln||(n===O.mln&&O.role==='guest'&&v!==O.ml)){ O.ml=v; O.mln=n; mc=true; } }
+  if(p&&O.v!==(d.v|0)){ O.v=d.v|0; mc=true; }
   if(Array.isArray(d.st)){ const v=clamp(d.st[0]|0,0,3),n=d.st[1]|0; if(n>O.stn||(n===O.stn&&O.role==='guest'&&v!==O.st)){ O.st=v; O.stn=n; mc=true; } } O.sv=clamp(d.sv|0,0,3);
   if((ch||rc||mc)&&A.scr==='pick') renderPick(); if(A.scr==='prep') renderPrep(); if(rc&&A.scr==='end'&&!O.ready) $('#eN').textContent=or?'Arkadaşın rövanş istiyor!':'';
   if(O.role==='host'){ if(d.inp) O.inp=d.inp; tryStart(); }
@@ -259,7 +267,7 @@ function step(now){ const dt=clamp((now-last)/1000,0,.05); last=now; const m=A.m
     if(A.scr!=='pick'&&A.scr!=='online'&&A.scr!=='how'||A.fr++%6===0) scene.draw(m,hold?0:dt,{sight,marker:A.scr==='game'}); if(A.scr==='game'){ hud(m); if(opt.dbg&&A.fr++%4===0) debug(m); if(on&&O.role==='guest') setT('g','#ping',Math.round(O.rtt)+' ms'); } }
 }
 A.fr=0; const loop=t=>{ requestAnimationFrame(loop); try{ step(t); }catch(e){ if(!A.err){ A.err=1; console.error(e); } } };
-document.addEventListener('visibilitychange',()=>{ if(O.c) O.c.set({away:document.hidden}); if(document.hidden){ relAll(); if(A.live&&A.mode!=='online') pause(); Snd.hush(); } else { last=performance.now(); Snd.wake(); if(O.c&&O.c.wake) O.c.wake(); } });
+document.addEventListener('visibilitychange',()=>{ if(O.c) O.c.set({away:document.hidden}); if(document.hidden){ relAll(); if(A.live&&A.mode!=='online') pause(); Snd.hush(); } else { last=performance.now(); Snd.wake(); if(O.c&&O.c.wake) O.c.wake(); if(A.scr==='home') checkVer(); } });
 for(const t of ['pointerup','touchend']) addEventListener(t,()=>Snd.wake(),{passive:true});
 applyOpt(); layout(); attract(); show(store.get('kontrol',0)?'home':'ctlsel');
 for(const [id,v] of [['#cJoy',false],['#cBtn',true]]) tap($(id),()=>{ opt.jb=v; applyOpt(); store.set('kontrol',1); show('home'); });

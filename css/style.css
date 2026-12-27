@@ -155,3 +155,4 @@ img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 @container (max-height:350px){#hV,#hK{gap:5px}.pics button{font-size:13px;line-height:1.35}.cel{padding:4px 8px}.cel canvas{width:96px}.cel>div{gap:3px}#prep .two2 button{min-height:32px}}
 #prep #hTab button{min-height:max(30px,calc(var(--u)*7))}#prep #hTab{padding:calc(var(--u)*.5)}#hK{gap:calc(var(--u)*1)}#prep #hK .seg button,#prep #hK .btn{min-height:max(32px,calc(var(--u)*7.6))}#prep .opts{gap:calc(var(--u)*1.1)}
 @container (max-height:350px){#hJbT{display:none}}
+#ver{position:absolute;right:calc(var(--u)*3);bottom:calc(var(--u)*2);font-size:13px;font-weight:600;color:#cfc4ff;opacity:.8}
