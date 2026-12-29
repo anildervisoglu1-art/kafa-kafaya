@@ -119,8 +119,8 @@ class Scene{
     const st=p.ground?Math.sin(run)*17*mv:0;
     dBoot(-22-st,p.ground?-Math.max(0,Math.cos(run))*8*mv:-4,p.ground?0:.35);
     // forma
-    c.drawImage(shirtSprite(def,sk[1]),-56,-60,112,60); // kıyafet ayakların iki yanından görünsün
-    if(shirtNo(sk[1])){ c.save(); c.translate(-26,-28); c.scale(p.dir,1); c.fillStyle='#fff'; c.font='italic 800 21px "Barlow Condensed",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.lineWidth=4; c.strokeText(def.no,0,0); c.fillText(def.no,0,0); c.restore(); }
+    const ik=p.ikna>0&&m.state==='play'&&(p.ikna>.5||Math.sin(this.t*30)>0)?m.f[p.ikS]:null; /* Takıma Gel: Anıl'ın formasını giyer */ c.drawImage(ik?shirtSprite(ik.def,0):shirtSprite(def,sk[1]),-56,-60,112,60); // kıyafet ayakların iki yanından görünsün
+    if(!ik&&shirtNo(sk[1])){ c.save(); c.translate(-26,-28); c.scale(p.dir,1); c.fillStyle='#fff'; c.font='italic 800 21px "Barlow Condensed",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.lineWidth=4; c.strokeText(def.no,0,0); c.fillText(def.no,0,0); c.restore(); }
     // kafa
     const br=Math.sin(this.t*3+s)*1.4; c.save(); c.translate(nod*N[0],-86-bob*.6+br+nod*N[1]); c.rotate(nod*.34+(p.ground?mv*.05*Math.sign(p.vx*p.dir):-.08)-kick*.12+(how==='kafa'?Math.sin(GA.t*17)*.34:shame?Math.sin(GA.t*9)*.2:0)); const H=156,hs=headSprite(def,ex,sk[0]),hh=H*hs.height/hs.width; c.drawImage(hs,-H/2,H/2-hh,H,hh); c.restore();
     // öndeki ayak en üst katman: vuruşta ileri uzar, kafanın arkasında kaybolmaz
@@ -132,6 +132,7 @@ class Scene{
     if(shame&&GA.t>.25) for(const i of [-1,0,1]) this.text('?',x+i*36,y-182*z-Math.abs(Math.sin(GA.t*6+i))*14,38,'#ffe04a'); // üstünden geçti, top nerede?
     this.birds(p,x,y,0,true);
     if(p.rev>0&&m.state==='play'){ const k=Math.min(1,p.rev*3),yy=y-186*z; c.save(); c.globalAlpha=k; c.lineJoin='round'; for(const d of [-1,1]){ c.save(); c.translate(x+d*(20+Math.sin(this.t*9)*5),yy+d*8); c.scale(d,1); c.beginPath(); c.moveTo(-20,-5); c.lineTo(4,-5); c.lineTo(4,-14); c.lineTo(24,0); c.lineTo(4,14); c.lineTo(4,5); c.lineTo(-20,5); c.closePath(); c.strokeStyle=INK; c.lineWidth=6; c.stroke(); c.fillStyle='#ff5bd0'; c.fill(); c.restore(); } c.restore(); } // Ters Yön işareti
+    if(p.ikna>0&&m.state==='play'&&!this.gone(m,p)) this.balon(p,x,y-196*z,m.f[p.ikS].def.col);
     if(p.dz>1.6&&p.stun<=0&&!this.gone(m,p)) for(let i=0;i<Math.floor(p.dz+.4);i++) this.star(x+(i-1)*24,y-176*z,7,'#ffb02e'); // sersemleme uyarısı
     if(p.ice>0){ const w=58*z,h=150*z,k=Math.min(1,p.ice*5),jx=p.ice<.4?Math.sin(this.t*70)*3:0; c.save(); c.translate(x+jx,y); c.globalAlpha=.62*k; c.fillStyle=vgrad(c,-h,6,'#e9fbff','#6cc8f2'); c.beginPath(); c.moveTo(-w,6); c.lineTo(-w*.92,-h*.72); c.lineTo(-w*.45,-h); c.lineTo(w*.5,-h*.96); c.lineTo(w*.95,-h*.6); c.lineTo(w,6); c.closePath(); c.fill(); c.globalAlpha=k; c.lineJoin='round'; c.strokeStyle=INK; c.lineWidth=5; c.stroke(); c.strokeStyle='#fff'; c.lineWidth=4; c.beginPath(); c.moveTo(-w*.62,-h*.66); c.lineTo(-w*.3,-h*.84); c.moveTo(-w*.66,-h*.42); c.lineTo(-w*.1,-h*.72); c.moveTo(w*.3,-h*.18); c.lineTo(w*.66,-h*.38); c.stroke(); c.restore(); }
     if(p.buff==='sakla'){ c.save(); c.globalAlpha=.8; c.strokeStyle=def.col; c.lineWidth=5; c.setLineDash([14,10]); c.lineDashOffset=-this.t*80; c.beginPath(); c.ellipse(x,2,78*z,15*z,0,0,7); c.stroke(); c.restore(); }
@@ -177,6 +178,10 @@ class Scene{
       else if(q.k==='star') this.star(q.x,q.y,q.r*k+2,q.c); else if(q.k==='conf'||q.k==='sq'){ c.save(); c.translate(q.x,q.y); c.rotate(q.a); if(q.k==='conf') c.scale(1,Math.cos(q.a*1.7)); c.fillRect(-q.r,-q.r*.7,q.r*2,q.r*1.4); c.restore(); }
       else { c.beginPath(); c.arc(q.x,q.y,q.k==='puff'?q.r*(.5+k*.7):q.r*k,0,7); c.fill(); } return true; }); c.globalAlpha=1; }
   text(t,x,y,size,fill,al='center'){ const c=this.c; c.font=`italic 800 ${size}px "Barlow Condensed",sans-serif`; c.textAlign=al; c.textBaseline='middle'; c.lineJoin='round'; c.lineWidth=size*.2; c.strokeStyle=INK; c.strokeText(t,x,y); c.fillStyle=fill; c.fillText(t,x,y); }
+  // Takıma Gel: rakibin konuşma balonu ve ayağının altındaki halka
+  balon(p,x,y,col){ const c=this.c,f=Math.max(20,15/this.sc),t=p.ikna>PHY.PW.iknaT-1.6?'Tamam abi, geldim!':'Anıl\'ın takımında'; c.save(); c.font='800 '+f+'px "Barlow Condensed",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    const w=c.measureText(t).width/2+12,h=f*.78,X=clamp(x,w+8,W-w-8); c.lineJoin='round'; c.beginPath(); c.moveTo(X-w,y-h); c.lineTo(X+w,y-h); c.lineTo(X+w,y+h); c.lineTo(x+9,y+h); c.lineTo(x,y+h+13); c.lineTo(x-9,y+h); c.lineTo(X-w,y+h); c.closePath(); c.strokeStyle=INK; c.lineWidth=6; c.stroke(); c.fillStyle='#fff'; c.fill(); c.fillStyle='#22103f'; c.fillText(t,X,y+1);
+    c.globalAlpha=.9; c.strokeStyle=col; c.lineWidth=5; c.beginPath(); c.ellipse(x,2,70,13,0,0,7); c.stroke(); c.restore(); }
   drawBanner(n,dt){ const b=this.ban[n],c=this.c; b.t+=dt; if(b.t>1.25){ this.ban[n]=null; return; } const i=Math.min(1,b.t*7),o=Math.max(0,(b.t-1)*5),d=b.s&1?-1:1,k=(1-(1-i)**3)-o, z=Math.max(.62,17/this.sc/46), /* yazı küçük telefonda da okunur */ y=this.gy-GOAL_H-10-50*z, x0=b.s&1?W+Math.max(0,(this.vw-W)/2):-Math.max(0,(this.vw-W)/2); // kalenin üstünde durur, sahayı kapatmaz
     c.save(); c.globalAlpha=Math.max(0,1-o); c.translate(x0-d*(1-k)*560*z,y); c.scale(z,z); c.fillStyle=INK; c.beginPath(); c.moveTo(-d*200,-50); c.lineTo(d*520,-50); c.lineTo(d*480,50); c.lineTo(-d*200,50); c.fill(); const g=c.createLinearGradient(0,0,d*520,0); g.addColorStop(0,b.d.col2); g.addColorStop(1,b.d.col); c.fillStyle=g; c.beginPath(); c.moveTo(-d*200,-41); c.lineTo(d*506,-41); c.lineTo(d*472,41); c.lineTo(-d*200,41); c.fill();
     c.save(); c.translate(d*92,-14); c.scale(d,1); { const q=headSprite(b.d,'g',(b.sk||[0])[0]),h=172*q.height/q.width; c.drawImage(q,-86,86-h,172,h); } c.restore(); this.text(b.d.power.n.toLocaleUpperCase('tr'),d*326,2,46,'#fff'); c.restore(); }

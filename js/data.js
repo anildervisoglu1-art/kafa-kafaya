@@ -33,7 +33,7 @@ const PLAYERS = [
     {k:'duvar',h:'Rakip şut atınca güç tuşuna bas. Duvar kısa durur, erken basma.',n:'Beton Duvar',d:'Kalesinin önüne kısa süreliğine beton döker.'}),
   mk('anil','ANIL','Sadık Asker',63,'STP',5,'Raúl','#ff9d1c','#7a3d00',
     [78,40,55,45,59,61,75,76,77,34,30,67,95,98],'Takımına sadakati 98, karar verme 30. Özgüven tam.',
-    {k:'sakla',h:'Güç tuşuna bas, topa değene kadar bekler. Top ayağına yapışır, rakip kaleye yürü.',n:'Top Saklama',d:'Topa değince 3,5 saniye ayağından ayrılmaz.'}),
+    {k:'ikna',h:'Rakip topa vuracakken güç tuşuna bas. Sonra içinden geçip kaleye git.',n:'Takıma Gel',d:'Rakip 3 saniye takımına geçer: sana yol verir, vurursa kendi kalesine vurur.'}),
   mk('bilal','BİLAL','Hedefsiz Füze',57,'SLK',17,'Grealish','#22c3ff','#0b4a78',
     [76,32,42,78,55,34,60,45,82,70,45,67,72,88],'Rakip geçmekte başarılı, kaleyi bulmakta deneysel.',
     {k:'fuze',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Hedefsiz Füze',d:'Top roket olur, önündeki rakibi geçip zikzakla kaleye gider.'}),
@@ -65,7 +65,7 @@ const GOALS = {
   direk:{r:6,a:'Direkten içeri',t:['GOOOL!']},
   uzak:{r:7,a:'Kendi sahasından',t:['UZAKTAN SEVGİLER!']},
   ters:{r:3,t:['SAĞIN SOLUN ŞAŞTI!']}, hayalet:{r:3,t:['KİM ATTI BUNU?']}, panzer:{r:3,t:['PANZER GEÇTİ!']}, buz:{r:3,t:['BUZ GİBİ GOL!']}, turbo:{r:3,t:['FRENİ PATLADI!']},
-  dozer:{r:3,t:['DOZER GEÇTİ!']}, duvar:{r:3,t:['BETON GİBİ GOL!']}, sakla:{r:3,t:['TOP BENDE KALSIN!']}, fuze:{r:3,t:['FÜZE YOLUNU BULDU!']}, adres:{r:3,t:['KAPIYA TESLİM!']}
+  dozer:{r:3,t:['DOZER GEÇTİ!']}, duvar:{r:3,t:['BETON GİBİ GOL!']}, sakla:{r:3,t:['TOP BENDE KALSIN!']}, ikna:{r:3,t:['TAKIMA HOŞ GELDİN!']}, fuze:{r:3,t:['FÜZE YOLUNU BULDU!']}, adres:{r:3,t:['KAPIYA TESLİM!']}
 };
 // Görünüm: herkes kendi seçer, yalnızca süs (0: karakterin kendi hâli). Maçta hiçbir şeyi değiştirmez
 const LOOKS=[['Şapka',['Yok','Kep','Ters kep','Bere','Baret','Kovboy','Silindir','Taç','Korsan','Fes','Parti']],['Kıyafet',['Forma','Çizgili','Enine','Parçalı','Çapraz','Kareli','Takım elbise','İkaz yeleği','Kamuflaj','Çiçekli','Altın']],['Krampon',['Kendi rengi','Siyah','Beyaz','Altın','Neon','Pembe','Alev','Gökkuşağı','Zebra','Bot','Terlik']]];
