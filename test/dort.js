@@ -11,9 +11,9 @@ const D=()=>[P[0],P[1],P[2],P[3]], play=m=>{ m.state='play'; m.ball.x=W4/2; retu
 { const T=[]; let by_=0; for(let q=0;q<9;q++){ const a=mk(D()); a.ai=[0,1,2,3].map(()=>new Brain(1)); run(a,5+q); const b=mk(D()); b.load(JSON.parse(JSON.stringify(a.save()))); a.ai=b.ai=[null,null,null,null]; run(a,1); run(b,1); T.push(Math.max(...a.f.map((p,i)=>Math.abs(p.x-b.f[i].x)),Math.abs(a.ball.x-b.ball.x))); by_=JSON.stringify(a.save()).length; } T.sort((x,y)=>x-y); ok('Kaydet-yükle aynı devam eder (9 an, ortancası)',T[4]<1,T[4].toFixed(2)+' px, '+by_+' bayt'); }
 { // kalede bekleme cezası, iki takım için de
   for(const i of [0,1,2,3]){ const m=play(mk(D())),p=m.f[i],s=p.side,X=x=>s?W4-x:x; m.f.forEach(q=>q.x=X(900)); const tut=x=>()=>{ p.x=X(x); p.vx=0; m.state='play'; if(!p.yok) Object.assign(m.ball,{x:W4/2,y:-380,vx:0,vy:0}); };
-    run(m,4.8,tut(GOAL_X+60)); const a=p.yok; run(m,.4,tut(GOAL_X+60)); const b=p.yok; m.f.forEach(q=>{ if(q!==p) q.x=X(1200); });
+    run(m,3.8,tut(GOAL_X+60)); const a=p.yok; run(m,.4,tut(GOAL_X+60)); const b=p.yok; m.f.forEach(q=>{ if(q!==p) q.x=X(1200); });
     Object.assign(m.ball,{x:X(GOAL_X+240),y:-90,vx:s?700:-700,vy:-60,last:-1}); const n=m.score[1-s]; let gec=false; for(let k=0;k<60&&!gec;k++){ p.in.foot=k%9<4; p.x=X(GOAL_X+60); m.step(STEP); gec=m.score[1-s]>n||X(m.ball.x)<GOAL_X+5; } p.in.foot=false;
-    m.state='play'; tut(GOAL_X+KALE.EN+5)(); m.step(STEP); const c=!p.yok&&p.bek>4.9; p.x=X(GOAL_X+60); run(m,.1,tut(GOAL_X+60)); const d=p.yok; run(m,2.6,tut(500)); ok('Kalede bekleme, oyuncu '+(i+1),!a&&b&&gec&&c&&d&&p.bek===0,[a,b,gec,c,d,p.bek].join()); }
+    m.state='play'; tut(GOAL_X+KALE.EN+5)(); m.step(STEP); const c=!p.yok&&p.bek>3.9; p.x=X(GOAL_X+60); run(m,.1,tut(GOAL_X+60)); const d=p.yok; run(m,2.6,tut(500)); ok('Kalede bekleme, oyuncu '+(i+1),!a&&b&&gec&&c&&d&&p.bek===0,[a,b,gec,c,d,p.bek].join()); }
   const q=new Match(P[0],P[1],{duration:90}); q.state='play'; run(q,8,()=>{ q.f[0].x=GOAL_X+50; q.state='play'; Object.assign(q.ball,{x:W4/2,y:-300,vx:0,vy:0}); }); ok("1'e 1'de ceza yok",q.f[0].bek===0);
   const z=play(mk(D())); run(z,6,()=>{ z.f[0].x=GOAL_X+50; z.f[0].ice=1; z.state='play'; Object.assign(z.ball,{x:W4/2,y:-300,vx:0,vy:0}); }); ok('Donmuşken sayaç durur',z.f[0].bek===0); }
 { // süre bitince giden top, iki takımın arka oyuncusu için de
