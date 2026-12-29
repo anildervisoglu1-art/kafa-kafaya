@@ -34,10 +34,10 @@ async function checkVer(){ if(!VER||Net.inClaude()) return; const n=performance.
     if(verN>VER&&A.scr==='home'&&!O.c&&sessionStorage.getItem('yeni')!==String(verN)){ sessionStorage.setItem('yeni',verN); const u=new URL(location.href); u.searchParams.set('g',verN); location.replace(u); } }catch(e){} }
 
 const tekSut=()=>opt.tus||opt.tek, VUR=['Kafa ve Ayak','Şut ve Aşırtma']; // tek şut tuşu: yön tuşlarında hep, joystick'te istenirse
-const KON=[['Joystick',"Joystick'i yukarı ya da çapraz yukarı itince zıplarsın. Kısa itiş alçak, uzun itiş yüksek."],['Joystick + Zıpla','Joystick yalnızca koşturur, zıplamak için sağdaki Zıpla tuşuna basarsın.'],['Yön tuşları','Solda ◀ ▶, sağda Zıpla, Şut ve Aşırtma. Şut, top kafa hizasındaysa kafayla, alçaktaysa ayakla vurur.']];
+const KON=[['Joystick',"Joystick'i yukarı ya da çapraz yukarı itince zıplarsın. Kısa itiş alçak, uzun itiş yüksek."],['Joystick + Zıpla','Joystick yalnızca koşturur, zıplamak için sağdaki Zıpla tuşuna basarsın.'],['Yön tuşları','Solda ◀ ▶, sağda Zıpla, Şut ve Aşırtma. Şut hem kafayla hem ayakla vurur, Aşırtma ayakla topu yükseltir.']];
 const kon=()=>opt.tus?2:opt.jb?1:0, setKon=i=>{ opt.tus=i===2; if(i<2) opt.jb=i===1; applyOpt(); };
 /* --- Ekran geçişi --- */
-function show(id){ A.scr=id; $('#ask').hidden=true; $$('.scr').forEach(s=>s.hidden=s.id!==id); const g=id==='game'; $('#hud').hidden=!g; $('#ctl').hidden=!g&&id!=='edit'; $('#ctl').classList.toggle('edit',id==='edit'); keysPlace(); $('#dim').className=g||id==='edit'?'':id==='home'?'home':'full'; if(!g) relAll(); if(id==='home'){ checkVer(); $('#hLadS').textContent=A.lad>=9?'Kupa sende':`${A.lad}/9`; } }
+function show(id){ A.scr=id; $('#ask').hidden=true; $$('.scr').forEach(s=>s.hidden=s.id!==id); const g=id==='game'; $('#hud').hidden=!g; $('#ctl').hidden=!g&&id!=='edit'; $('#ctl').classList.toggle('edit',id==='edit'); keysPlace(); $('#dim').className=g?'':id==='edit'?'yer':id==='home'?'home':'full'; if(!g) relAll(); if(id==='home'){ checkVer(); $('#hLadS').textContent=A.lad>=9?'Kupa sende':`${A.lad}/9`; } }
 let toastT; function toast(t,alt){ const e=$('#toast'); e.textContent=t; e.style.left=''; e.classList.toggle('alt',!!alt); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),1500); }
 const draw=(cv,sp)=>{ const c=cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height); const k=Math.min(cv.width/sp.width,cv.height/sp.height); c.drawImage(sp,(cv.width-sp.width*k)/2,(cv.height-sp.height*k)/2,sp.width*k,sp.height*k); };
 const tap=(el,fn)=>el.addEventListener('click',e=>{ Snd.init(); fn(e); });
@@ -115,7 +115,7 @@ LOOKS.forEach(([n],i)=>{ const b=document.createElement('button'); b.textContent
 const lookEnd=()=>{ const b=A.back2||'home'; if(b==='pick'){ show(b); renderPick(); } else show('home'); }; tap($('#gOk'),lookEnd); $$('.gor').forEach(b=>tap(b,openLook));
 /* --- Ayarlar / duraklatma --- */
 function openSets(p){ $('#sT').textContent=p?'Mola':'Ayarlar'; $('#pzRow').hidden=!p; $('#dbgRow').hidden=p; $('#oSnd').checked=opt.snd; $('#oSwap').checked=opt.swap; segs(); $('#oDbg').checked=opt.dbg; show('sets'); }
-const applyOpt=()=>{ store.set('opt',opt); Snd.set(opt.snd); $$('#joy .up').forEach(e=>e.hidden=opt.jb); const T=opt.tus,V=tekSut(); $('#joyZone').hidden=T; $('#yonZone').hidden=!T; $('#kFoot').hidden=$('#kHead').hidden=V; $('#kSut').hidden=$('#kAsi').hidden=!V; $('#kJump').hidden=!T&&!opt.jb; $('#ctl').classList.toggle('jj',!T&&!opt.jb); $('#oSwapT').textContent=V?'Şut ile Aşırtma yer değiştirsin':'Kafa ile Ayak yer değiştirsin'; $('#eSwap').textContent=V?'Şut ⇅ Aşırtma':'Kafa ⇅ Ayak'; $('#edit p').textContent=T?'Tuşları parmağınla sürükle':"Tuşları ve joystick'i parmağınla sürükle"; keysPlace(); $('#dbg').hidden=!opt.dbg; };
+const applyOpt=()=>{ store.set('opt',opt); Snd.set(opt.snd); $$('#joy .up').forEach(e=>e.hidden=opt.jb); const T=opt.tus,V=tekSut(); $('#joyZone').hidden=T; $('#yonZone').hidden=!T; $('#kFoot').hidden=$('#kHead').hidden=V; $('#kSut').hidden=$('#kAsi').hidden=!V; $('#kJump').hidden=!T&&!opt.jb; $('#ctl').classList.toggle('jj',!T&&!opt.jb); $('#oSwapT').textContent=V?'Şut ile Aşırtma yer değiştirsin':'Kafa ile Ayak yer değiştirsin'; $('#eSwap').textContent='Yer değiştir'; $('#edit p').textContent='Burada yalnızca tuşların yeri ayarlanır. Tuşu tut, sürükle.'; keysPlace(); $('#dbg').hidden=!opt.dbg; };
 for(const [i,k] of [['#oSnd','snd'],['#oSwap','swap'],['#oDbg','dbg']]) $(i).addEventListener('change',e=>{ opt[k]=e.target.checked; applyOpt(); });
 const SEG={kon:['#oKon',KON.map(k=>k[0])],tek:['#oVur',VUR],size:['#oSize',['Küçük','Büyük','Çok büyük']],pos:['#oPos',['Kenarda','İçeride','Daha içeride']]};
 const segs=()=>{ $('#oVurR').hidden=opt.tus; $('#oKonT').textContent=KON[kon()][1]; for(const k in SEG) $$(SEG[k][0]+' button').forEach((b,i)=>{ const on=i===(k==='kon'?kon():+opt[k])&&!(k==='pos'&&opt[LAY()]); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); };
@@ -354,7 +354,7 @@ function handle(e,m){ if(e.t==='power'||e.t==='super'||e.t==='foot'||e.t==='head
 
 /* --- Döngü --- */
 function step(now){ const dt=clamp((now-last)/1000,0,.05); last=now; if(O.four&&O.c) watch4(now); const m=A.m; const on=A.mode==='online'&&A.live;
-  const hold=A.paused||(on&&(O.gone||O.away||O.hold)); if(on&&O.gone&&now-O.gone>25000){ quitOnline(); leave(); return; }
+  const hold=A.paused||A.scr==='edit'||(on&&(O.gone||O.away||O.hold)); if(on&&O.gone&&now-O.gone>25000){ quitOnline(); leave(); return; }
   if(m){ if(!hold) m.update(dt); const evs=m.ev; m.ev=[];
     if(on&&O.role==='host'){ for(const e of evs){ if(e.t!=='swing'&&e.t!=='land'){ const c={}; for(const k in e) c[k]=typeof e[k]==='number'?Math.round(e[k]*10)/10:e[k]; O.log.push(c); } } if(O.log.length>30) O.log.splice(0,10); netHost(m,now); evs.forEach(e=>handle(e,m)); }
     else if(on){ evs.forEach(e=>{ if(e.s===A.side&&OWN.has(e.t)&&(!HIT.has(e.t)||ownHit())) handle(e,m); }); netGuest(m,now); }

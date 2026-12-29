@@ -166,8 +166,8 @@ class Match{
     if(!i.jump&&p.rise){ p.rise=false; p.vy=-430-(-p.vy-430)*.55; } // kısa dokunuş = alçak zıplama
     // vuruş ve kafa: aynı anda yalnızca biri. İlk basılan başlar, öteki onun hamlesi bitmeden çalışmaz.
     const busy=t=>t>=0&&t<PHY.ONE_ACTION;
-    // Yön tuşları düzeni: tek şut tuşu, top kafa hizasındaysa kafayla, değilse ayakla vurur. Vuruşlar joystick düzenindekilerle aynıdır.
-    let hv=false; if(p.shBuf>0&&p.kCd<=0&&p.hCd<=0&&!busy(p.kT)&&!busy(p.hT)){ const b=this.ball,by=(b.y+b.vy*.04-p.y)/p.size,back=!p.ground&&p.y<-25&&i.x*(p.rev>0?-1:1)*p.dir<-.35; hv=p.shLob; p.shBuf=p.footBuf=p.headBuf=0; if(by<-60&&!back) p.headBuf=.01; else p.footBuf=.01; }
+    // Yön tuşları düzeni: tek şut tuşu, top kafa hizasındaysa kafayla, değilse ayakla vurur. Aşırtma tuşu hep ayaktır. Vuruşlar joystick düzenindekilerle aynıdır.
+    let hv=false; if(p.shBuf>0&&p.kCd<=0&&p.hCd<=0&&!busy(p.kT)&&!busy(p.hT)){ const b=this.ball,by=(b.y+b.vy*.04-p.y)/p.size,back=!p.ground&&p.y<-25&&i.x*(p.rev>0?-1:1)*p.dir<-.35; hv=p.shLob; p.shBuf=p.footBuf=p.headBuf=0; if(by<-60&&!back&&!hv) p.headBuf=.01; else p.footBuf=.01; }
     if(p.footBuf>0&&p.kCd<=0&&!busy(p.hT)){ p.footBuf=p.headBuf=0; p.hT=-1; p.kT=0; p.kHit=false; p.pk=false; p.kCd=.34; { const by=(this.ball.y-p.y)/p.size; p.rv=!p.ground&&p.y<-25&&i.x*(p.rev>0?-1:1)*p.dir<-.35&&(by<-75||hyp(this.ball.x-p.x,by)>150); } p.kLow=(hv||!!i.down)&&!p.rv; this.emit('swing',{s:p.i}); } // havada geriye çekip Ayak = röveşata (önündeki alçak topa normal vole)
     if(p.headBuf>0&&p.hCd<=0&&!busy(p.kT)){ p.headBuf=p.footBuf=0; p.kT=-1; p.hT=0; p.hHit=false; p.pk=false; p.hCd=.34; p.hLow=hv||!!i.down; this.emit('swing',{s:p.i}); }
     if(this.o.powers&&p.powBuf>0&&p.power>=1&&this.state==='play'&&!this.late){ p.powBuf=0; this.usePower(p); }
@@ -207,7 +207,7 @@ class Match{
     const own=(p.dir>0?p.x<W/2:p.x>W/2), reach=(own?s.savun*.1:s.surme*.1), win=.13+s.karar*.0009;
     // boy sınırı: ayak ayak hizasındaki, kafa kafa hizasındaki topa vurur.
     const by=(b.y-p.y)/z, bx=(b.x-p.x)*p.dir/z, headOk=by<PHY.HEAD_LOW&&(bx>-30||by<-120);
-    if(p.kT>=0&&!p.kHit&&p.kT<win){
+    if(p.kT>=0&&!p.kHit&&p.kT<(p.kLow?.24:win)){ // aşırtmada ayak topu biraz daha uzun bekler
       const zx=p.x+p.dir*36*z, zy=p.y-30*z, d=Math.min(hyp(b.x-zx,b.y-zy),p.rv?hyp(b.x-p.x,b.y-p.y+128*z):1e9); // röveşatada başının üstündeki topa da uzanır; şutun gücü normal voleyle aynı
       if(d<(44+reach)*z+BR){ p.kHit=true; this.strike(p,'foot',d<30*z+BR*.6); }
       else this.poke(p);
@@ -242,7 +242,7 @@ class Match{
     let v,a,spin,volley=false; const acc=clamp(s.bitir/100+c,.1,1), far=clamp(1.35-dx/850,.25,1), h=Math.max(0,-b.y-BR);
     if(low){ // aşırtma: Pas belirler
       // havadan: önündekinin üstünden aşıp kaleye inen kavis; hızı uzaklığa göre ayarlanır, isabeti Pas belirler
-      const q=clamp(s.pas/100+c,.1,1), f=this.foe(p), near=(f.x-p.x)*p.dir>0&&Math.abs(f.x-p.x)<150, up=this.rnd()*80+45-h; a=Math.min(near?1.06:.92,Math.atan(1320/dx));
+      const q=clamp(s.pas/100+c,.1,1), f=this.foe(p), near=(f.x-p.x)*p.dir>0&&Math.abs(f.x-p.x)<150, up=this.rnd()*80+45-h; a=Math.min(near?1.2:1.08,Math.atan(1480/dx));
       v=Math.min(p.shot*1.25,Math.sqrt(G_BALL*dx*dx/(2*Math.cos(a)**2*Math.max(40,dx*Math.tan(a)-up))))*1.02*(1+rnd()*(1-q)*.16); a+=rnd()*(1-q)*.12; spin=-3;
     } else {
       volley=!p.ground&&p.y<-18; v=p.shot*(volley?PHY.VOLLEY_V:1)*(p.buff==='atom'?PHY.PW.atomK:p.buff==='dozer'?PHY.PW.dozerK:1)*(perfect?1.12:1)*tired;
