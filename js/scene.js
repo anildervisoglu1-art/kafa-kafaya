@@ -23,7 +23,7 @@ class Scene{
     switch(e.t){
       case 'foot': case 'head': { const p=m.f[e.s],w=this.sw[e.s],bx=(e.x-p.x)*p.dir/p.size,by=(e.y-p.y)/p.size; // poz topun olduğu yere uzanır
         if(e.t==='foot'){ w.k=1; if(e.volley&&!p.rv&&p.y<-40&&by<-20) this.acr[e.s]={k:'makas',t:0}; w.kb=[clamp(bx-41,4,62),clamp(by+35,-44,2)]; } else { w.h=1; if(!p.ground&&p.y<-40&&p.vx*p.dir>90&&by>-125) this.acr[e.s]={k:'balik',t:0}; const dy=by+86,d=Math.hypot(bx,dy)||1; w.hb=[Math.max(-6,bx/d*22),dy/d*18]; } }
-        this.add({k:'ring',x:e.x,y:e.y,r:e.perfect?54:36,l:.25,c:e.perfect?'#ffe04a':'#fff'}); this.burst(e.x,e.y,e.perfect?14:7,e.perfect?['#ffe04a','#fff']:'#fff',e.perfect?420:260); this.shake=Math.max(this.shake,1.8+Math.min(1,e.v/1200)*2.4+(e.perfect?1.5:0)); if(e.volley) this.burst(e.x,e.y,12,['#ff8a2a','#ffe04a'],520,{g:0}); this.expr[e.s]=.35; break;
+        this.add({k:'ring',x:e.x,y:e.y,r:e.perfect?54:36,l:.25,c:e.perfect?'#ffe04a':'#fff'}); if(e.pas) this.add({k:'ring',x:e.x,y:e.y,r:84,l:.4,c:'#3fb4ff'}); /* paslaşma: Takım Oyunu */ this.burst(e.x,e.y,e.perfect?14:7,e.perfect?['#ffe04a','#fff']:'#fff',e.perfect?420:260); this.shake=Math.max(this.shake,1.8+Math.min(1,e.v/1200)*2.4+(e.perfect?1.5:0)); if(e.volley) this.burst(e.x,e.y,12,['#ff8a2a','#ffe04a'],520,{g:0}); this.expr[e.s]=.35; break;
       case 'swing': this.expr[e.s]=.28; break;
       case 'jump': case 'land': if(m.f[e.s]&&this.gone(m,m.f[e.s])) break; this.burst(e.x,-3,5,'#cdeeb0',120,{g:-40,r:6,l:.3,k:'puff'}); break;
       case 'bounce': if(e.v>300) this.burst(e.x,-4,4,'#cdeeb0',100,{r:4}); break;

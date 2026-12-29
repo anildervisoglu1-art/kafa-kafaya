@@ -6,7 +6,7 @@ const PHY={
   G_BALL:920, G_PLAYER:2300,            // yerçekimi
   BOUNCE:.70, WALL:.45, POST:.62,       // sekme katsayıları: çim, duvar, direk
   AIR_DRAG:.90, GRASS:.42, GRIP:.32,    // 1 sn sonunda kalan hız (hava, çim) ve çim tutuşu
-  MAGNUS:.011, SPIN_KEEP:.62, MAX_BALL:1700,
+  TAKIM:.25, PAS_T:3, MAGNUS:.011, SPIN_KEEP:.62, MAX_BALL:1700,
   JUMP_BUFFER:.12, HIT_BUFFER:.12, COYOTE:.07,
   AIR_CONTROL:.55,                      // havada ivme yerdekinin %55'i
   FOOT_ANGLE:.24,                       // doğal vuruş açısı (radyan)
@@ -20,7 +20,7 @@ const PHY={
   BODY_FWD:330, BODY_BACK:170, STUCK_PRESS:.12, STUCK_TIME:1.1, IDLE_TIME:3.5,  STUCK_R:26, HEAD_LOW:-34, ONE_ACTION:.18, BODY:.78,       // karakter boyu: kale yüksekliğinin yaklaşık üçte ikisi
   // özel güçler: her düzende en çok PW_MAX kullanım
   // güçlerin ayarı: karakterin güçsüz haline karşı ölçülüp eşitlendi: node test/denge.js
-  PW:{ atomT:5,atomV:1.35,atomK:1.4,atomA:3,atomS:.54, dozerT:3,dozerK:1,dozerZ:1.95,dozerV:.9, tersT:4,tersV:.7, turboT:2,turboV:1.2,turboD:.235,turboS:1300,turboP:.2, duvarT:1.3,duvarH:0, buzT:3, hayaletT:6,hayaletV:1.45, saklaT:2.5,saklaV:.78, panzerV:1000,panzerS:1.2,panzerB:.4, fuzeA:1,fuzeV:1.8,fuzeZ:.8,fuzeG:.5, adresP:.3,adresT:.4,adresH:190 },
+  PW:{ atomT:5,atomV:1.35,atomK:1.4,atomA:3,atomS:.54, dozerT:3,dozerK:1,dozerZ:1.95,dozerV:.9, tersT:4,tersV:.7, turboT:2,turboV:1.2,turboD:.235,turboS:1300,turboP:.2, duvarT:1.3,duvarH:0, buzT:3, hayaletT:6,hayaletV:1.45, saklaT:3.5,saklaV:.78, panzerV:1000,panzerS:1.2,panzerB:.4, fuzeA:1,fuzeV:1.8,fuzeZ:.8,fuzeG:.5, adresP:.3,adresT:.4,adresH:190 },
   KO_HITS:4, KO_FADE:.9, KO_T:.9, KO_SAFE:6,   // üst üste 4 darbe bayıltır; darbeler sn'de .9 unutulur; ayılınca 6 sn bayılmaz
   PW_MAX:3, PW_IADE:1.5,PW_WAIT:10, PW_EVERY:20, PW_HITS:6,
   HEAD_POP:[365,650], HEAD_CARRY:.72    // topun kafada sekmesi: en az/en çok yukarı hız, oyuncunun hızına uyma
@@ -29,7 +29,7 @@ const FINE=new Set(['rov','vole','asirt','direk','uzak']); // güzel goller: tri
 // y=0 zemin, yukarısı negatif.
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, hyp=Math.hypot;
 
-const BK=['x','y','vx','vy','spin','rot','fx','fxT','last','lastT','still','owner','seed','tgt','ax','ay','at','hit','idle','pt','ps','bar'];
+const BK=['x','y','vx','vy','spin','rot','fx','fxT','last','lastT','still','owner','seed','tgt','ax','ay','at','hit','idle','pt','ps','bar','pk','pkT'];
 const FK=['x','y','vx','vy','ground','size','kT','hT','kCd','hCd','kHit','hHit','kLow','hLow','rv','pk','rise','jumpBuf','footBuf','headBuf','powBuf','shBuf','shLob','coyote','buffT','stun','ice','rev','dz','safe','armed','dash','power','used','pcd','hits','stam','run','squash','bek','pwA'];
 const KALE={EN:130,UYAR:2,SURE:4}; // 2'ye 2: kendi kale önünde (direkten 130 birim) 2 sn'de uyarı, 4 sn'de top içinden geçer
 const FB=new Set(['shLob','ground','kHit','hHit','kLow','hLow','rv','pk','rise']);
@@ -71,7 +71,7 @@ class Match{
   }
   rnd(){ let t=this.rs=(this.rs+0x6D2B79F5)|0; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }
   emit(t,d={}){ if(!this.mute) this.ev.push(Object.assign({t,id:++this.evId},d)); }
-  resetBall(){ /* top tam ortaya dik düşer: santrada kimseye avantaj yok */ this.ball={x:W/2,y:PHY.DROP,vx:0,vy:PHY.DROP_V,spin:0,rot:0,fx:null,fxT:0,last:-1,lastT:9,still:0,touch:[9,9],owner:-1,seed:0,tgt:0,ax:W/2,ay:PHY.DROP,at:0,hit:-1,idle:0,pt:0,ps:-1,bar:0}; }
+  resetBall(){ /* top tam ortaya dik düşer: santrada kimseye avantaj yok */ this.ball={x:W/2,y:PHY.DROP,vx:0,vy:PHY.DROP_V,spin:0,rot:0,fx:null,fxT:0,last:-1,lastT:9,still:0,touch:[9,9],owner:-1,pk:-1,pkT:9,seed:0,tgt:0,ax:W/2,ay:PHY.DROP,at:0,hit:-1,idle:0,pt:0,ps:-1,bar:0}; }
   foes(p){ return this.f.filter(q=>q.side!==p.side); }
   foe(p){ let b=null; for(const q of this.f) if(q.side!==p.side&&(!b||Math.abs(q.x-p.x)<Math.abs(b.x-p.x))) b=q; return b; } // en yakın rakip
   rush(){ return this.isGolden||(!this.o.goals&&this.time<=PHY.RUSH); }
@@ -243,6 +243,8 @@ class Match{
     const goalX=p.dir>0?W-GOAL_X:GOAL_X, dx=Math.max(60,Math.abs(goalX-b.x)+20);
     const inV=hyp(b.vx-p.vx,b.vy-p.vy); b.fx=null; b.fxT=0;
     if(p.kT>=0) p.kHit=true; if(p.hT>=0) p.hHit=true; // tek hamlede tek vuruş
+    // Takım Oyunu (2'ye 2): son vuran arkadaşınsa ve araya rakip girmediyse vuruş sertleşir
+    const pas=this.f.length>2&&b.pk>=0&&b.pk!==p.i&&(b.pk&1)===p.side&&b.pkT<PHY.PAS_T&&b.touch[1-p.side]>=b.pkT; b.pk=p.i; b.pkT=0;
     if(p.armed>0){ this.note(p,type,p.def.power.k); this.superShot(p); return; }
     this.note(p,type);
     const tired=p.stam<.3?.88:1, low=type==='foot'?p.kLow:p.hLow;
@@ -253,7 +255,7 @@ class Match{
       const q=clamp(s.pas/100+c,.1,1), f=this.foe(p), near=(f.x-p.x)*p.dir>0&&Math.abs(f.x-p.x)<150, up=this.rnd()*80+45-h; a=Math.min(near?1.2:1.08,Math.atan(1480/dx));
       v=Math.min(p.shot*1.25,Math.sqrt(G_BALL*dx*dx/(2*Math.cos(a)**2*Math.max(40,dx*Math.tan(a)-up))))*1.02*(1+rnd()*(1-q)*.16); a+=rnd()*(1-q)*.12; spin=-3;
     } else {
-      volley=!p.ground&&p.y<-18; v=p.shot*(volley?PHY.VOLLEY_V:1)*(p.buff==='atom'?PHY.PW.atomK:p.buff==='dozer'?PHY.PW.dozerK:1)*(perfect?1.12:1)*tired;
+      volley=!p.ground&&p.y<-18; v=p.shot*(volley?PHY.VOLLEY_V:1)*(p.buff==='atom'?PHY.PW.atomK:p.buff==='dozer'?PHY.PW.dozerK:1)*(perfect?1.12:1)*tired*(pas?1+PHY.TAKIM*Math.max(0,s.takim-50)/50:1);
       spin=v*.0075*(volley?PHY.VOLLEY_SPIN:1); const nat=PHY.FOOT_ANGLE+clamp(h/90,0,1)*.12-clamp((h-90)/140,0,1)*.5, ge=G_BALL+PHY.MAGNUS*spin*v*.8; /* üst falso topu aşağı büker; yüksek topa aşağı doğru vurulur */
       a=lerp(nat,this.aim(dx,GOAL_H*lerp(.3+.4*this.o.rnd(),this.o.rnd()<.6?.84:.3,acc*.8)-h,v,false,ge),acc*.55*far)+rnd()*(.06+(1-acc)*.34);
       a=clamp(a,-.45,1.05);
@@ -266,7 +268,7 @@ class Match{
     if(Math.abs(b.x-(p.dir>0?GOAL_X:W-GOAL_X))<150) this.stats[p.side].saves++;
     p.hits++;
     this.hitStop(PHY.STOP_HIT,Math.max(inV,v*.6));
-    this.emit(type,{x:b.x,y:b.y,s:p.i,v,perfect,volley,rv:type==='foot'&&p.rv});
+    this.emit(type,{x:b.x,y:b.y,s:p.i,v,perfect,volley,pas,rv:type==='foot'&&p.rv});
   }
 
   usePower(p){
@@ -316,7 +318,7 @@ class Match{
   }
 
   moveBall(dt){
-    const b=this.ball; b.pt=Math.max(0,b.pt-dt); b.lastT+=dt; b.fxT+=dt; b.touch[0]+=dt; b.touch[1]+=dt;
+    const b=this.ball; b.pt=Math.max(0,b.pt-dt); b.pkT+=dt; b.lastT+=dt; b.fxT+=dt; b.touch[0]+=dt; b.touch[1]+=dt;
     if(this.state==='play') this.stats[b.x<W/2?0:1].poss+=dt;
     let g=G_BALL;
     if(b.fx){
@@ -399,7 +401,7 @@ class Match{
   load(d){
     this.n=d.n; this.state=d.st; this.sT=d.sT; this.time=d.tm; this.score=d.sc.slice(); this.isGolden=!!d.g; this.rs=d.rs; [this.stop,this.stopCd]=d.hs; this.slow=d.sl; this.lastGoal=d.lg; [this.late,this.lT]=d.lt||[0,0];
     if(d.w){ const sd=d.w[0]; this.wall={side:sd,x:sd?W-GOAL_X-26:GOAL_X+26,t:d.w[1],h:GOAL_H-PHY.PW.duvarH,born:this.wall?this.wall.born:this.t}; } else this.wall=null;
-    BK.forEach((k,i)=>this.ball[k]=d.b[i]); this.ball.touch=d.bt.slice();
+    BK.forEach((k,i)=>this.ball[k]=d.b[i]===undefined?9:d.b[i]); this.ball.touch=d.bt.slice();
     d.f.forEach((a,s)=>{ const p=this.f[s]; FK.forEach((k,i)=>p[k]=FB.has(k)?!!a[0][i]:a[0][i]||0); p.buff=a[1]||null; p.in=unpackIn(a[2]); p.prev=unpackIn(a[3]); });
     this.stats=d.s.map(a=>({shots:a[0],heads:a[1],powers:a[2],saves:a[3],poss:a[4]}));
   }
