@@ -18,7 +18,7 @@ const PLAYERS = [
     {k:'hayalet',h:'Güç tuşuna bas, hemen kaybolursun. Rakip seni görmeden topu kapıp vur.',n:'Görünmezlik',d:'6 saniye kaybolur, rakip onu hiç göremez, gölgesi bile çıkmaz.'}),
   mk('taha','TAHA','Dizel Panzer',79,'ST',9,'Gerd Müller','#ff3b2b','#7a0f08',
     [40,73,86,76,80,94,44,80,53,79,82,47,74,88],'Hızlanması zaman alır ama ceza sahasında affetmez.',
-    {k:'panzer',h:'Önce güç tuşuna bas, sonra topa Kafa ya da Ayak ile vur. Vurana kadar bekler.',n:'Panzer Topu',d:'Sıradaki vuruş dümdüz kaleye gider, çarptığı rakibi bayıltır.'}),
+    {k:'panzer',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Panzer Topu',d:'Sıradaki vuruş dümdüz kaleye gider, çarptığı rakibi bayıltır.'}),
   mk('kerem','KEREM','Yarım Depo',77,'SF',11,'Cantona','#b04dff','#43107a',
     [60,85,84,62,78,82,58,75,58,72,77,72,81,85],'Tekniği kaliteli ancak bataryası maçın yarısında güç tasarrufuna geçiyor.',
     {k:'buz',h:'Güç tuşuna bas, rakip olduğu yerde donar. Donmuşken topu kalesine vur.',n:'Dondurma',d:'Rakibi 3 saniye buz gibi dondurur.'}),
@@ -36,10 +36,10 @@ const PLAYERS = [
     {k:'sakla',h:'Güç tuşuna bas, sonra topa değ. Top ayağına yapışır, rakip kaleye yürü.',n:'Top Saklama',d:'Topa değince 2,5 saniye ayağından ayrılmaz.'}),
   mk('bilal','BİLAL','Hedefsiz Füze',57,'SLK',17,'Grealish','#22c3ff','#0b4a78',
     [76,32,42,78,55,34,60,45,82,70,45,67,72,88],'Rakip geçmekte başarılı, kaleyi bulmakta deneysel.',
-    {k:'fuze',h:'Önce güç tuşuna bas, sonra topa Kafa ya da Ayak ile vur. Vurana kadar bekler.',n:'Hedefsiz Füze',d:'Top roket olur, zikzak çizerek kaleye gider.'}),
+    {k:'fuze',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Hedefsiz Füze',d:'Top roket olur, zikzak çizerek kaleye gider.'}),
   mk('arda','ARDA','Emekli Maestro',73,'OOS',21,'Beckham','#9a5bff','#371078',
     [52,38,92,69,84,46,48,42,54,94,86,25,88,78],'Pası adrese teslim, şutu otoparka.',
-    {k:'adres',h:'Önce güç tuşuna bas, sonra topa Kafa ya da Ayak ile vur. Rakip önündeyken işe yarar.',n:'Adrese Teslim',d:'Zaman yavaşlar, top rakibin üstünden kaleye iner.'}),
+    {k:'adres',h:'Önce güç tuşuna bas, sonra topa vur. Rakip önündeyken işe yarar.',n:'Adrese Teslim',d:'Sert frikik: top rakibin üstünden aşar, hızla kaleye çakılır.'}),
 ];
 // Kartın 14 puanından üç saha değeri çıkar. Fizik de ekrandaki rozetler de bunları kullanır; taban 35'tir.
 const core = s => { const f=(...a)=>Math.max(35,Math.round(a.reduce((t,[v,w])=>t+v*w,0)));
@@ -67,5 +67,8 @@ const GOALS = {
   ters:{r:3,t:['SAĞIN SOLUN ŞAŞTI!']}, hayalet:{r:3,t:['KİM ATTI BUNU?']}, panzer:{r:3,t:['PANZER GEÇTİ!']}, buz:{r:3,t:['BUZ GİBİ GOL!']}, turbo:{r:3,t:['FRENİ PATLADI!']},
   dozer:{r:3,t:['DOZER GEÇTİ!']}, duvar:{r:3,t:['BETON GİBİ GOL!']}, sakla:{r:3,t:['TOP BENDE KALSIN!']}, fuze:{r:3,t:['FÜZE YOLUNU BULDU!']}, adres:{r:3,t:['KAPIYA TESLİM!']}
 };
+// Görünüm: herkes kendi seçer, yalnızca süs (0: karakterin kendi hâli). Maçta hiçbir şeyi değiştirmez
+const LOOKS=[['Şapka',['Yok','Kep','Ters kep','Bere','Baret','Kovboy','Silindir','Taç','Korsan','Fes','Parti']],['Kıyafet',['Forma','Çizgili','Enine','Parçalı','Çapraz','Kareli','Takım elbise','İkaz yeleği','Kamuflaj','Çiçekli','Altın']],['Krampon',['Kendi rengi','Siyah','Beyaz','Altın','Neon','Pembe','Alev','Gökkuşağı','Zebra','Bot','Terlik']]];
+const lookOk=a=>[0,1,2].map(i=>{ const v=Array.isArray(a)?a[i]|0:0; return v>=0&&v<=10?v:0; });
 const goalText = (e,p) => { const g=GOALS[e.h]; if(!g) return null; const a=g.a||p.power.n; return {t:g.t[(e.i||0)%g.t.length],a:e.h==='uzak'?a+', '+e.d+' metre':a,r:g.r+(e.d||0)/100,pw:!g.a}; };
-if (typeof module!=='undefined') module.exports={STAGES,CELEBS,MATCH_MODES,GOALS,goalText,POWER_MODES,PLAYERS,core,archOf,ARCHES,STAT_NAMES,STAT_KEYS,LADDER};
+if (typeof module!=='undefined') module.exports={LOOKS,lookOk,STAGES,CELEBS,MATCH_MODES,GOALS,goalText,POWER_MODES,PLAYERS,core,archOf,ARCHES,STAT_NAMES,STAT_KEYS,LADDER};
