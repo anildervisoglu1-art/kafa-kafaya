@@ -22,7 +22,9 @@ const clone=(a,k,v)=>{ const s={...by(a).s,[k]:v}; return {...by(a),s,core:core(
   const f=(k,v,g)=>g(new Match(clone('anil',k,v),by('bilal'),{seed:1}).f[0]); for(const [k,n,g] of [['hiz','Hız → azami hız',p=>p.maxV],['hiz','Hız → ivme',p=>p.acc],['cevik','Çeviklik → zıplama yüksekliği',p=>p.jumpV**2/2/PHY.G_PLAYER],['sut','Şut → ayak vuruşu',p=>p.shot],['guc','Güç → vuruş',p=>p.shot]]) ok(n,f(k,95,g)>f(k,35,g)*1.03,`35: ${f(k,35,g)|0}, 95: ${f(k,95,g)|0}`); }
 ok('Kafa/Ayak/Hız hiçbir oyuncuda 35 altına inmez',PLAYERS.every(p=>Math.min(...Object.values(p.core))>=35),PLAYERS.map(p=>`${p.name} ${Object.values(p.core).join('/')} ${p.tag}`).join(' · '));
 { // 4. akış
-  const m=M(); let r=0; m.goal(0); m.ev=[]; while(!m.ev.some(e=>e.t==='reset')&&r<5){ m.update(1/60); r+=1/60; } ok('Gol sevinci 2 sn',Math.abs(r-2)<.12,r.toFixed(2)+' sn'); 
+  const m=M(); let r=0; m.goal(0); m.ev=[]; while(!m.ev.some(e=>e.t==='reset')&&r<5){ m.update(1/60); r+=1/60; } ok('Sıradan gol sevinci 1.4 sn',Math.abs(r-1.4)<.12,r.toFixed(2)+' sn');
+  { const m=M(); m.kind=()=>({h:'uzak'}); let r=0; m.goal(0); m.ev=[]; while(!m.ev.some(e=>e.t==='reset')&&r<5){ m.update(1/60); r+=1/60; } ok('Güzel gol sevinci 2 sn',Math.abs(r-2)<.12,r.toFixed(2)+' sn'); }
+  { const m=M(); m.state='play'; m.time=.5; m.goal(0); for(let i=0;i<500;i++) m.step(1/120); ok('1 sn kala atılan golden sonra maç biter',m.state==='end'&&m.time===0); const q=M(); q.o.golden=true; q.state='play'; q.score=[0,1]; q.time=.5; q.goal(0); for(let i=0;i<300;i++) q.step(1/120); ok('Beraberlik golüyse altın gole geçer',q.isGolden&&q.state!=='end'); } 
   const g=M('anil','bilal',{golden:true}); g.time=.01; g.ball.y=-300; g.step(STEP); g.step(STEP); ok('Beraberlikte 15 sn altın gol',g.isGolden&&g.time===15&&g.state==='kick',g.time); run(g,1.5); g.goal(1); run(g,2); ok('Altın gol maçı bitirir',g.state==='end'&&g.score[1]===1,g.state);
   const z=M('anil','bilal',{golden:true}); z.isGolden=true; z.time=.01; run(z,.05); ok('Altın golde gol yoksa berabere biter',z.state==='end',z.state);
   { // son top: süre dolarken kaleye giden top sayılır
