@@ -67,6 +67,7 @@ class Scene{
     const bx=b.x+this.off[4][0], by=b.y+this.off[4][1];
     if(o.sight>0&&m.state==='play'&&!b.fx&&(Math.abs(b.vy)>120||b.y<-60)){ const T=o.sight, pr=m.predict(T,14); pr.forEach(([x,y],i)=>{ c.globalAlpha=.5*(1-i/15); c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,4.2-i*.15,0,7); c.fill(); }); c.globalAlpha=1; }
     c.fillStyle='rgba(4,14,20,.42)'; const sh=(x,y,r)=>{ const k=Math.max(.35,1+y/520); c.beginPath(); c.ellipse(x,6,r*k,r*.2*k,0,0,7); c.fill(); };
+    this.kaleYer(m,o); c.fillStyle='rgba(4,14,20,.42)';
     m.f.forEach((p,i)=>this.gone(m,p)||sh(p.x+this.off[i][0]+this.cx[i],p.y,54*p.size)); if(m.state!=='kick') sh(bx,by,20);
     if(m.wall) this.wall(m);
     const front=m.f.length>2?m.f.map(p=>p.i).sort((a,b)=>{ const w=i=>(m.state==='goal'&&(i&1)===m.lastGoal?4:0)+(i===this.me?2:0)+(m.f[i].kT>=0||m.f[i].hT>=0?1:0); return w(a)-w(b)||a-b; }):m.state==='goal'?(m.lastGoal?[0,1]:[1,0]):m.f[0].kT>=0||m.f[0].hT>=0?[1,0]:[0,1]; for(const i of front) this.fighter(m,m.f[i],dt,o);
@@ -108,6 +109,7 @@ class Scene{
     if(how==='vole'){ const q=clamp((GA.t-.1)/.75,0,1),a=q*q*(3-2*q)*6.283; c.translate(0,-Math.sin(q*3.14)*70-70); c.rotate(-p.dir*a); c.translate(0,70); } // takla
     // görünmezlik: sahibi yarı saydam görür, rakip hiçbir şey görmez (gölge, toz ve vuruş izi de yok)
     if(p.buff==='hayalet'&&m.state==='play'){ const f=clamp(Math.max((p.buffT-PHY.PW.hayaletT+.25)*4,1-p.buffT*4),0,1), hid=tm===(this.me&1)?.38:0; c.globalAlpha=Math.max(f,hid); }
+    if(p.yok&&m.state==='play') c.globalAlpha*=this.rm?.58:.58+.08*Math.sin(this.t*6);
     const glow=((p.buff&&p.buff!=='hayalet')||p.armed>0)?1:0;
     if(glow){ const col=def.col,g=c.createRadialGradient(0,-70*z,20,0,-70*z,118*z); const a=.55+.25*Math.sin(this.t*16); g.addColorStop(0,col+'cc'); g.addColorStop(.5,col+'55'); g.addColorStop(1,col+'00'); c.globalAlpha=a; c.fillStyle=g; c.fillRect(-120*z,-190*z,240*z,240*z); c.globalAlpha=1; if(Math.random()<.6) this.add({x:x+(Math.random()-.5)*80*z,y:y-Math.random()*110*z,vy:-140,vx:-p.vx*.2,c:Math.random()<.4?'#fff':col,r:3+Math.random()*4,l:.45}); if((p.buff==='turbo'||p.buff==='atom')&&Math.abs(p.vx)>150) for(let k=0;k<2;k++) this.add({x:x-Math.sign(p.vx)*(52+Math.random()*26)*z,y:y-14-Math.random()*88*z,vx:-p.vx*.3,vy:-30, /* alev koşunun arkasından çıkar, yüzü kapatmaz */c:['#ff6a1e','#ffd23c'][k],r:9*Math.random()+5,l:.3,k:'puff'}); }
     p.lie=clamp((p.lie||0)+(p.stun>.18?dt/.16:-dt/.18),0,1); if(p.lie>0){ c.translate(-p.dir*34*z*p.lie,-26*z*p.lie); c.rotate(-p.dir*1.45*p.lie); } // bayılınca sırtüstü düşer
@@ -135,11 +137,17 @@ class Scene{
     if(p.buff==='sakla'){ c.save(); c.globalAlpha=.8; c.strokeStyle=def.col; c.lineWidth=5; c.setLineDash([14,10]); c.lineDashOffset=-this.t*80; c.beginPath(); c.ellipse(x,2,78*z,15*z,0,0,7); c.stroke(); c.restore(); }
     if(s===this.me&&o.marker){ const yy=y-176*z-(sk[0]?26:def.id==='burak'?14:0)+Math.sin(this.t*5)*3; c.fillStyle='#ffe04a'; c.strokeStyle=INK; c.lineWidth=4; c.lineJoin='round'; c.beginPath(); c.moveTo(x-13,yy-13); c.lineTo(x+13,yy-13); c.lineTo(x,yy+4); c.closePath(); c.stroke(); c.fill(); }
   }
+  // 2'ye 2, kalede bekleme: kendi uyarın gelince çıkman gereken yer zeminde kızarır
+  kaleYer(m,o){ const p=m.f[this.me]; if(!o.marker||m.state!=='play'||m.f.length<3||p.bek<KALE.UYAR||!p.kalede) return; const c=this.c,x=p.side?W-GOAL_X-KALE.EN:GOAL_X; c.save(); c.globalAlpha=.34+(this.rm?0:.14*Math.sin(this.t*9)); c.fillStyle='#ff3b30'; c.fillRect(x,-62,KALE.EN,92); c.globalAlpha=1; c.strokeStyle='#fff'; c.lineWidth=5; c.setLineDash([14,9]); const k=p.side?x:x+KALE.EN; c.beginPath(); c.moveTo(k,-62); c.lineTo(k,30); c.stroke(); c.restore(); }
   // 2'ye 2: isimler ayak altında koyu plakada. Arkadaş mavi, rakip kırmızı; yan yana gelince plakalar birbirini iter
   names(m){ const c=this.c,sz=Math.max(25,12.5/this.sc),h=sz*1.16; c.font=`italic 800 ${sz}px "Barlow Condensed",sans-serif`;
-    const L=m.f.filter(p=>p.i!==this.me&&!this.gone(m,p)).map(p=>({p,w:c.measureText(this.tags[p.i]).width+sz*.7,x:p.x+this.off[p.i][0]})).sort((a,b)=>a.x-b.x||a.p.i-b.p.i);
-    for(let k=0;k<8;k++) for(let i=1;i<L.length;i++){ const a=L[i-1],b=L[i],o=(a.w+b.w)/2+5-(b.x-a.x); if(o>0){ a.x-=o/2; b.x+=o/2; } }
-    c.textAlign='center'; c.textBaseline='middle'; for(const q of L){ const mate=q.p.side===(this.me&1); c.fillStyle='rgba(18,11,48,.86)'; c.strokeStyle=mate?'#3f9fe0':'#e0553f'; c.lineWidth=2.5; c.beginPath(); c.roundRect(q.x-q.w/2,14,q.w,h,h*.3); c.fill(); c.stroke(); c.fillStyle=mate?'#9adcff':'#ffaa9b'; c.fillText(this.tags[q.p.i],q.x,14+h*.54); } }
+    // kalede bekleme: kendi uyarın ayağının altında plaka olur; başkası cezalanınca yalnızca isim plakası kızarır
+    const pl=m.state==='play',me=m.f[this.me],warn=pl&&me.bek>=KALE.UYAR&&me.kalede,Y=this.yokT||(this.yokT=[0,0,0,0]),now=this.t; m.f.forEach(p=>{ if(!(pl&&p.yok)) Y[p.i]=0; else if(!Y[p.i]) Y[p.i]=now; });
+    const L=m.f.filter(p=>(p.i!==this.me||warn)&&!this.gone(m,p)).map(p=>{ const mine=p.i===this.me,yok=pl&&p.yok,t=!mine?this.tags[p.i]:!yok?'KALEDEN ÇIK! '+Math.max(1,Math.ceil(KALE.SURE-p.bek)):now-Y[p.i]<1.5?'ÇIK! TOP GEÇİYOR':'KALEDEN ÇIK!'; return {p,mine,yok,t,w:c.measureText(t).width+sz*(yok?1.4:.7),x:p.x+this.off[p.i][0]}; }).sort((a,b)=>a.x-b.x||a.p.i-b.p.i);
+    for(let k=0;k<8;k++){ for(const q of L) if(q.mine) q.x=clamp(q.x,q.w/2+6,W-q.w/2-6); for(let i=1;i<L.length;i++){ const a=L[i-1],b=L[i],o=(a.w+b.w)/2+5-(b.x-a.x); if(o>0){ if(a.mine) b.x+=o; else if(b.mine) a.x-=o; else { a.x-=o/2; b.x+=o/2; } } } }
+    c.textAlign='center'; c.textBaseline='middle'; for(const q of L){ const mate=q.p.side===(this.me&1); c.fillStyle=q.yok?'#b71c1c':q.mine?'#ffd93b':'rgba(18,11,48,.86)'; c.strokeStyle=q.yok?'#fff':q.mine?INK:mate?'#3f9fe0':'#e0553f'; c.lineWidth=q.yok||q.mine?3:2.5; c.beginPath(); c.roundRect(q.x-q.w/2,14,q.w,h,h*.3); c.fill(); c.stroke();
+      if(q.yok){ const x=q.x-q.w/2+sz*.55,y=14+h/2,d=sz*.2; c.lineWidth=sz*.13; c.lineCap='round'; c.beginPath(); c.moveTo(x-d,y-d); c.lineTo(x+d,y+d); c.moveTo(x+d,y-d); c.lineTo(x-d,y+d); c.stroke(); }
+      c.fillStyle=q.yok?'#fff':q.mine?'#170f3a':mate?'#9adcff':'#ffaa9b'; c.fillText(q.t,q.x+(q.yok?sz*.35:0),14+h*.54); } }
   // bayılanın başında dönen üç kuş: yarısı kafanın arkasından geçer; ayılınca uçup giderler
   birds(p,x,y,dt,front){
     const q=(this.brd||(this.brd=[0,1,2,3].map(()=>({k:0}))))[p.i]; if(!front){ if(p.stun>0){ q.k=1; q.l=p.lie||0; } else q.k=Math.max(0,q.k-dt/.55); }
