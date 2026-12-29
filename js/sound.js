@@ -11,6 +11,7 @@ const Snd={ on:true, ctx:null, buf:{},
   kick(v=800){ const k=Math.min(1,v/1200); this.play('vur',.4+.45*k,.94+Math.random()*.12); }, // sert vuruş daha gür
   // direk: yalnızca hızlı gelen topta (sp) ve bir kez; top direkte sekip durdukça susar. Çaldıysa true döner
   post(v,sp=v){ const n=performance.now(), ok=sp>600&&n-(this.pT??-1e9)>1500; this.pT=n; if(ok) this.play('direk',.4+.4*Math.min(1,v/1100),.97+Math.random()*.06); return ok; },
-  goal(){ this.hush(); this.cheer=this.play('gol',.85); },
+  // tribün: uzaktan ve güzel gollerde sonuna kadar, öbürlerinde kısa sevinir
+  goal(uzun){ this.hush(); const q=this.cheer=this.play('gol',.85); if(q&&!uzun){ const t=this.ctx.currentTime; q.a.gain.setValueAtTime(.85,t+1.1); q.a.gain.linearRampToValueAtTime(0,t+1.7); q.s.stop(t+1.75); } },
   hush(){ const q=this.cheer; this.cheer=null; if(q){ const t=this.ctx.currentTime; q.a.gain.setTargetAtTime(0,t,.12); q.s.stop(t+.7); } } // maçtan çıkınca ya da yeni golde eskisi yumuşakça susar
 };

@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://anildervisoglu1-art.github.io/kafa-kafaya/kapak.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=36">
+<link rel="stylesheet" href="css/style.css?v=37">
 </head>
 <body>
 <div id="stage">
@@ -69,7 +69,7 @@
   </section>
 
   <section class="scr" id="pick" hidden>
-    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pTitle">Karakterini seç</h2><span id="pInfo"></span></header>
+    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="pTitle">Karakterini seç</h2><span id="pInfo"></span><button class="btn flat ayar">Tuşlar</button></header>
     <div class="cols">
       <div class="cardbox" id="cA"></div>
       <div class="mid">
@@ -86,13 +86,23 @@
   </section>
 
   <section class="scr pan" id="online" hidden>
-    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Arkadaşınla oyna</h2></header>
+    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Arkadaşınla oyna</h2><span></span><button class="btn flat ayar">Tuş ayarları</button></header>
     <div class="two" id="oMenu">
-      <div class="box"><h3>Oda kur</h3><p>Sana tek rakamlık bir kod verilir. Kodu arkadaşına söyle ve bekle.</p><button class="btn big" id="oHost">Oda kur</button></div>
+      <div class="box"><h3>Oda kur</h3><p>Sana tek rakamlık bir kod verilir. Kodu arkadaşlarına söyle. 2'ye 2 maç 3 dakika sürer, saha daha geniştir.</p><div class="row ikili"><button class="btn big" id="oHost">1'e 1</button><button class="btn big gold" id="oHost4">2'ye 2</button></div></div>
       <div class="box"><h3>Odaya gir</h3><p>Arkadaşının söylediği koda dokun, odaya girersin.</p><div class="pad" id="oPad"></div></div>
     </div>
     <div class="wait" id="oWait" hidden><p id="oMsg"></p><strong id="oCode"></strong><p id="oSub"></p><button class="btn big blue" id="oShare" hidden>Linki gönder</button></div>
     <div class="wait" id="oGo" hidden><p>Karşılıklı oyun bu sayfada değil, oyunun kendi sayfasında. Üyelik istemez. İkiniz de şu linki açın:</p><a class="lnk" href="https://anildervisoglu1-art.github.io/kafa-kafaya/" target="_blank" rel="noopener">anildervisoglu1-art.github.io/kafa-kafaya</a><button class="btn big blue" id="oCopy">Linki kopyala</button></div>
+  </section>
+
+  <section class="scr pan" id="lob" hidden>
+    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>2'ye 2</h2><span id="lInfo"></span><button class="btn flat ayar">Tuş ayarları</button></header>
+    <div class="tms">
+      <div class="tm"><h3>Sol takım</h3><button class="slot" data-s="0"><canvas width="140" height="140"></canvas><span><b></b><small></small></span></button><button class="slot" data-s="2"><canvas width="140" height="140"></canvas><span><b></b><small></small></span></button></div>
+      <div class="kod"><small>Oda kodu</small><strong id="lCode"></strong><button class="btn blue" id="lShare">Linki gönder</button></div>
+      <div class="tm r"><h3>Sağ takım</h3><button class="slot" data-s="1"><canvas width="140" height="140"></canvas><span><b></b><small></small></span></button><button class="slot" data-s="3"><canvas width="140" height="140"></canvas><span><b></b><small></small></span></button></div>
+    </div>
+    <div class="row"><button class="btn big" id="lGo">Karakterini seç</button><button class="btn big gold" id="lStart" hidden>Botlarla başlat</button><p id="lWait"></p></div>
   </section>
 
   <section class="scr pan" id="how" hidden>
@@ -157,13 +167,13 @@
   <div id="ask" class="ovl" role="alertdialog" aria-labelledby="askT" hidden><p><b id="askT">Çıkmak istediğine emin misin?</b><br><span id="askP"></span></p><div class="row"><button class="btn big" id="askNo">Hayır, kal</button><button class="btn flat" id="askYes">Evet, çık</button></div></div>
   <div id="over" hidden><p></p><button class="btn flat">Çık</button></div>
 </div>
-<script src="js/data.js?v=36"></script>
-<script src="js/engine.js?v=36"></script>
-<script src="js/art.js?v=36"></script>
-<script src="js/sesler.js?v=36"></script>
-<script src="js/sound.js?v=36"></script>
-<script src="js/scene.js?v=36"></script>
-<script src="js/net.js?v=36"></script>
-<script src="js/ui.js?v=36"></script>
+<script src="js/data.js?v=37"></script>
+<script src="js/engine.js?v=37"></script>
+<script src="js/art.js?v=37"></script>
+<script src="js/sesler.js?v=37"></script>
+<script src="js/sound.js?v=37"></script>
+<script src="js/scene.js?v=37"></script>
+<script src="js/net.js?v=37"></script>
+<script src="js/ui.js?v=37"></script>
 </body>
 </html>
