@@ -33,13 +33,13 @@ const PLAYERS = [
     {k:'duvar',h:'Rakip şut atınca güç tuşuna bas. Duvar kısa durur, erken basma.',n:'Beton Duvar',d:'Kalesinin önüne kısa süreliğine beton döker.'}),
   mk('anil','ANIL','Sadık Asker',63,'STP',5,'Raúl','#ff9d1c','#7a3d00',
     [78,40,55,45,59,61,75,76,77,34,30,67,95,98],'Takımına sadakati 98, karar verme 30. Özgüven tam.',
-    {k:'sakla',h:'Güç tuşuna bas, sonra topa değ. Top ayağına yapışır, rakip kaleye yürü.',n:'Top Saklama',d:'Topa değince 2,5 saniye ayağından ayrılmaz.'}),
+    {k:'sakla',h:'Güç tuşuna bas, topa değene kadar bekler. Top ayağına yapışır, rakip kaleye yürü.',n:'Top Saklama',d:'Topa değince 2,5 saniye ayağından ayrılmaz.'}),
   mk('bilal','BİLAL','Hedefsiz Füze',57,'SLK',17,'Grealish','#22c3ff','#0b4a78',
     [76,32,42,78,55,34,60,45,82,70,45,67,72,88],'Rakip geçmekte başarılı, kaleyi bulmakta deneysel.',
     {k:'fuze',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Hedefsiz Füze',d:'Top roket olur, önündeki rakibi geçip zikzakla kaleye gider.'}),
   mk('arda','ARDA','Emekli Maestro',73,'OOS',21,'Beckham','#9a5bff','#371078',
     [52,38,92,69,84,46,48,42,54,94,86,25,88,78],'Pası adrese teslim, şutu otoparka.',
-    {k:'adres',h:'Önce güç tuşuna bas, sonra topa vur. Vuramadan gol olursa hakkın yanmaz.',n:'Adrese Teslim',d:'Sert frikik: önündeki rakibi geçer, hızla kaleye çakılır.'}),
+    {k:'adres',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Adrese Teslim',d:'Sert frikik: önündeki rakibi geçer, hızla kaleye çakılır.'}),
 ];
 // Kartın 14 puanından üç saha değeri çıkar. Fizik de ekrandaki rozetler de bunları kullanır; taban 35'tir.
 const core = s => { const f=(...a)=>Math.max(35,Math.round(a.reduce((t,[v,w])=>t+v*w,0)));
