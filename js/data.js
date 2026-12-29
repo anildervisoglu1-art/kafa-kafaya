@@ -39,7 +39,7 @@ const PLAYERS = [
     {k:'fuze',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Hedefsiz Füze',d:'Top roket olur, önündeki rakibi geçip zikzakla kaleye gider.'}),
   mk('arda','ARDA','Emekli Maestro',73,'OOS',21,'Beckham','#9a5bff','#371078',
     [52,38,92,69,84,46,48,42,54,94,86,25,88,78],'Pası adrese teslim, şutu otoparka.',
-    {k:'adres',h:'Önce güç tuşuna bas, sonra topa vur. Rakip önündeyken işe yarar.',n:'Adrese Teslim',d:'Sert frikik: top rakibin üstünden aşar, hızla kaleye çakılır.'}),
+    {k:'adres',h:'Önce güç tuşuna bas, sonra topa vur. Vuramadan gol olursa hakkın yanmaz.',n:'Adrese Teslim',d:'Sert frikik: önündeki rakibi geçer, hızla kaleye çakılır.'}),
 ];
 // Kartın 14 puanından üç saha değeri çıkar. Fizik de ekrandaki rozetler de bunları kullanır; taban 35'tir.
 const core = s => { const f=(...a)=>Math.max(35,Math.round(a.reduce((t,[v,w])=>t+v*w,0)));
