@@ -156,3 +156,4 @@ img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 #prep #hTab button{min-height:max(30px,calc(var(--u)*7))}#prep #hTab{padding:calc(var(--u)*.5)}#hK{gap:calc(var(--u)*1)}#prep #hK .seg button,#prep #hK .btn{min-height:max(32px,calc(var(--u)*7.6))}#prep .opts{gap:calc(var(--u)*1.1)}
 @container (max-height:350px){#hJbT{display:none}}
 #ver{position:absolute;right:calc(var(--u)*3);bottom:calc(var(--u)*2);font-size:13px;font-weight:600;color:#cfc4ff;opacity:.8}
+#ask{z-index:12;text-align:center}#ask .btn{white-space:nowrap;width:auto;min-width:calc(var(--u)*34);padding-left:1em;padding-right:1em;font-size:max(17px,calc(var(--u)*5))}#ask[hidden]{display:none}#ask .row{gap:calc(var(--u)*4)}

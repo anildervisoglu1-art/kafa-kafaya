@@ -33,7 +33,7 @@ async function checkVer(){ if(!VER||Net.inClaude()) return; const n=performance.
     if(verN>VER&&A.scr==='home'&&!O.c&&sessionStorage.getItem('yeni')!==String(verN)){ sessionStorage.setItem('yeni',verN); const u=new URL(location.href); u.searchParams.set('g',verN); location.replace(u); } }catch(e){} }
 
 /* --- Ekran geçişi --- */
-function show(id){ A.scr=id; $$('.scr').forEach(s=>s.hidden=s.id!==id); const g=id==='game'; $('#hud').hidden=!g; $('#ctl').hidden=!g&&id!=='edit'; $('#ctl').classList.toggle('edit',id==='edit'); keysPlace(); $('#dim').className=g||id==='edit'?'':id==='home'?'home':'full'; if(!g) relAll(); if(id==='home'){ checkVer(); $('#hLadS').textContent=A.lad>=9?'Kupa sende':`${A.lad}/9`; } }
+function show(id){ A.scr=id; $('#ask').hidden=true; $$('.scr').forEach(s=>s.hidden=s.id!==id); const g=id==='game'; $('#hud').hidden=!g; $('#ctl').hidden=!g&&id!=='edit'; $('#ctl').classList.toggle('edit',id==='edit'); keysPlace(); $('#dim').className=g||id==='edit'?'':id==='home'?'home':'full'; if(!g) relAll(); if(id==='home'){ checkVer(); $('#hLadS').textContent=A.lad>=9?'Kupa sende':`${A.lad}/9`; } }
 let toastT; function toast(t){ const e=$('#toast'); e.textContent=t; e.style.left=''; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),1500); }
 const draw=(cv,sp)=>{ const c=cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height); const k=Math.min(cv.width/sp.width,cv.height/sp.height); c.drawImage(sp,(cv.width-sp.width*k)/2,(cv.height-sp.height*k)/2,sp.width*k,sp.height*k); };
 const tap=(el,fn)=>el.addEventListener('click',e=>{ Snd.init(); fn(e); });
@@ -95,7 +95,7 @@ tap($('#hOk'),()=>{ applyOpt(); if(A.mode!=='online'){ start(); return; } if(!O.
 const editEnd=()=>{ if(A.from==='prep'){ A.from=''; openPrep(); } else openSets(A.live); };
 tap($('#hQuick'),()=>{ A.mode='quick'; A.act=0; show('pick'); renderPick(); }); tap($('#hLadder'),()=>{ A.mode='ladder'; A.act=0; show('pick'); renderPick(); });
 tap($('#hHow'),()=>show('how')); tap($('#hSet'),()=>{ openSets(false); }); tap($('#hOnline'),()=>{ A.mode='online'; oMenu(); show('online'); Net.warm(); });
-$$('.back').forEach(b=>tap(b,()=>{ if(A.scr==='edit'){ editEnd(); return; } if(A.scr==='prep'){ show('pick'); renderPick(); return; } if(A.scr==='pick'&&A.mode==='quick'&&A.act){ A.act=0; renderPick(); return; } if(A.scr==='sets'&&A.live){ resume(); return; } if(A.mode==='online'&&O.c){ quitOnline(); leave(); return; } O.tok++; show('home'); }));
+$$('.back').forEach(b=>tap(b,()=>{ if(A.scr==='edit'){ editEnd(); return; } if(A.scr==='prep'){ show('pick'); renderPick(); return; } if(A.scr==='pick'&&A.mode==='quick'&&A.act){ A.act=0; renderPick(); return; } if(A.scr==='sets'&&A.live){ resume(); return; } if(A.mode==='online'&&O.c){ askQuit(); return; } O.tok++; show('home'); }));
 
 /* --- Ayarlar / duraklatma --- */
 function openSets(p){ $('#sT').textContent=p?'Mola':'Ayarlar'; $('#pzRow').hidden=!p; $('#oSnd').checked=opt.snd; $('#oJb').checked=opt.jb; $('#oSwap').checked=opt.swap; segs(); $('#oDbg').checked=opt.dbg; show('sets'); }
@@ -124,7 +124,11 @@ for(const t of ['fullscreenchange','webkitfullscreenchange']) document.addEventL
 tap($('#bFull'),full); tap($('#gFull'),full); tap($('#fsTip button'),()=>{ $('#fsTip').hidden=true; }); fsShow();
 function pause(){ if(A.scr!=='game'||!A.live) return; A.paused=true; if(A.mode==='online'&&O.c) O.c.set({hold:true}); relAll(); openSets(true); Snd.hush(); } // çevrim içinde iki tarafta da durur
 function resume(){ A.paused=false; if(A.mode==='online'&&O.c) O.c.set({hold:false}); show('game'); waiting(); last=performance.now(); }
-$('#bPause').addEventListener('pointerup',e=>{ e.preventDefault(); Snd.init(); setTimeout(pause); }); tap($('#zGo'),resume); tap($('#zQuit'),()=>{ if(A.mode==='online') quitOnline(); leave(); });
+$('#bPause').addEventListener('pointerup',e=>{ e.preventDefault(); Snd.init(); setTimeout(pause); }); tap($('#zGo'),resume); tap($('#zQuit'),askQuit);
+// Karşılıklı oyunda yanlışlıkla çıkılmasın: arkadaş bağlıyken önce sorar. Tek başına oyunda ve bağlantı zaten koptuysa sormaz.
+function askQuit(){ const go=()=>{ if(A.mode==='online') quitOnline(); leave(); }; if(A.mode!=='online'||!O.on||O.gone){ go(); return; }
+  $('#askP').textContent=A.live?'Maç biter, arkadaşınla bağlantın kopar.':'Odadan çıkarsın, arkadaşınla bağlantın kopar.'; $('#ask').hidden=false; }
+tap($('#askNo'),()=>{ $('#ask').hidden=true; }); tap($('#askYes'),()=>{ $('#ask').hidden=true; if(A.mode==='online') quitOnline(); leave(); });
 function leave(){ A.live=false; A.ended=false; A.paused=false; A.m=null; attract(); show('home'); Snd.hush(); }
 
 /* --- Kontroller --- */
@@ -197,7 +201,7 @@ function finish(m){ A.live=false; A.ended=true;
   const cs=$$('#end canvas'); [0,1].forEach(i=>draw(cs[i],headSprite(m.f[i].def,m.score[i]>m.score[1-i]?'h':m.score[i]<m.score[1-i]?'s':'n'))); cs[1].style.transform='scaleX(-1)';
   $('#eAgain').textContent=A.mode==='ladder'?(w>0?(A.lad>=9?'Ana menü':'Sonraki maç'):'Tekrar dene'):'Rövanş'; $('#eAgain').disabled=false; const cur=m; setTimeout(()=>{ if(A.m===cur&&A.ended){ show('end'); } },1500); }
 tap($('#eAgain'),()=>{ if(A.mode==='online'){ const v=!O.ready; $('#eAgain').textContent=v?'Vazgeç':'Rövanş'; $('#eN').textContent=v?'Arkadaşın bekleniyor…':O.oready?'Arkadaşın rövanş istiyor!':''; setReady(v); return; } if(A.mode==='ladder'){ if(A.lad>=9){ leave(); return; } A.opp=by(ladderList()[A.lad]); } start(); });
-tap($('#ePick'),()=>{ if(A.mode==='online'&&O.c){ O.ready=false; O.c.set({ready:false}); } attract(); A.act=0; show('pick'); renderPick(); }); tap($('#eHome'),()=>{ if(A.mode==='online') quitOnline(); leave(); });
+tap($('#ePick'),()=>{ if(A.mode==='online'&&O.c){ O.ready=false; O.c.set({ready:false}); } attract(); A.act=0; show('pick'); renderPick(); }); tap($('#eHome'),askQuit);
 
 /* --- Çevrim içi --- */
 const O={c:null,pick:null,ready:false,oready:false,doc:{},tok:0};
@@ -207,14 +211,14 @@ const ERR={yok:'Bu kodda açık oda yok. Rakamı arkadaşından tekrar iste. Olm
 async function connect(role,code,till=0,again){ // till: davet linkiyle gelen, oda açılana dek bu ana kadar dener
   const tok=++O.tok; Object.assign(O,{pick:null,ready:false,oready:false,doc:{},mid:0,ml:role==='host'?opt.ml:0,mln:role==='host'?1:0,st:role==='host'?opt.st:0,stn:role==='host'?1:0,sv:0,role}); if(!again) oWait(role==='host'?'Oda açılıyor…':'Bağlanılıyor…',role==='host'?'':code,'');
   const h={onOpen(){ if(tok!==O.tok) return; O.gone=0; waiting(); if(!O.on){ O.on=true; A.side=role==='host'?0:1; scene.me=A.side; O.c.set({pick:A.me.id,pm:opt.pm,ready:false,mid:O.mid,ml:[O.ml,O.mln],st:[O.st,O.stn],sv:opt.sv,v:VER}); show('pick'); renderPick(); } },
-    onGone(f){ if(tok!==O.tok||!O.on) return; O.gone=performance.now()||1; over(A.scr==='game'||A.scr==='sets'?'Bağlantı koptu, arkadaşın bekleniyor…':'Arkadaşın odadan ayrıldı.'); },
+    onGone(f){ if(tok!==O.tok||!O.on) return; O.gone=performance.now()||1; $('#ask').hidden=true; over(A.scr==='game'||A.scr==='sets'?'Bağlantı koptu, arkadaşın bekleniyor…':'Arkadaşın odadan ayrıldı.'); },
     onBusy(){ if(tok!==O.tok) return; quitOnline(); show('online'); oWait('Bu odada başka bir maç var.','',''); setTimeout(()=>A.scr==='online'&&!O.c&&oMenu(),2200); },
     onDoc(d){ if(tok===O.tok) onDoc(d); }};
   try{ const c=await (role==='host'?Net.host(h):Net.join(code,h)); if(tok!==O.tok){ c.close(); return; } O.c=c; O.on=false; if(role==='host') { oWait('Arkadaşına bu kodu söyle',c.code,'Arkadaşın oyunu açar, “Arkadaşınla oyna”ya basar ve bu rakama dokunur. Sen bu ekranda bekle.'); $('#oShare').hidden=false; } }
   catch(e){ if(tok!==O.tok) return; if(performance.now()<till){ oWait('Arkadaşının odası aranıyor…',code,'Arkadaşın oyunda bu rakamı görüyor olmalı. Oda açılınca kendiliğinden girersin.'); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') connect(role,code,till,1); },1200); return; } oWait(ERR[e.message]||ERR.ag,'',''); setTimeout(()=>{ if(tok===O.tok&&A.scr==='online') oMenu(); },2800); } }
 // Karşı taraf yüzünden bekleme: uygulamadan çıktı ya da oyunu durdurdu. Kendi menüm açıkken üstünü kapatmaz.
 function waiting(){ const t=!A.live||O.gone?'':O.away?'Arkadaşın uygulamadan çıktı, bekleniyor…':O.hold&&!A.paused?'Arkadaşın oyunu durdurdu, bekleniyor…':''; if(t) over(t); else if(!O.gone) $('#over').hidden=true; }
-function over(t){ $('#over').hidden=false; $('#over p').textContent=t; } tap($('#over button'),()=>{ quitOnline(); leave(); });
+function over(t){ $('#over').hidden=false; $('#over p').textContent=t; } tap($('#over button'),askQuit);
 function quitOnline(){ O.tok++; if(O.c) O.c.close(); O.c=null; O.on=false; O.gone=0; O.hold=O.away=false; $('#over').hidden=true; }
 // Karşılıklı oyun tek adreste: Claude sayfası üyelik istediği için oradan yönlendirilir
 const HOME='https://anildervisoglu1-art.github.io/kafa-kafaya/';
