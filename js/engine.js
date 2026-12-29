@@ -6,7 +6,7 @@ const PHY={
   G_BALL:920, G_PLAYER:2300,            // yerçekimi
   BOUNCE:.70, WALL:.45, POST:.62,       // sekme katsayıları: çim, duvar, direk
   AIR_DRAG:.90, GRASS:.42, GRIP:.32,    // 1 sn sonunda kalan hız (hava, çim) ve çim tutuşu
-  TAKIM:.25, PAS_T:3, MAGNUS:.011, SPIN_KEEP:.62, MAX_BALL:1700,
+  TAKIM:.45, PAS_T:3, MAGNUS:.011, SPIN_KEEP:.62, MAX_BALL:1700,
   JUMP_BUFFER:.12, HIT_BUFFER:.12, COYOTE:.07,
   AIR_CONTROL:.55,                      // havada ivme yerdekinin %55'i
   FOOT_ANGLE:.24,                       // doğal vuruş açısı (radyan)
@@ -255,7 +255,7 @@ class Match{
       const q=clamp(s.pas/100+c,.1,1), f=this.foe(p), near=(f.x-p.x)*p.dir>0&&Math.abs(f.x-p.x)<150, up=this.rnd()*80+45-h; a=Math.min(near?1.2:1.08,Math.atan(1480/dx));
       v=Math.min(p.shot*1.25,Math.sqrt(G_BALL*dx*dx/(2*Math.cos(a)**2*Math.max(40,dx*Math.tan(a)-up))))*1.02*(1+rnd()*(1-q)*.16); a+=rnd()*(1-q)*.12; spin=-3;
     } else {
-      volley=!p.ground&&p.y<-18; v=p.shot*(volley?PHY.VOLLEY_V:1)*(p.buff==='atom'?PHY.PW.atomK:p.buff==='dozer'?PHY.PW.dozerK:1)*(perfect?1.12:1)*tired*(pas?1+PHY.TAKIM*Math.max(0,s.takim-50)/50:1);
+      volley=!p.ground&&p.y<-18; v=p.shot*(volley?PHY.VOLLEY_V:1)*(p.buff==='atom'?PHY.PW.atomK:p.buff==='dozer'?PHY.PW.dozerK:1)*(perfect?1.12:1)*tired*(pas?1+PHY.TAKIM*(q=>q*(1+2*q)/3)(Math.max(0,s.takim-50)/48):1);
       spin=v*.0075*(volley?PHY.VOLLEY_SPIN:1); const nat=PHY.FOOT_ANGLE+clamp(h/90,0,1)*.12-clamp((h-90)/140,0,1)*.5, ge=G_BALL+PHY.MAGNUS*spin*v*.8; /* üst falso topu aşağı büker; yüksek topa aşağı doğru vurulur */
       a=lerp(nat,this.aim(dx,GOAL_H*lerp(.3+.4*this.o.rnd(),this.o.rnd()<.6?.84:.3,acc*.8)-h,v,false,ge),acc*.55*far)+rnd()*(.06+(1-acc)*.34);
       a=clamp(a,-.45,1.05);
