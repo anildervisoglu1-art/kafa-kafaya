@@ -207,3 +207,5 @@ img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 #pick header .btn{padding:0 calc(var(--u)*3)}#home .menu .row .btn{padding:0 calc(var(--u)*2);flex:1 1 auto;white-space:nowrap}
 #prep .sg #hJb{max-width:80%}#prep #hJb button{font-size:max(12.5px,calc(var(--u)*3.6));padding:0 2px}#prep #hJb button:nth-child(2){flex:1.35}
 #home .menu .row .btn{font-size:max(15px,calc(var(--u)*4.4))}#home .menu .row{gap:calc(var(--u)*2)}
+@container (max-height:350px){#dbgRow{display:none!important}#sets .ks small{line-height:1}#sets .opts{gap:5px}}
+#prep .sg #hEdit{flex:0 0 auto;max-width:none;padding:0 calc(var(--u)*3)}#prep .sg #hSwap{max-width:none}

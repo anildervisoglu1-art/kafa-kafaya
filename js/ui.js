@@ -2,7 +2,7 @@
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], by=id=>PLAYERS.find(p=>p.id===id);
 const store={get(k,d){ try{ const v=localStorage.getItem('kk.'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },set(k,v){ try{ localStorage.setItem('kk.'+k,JSON.stringify(v)); }catch(e){} }};
-const opt=Object.assign({snd:true,jb:false,size:1,pos:1,swap:false,lay:null,dbg:false,pm:0,ml:0,st:0,sv:0,tus:false,lay2:null,sk:[0,0,0]},store.get('opt',{}));
+const opt=Object.assign({snd:true,jb:false,size:1,pos:1,swap:false,lay:null,dbg:false,pm:0,ml:0,st:0,sv:0,tus:false,tek:false,lay2:null,sk:[0,0,0]},store.get('opt',{}));
 opt.sk=lookOk(opt.sk);
 const A={scr:'home',mode:'quick',me:by(store.get('me','anil'))||PLAYERS[0],opp:by('bilal'),level:store.get('lvl',1),act:0,m:null,live:false,paused:false,lad:store.get('lad',0),side:0};
 const stage=$('#stage'), scene=new Scene($('#cv'));
@@ -21,7 +21,7 @@ function keyPut(a){ const e=$('#'+a.k),z=$('#joyZone'); let x=a.x-a.w/2,y=a.y-a.
   if(a.k==='joy'){ const rt=a.x>SW/2,top=Math.min(SH*.26,y); z.style.left=rt?'54%':'0'; z.style.height=SH-top+'px'; joyHome=[x-(rt?z.offsetLeft:0),y-top]; [x,y]=joyHome; } else if(e.parentNode.id==='yonZone'){ x-=e.parentNode.offsetLeft; y-=e.parentNode.offsetTop; }
   e.style.left=x+'px'; e.style.top=y+'px'; e.style.right=e.style.bottom='auto'; }
 function keysPlace(){ if($('#ctl').hidden) return; const z=$('#joyZone'); joyHome=null; z.style.left=z.style.height=''; for(const k of KEYS){ const s=$('#'+k).style; s.left=s.top=s.right=s.bottom=''; }
-  $('#ctl').classList.toggle('swp',opt.swap&&!opt[LAY()]); if(!opt[LAY()]) return; const L=keyRects(); for(const a of L){ const p=opt[LAY()][slot(a.k)]; if(p){ a.x=p[0]*SW; a.y=p[1]*SH; } } keysApart(L); L.forEach(keyPut); }
+  $('#ctl').classList.toggle('swp',opt.swap&&!opt[LAY()]); if(!opt[LAY()]) return; const L=keyRects(); for(const a of L){ const q=opt[LAY()],n=slot(a.k),p=q[n]||q[{kSut:'kFoot',kAsi:'kHead',kFoot:'kSut',kHead:'kAsi'}[n]]; if(p){ a.x=p[0]*SW; a.y=p[1]*SH; } } keysApart(L); L.forEach(keyPut); }
 function keysSave(L){ const o=opt[LAY()]||{}; for(const a of L) o[slot(a.k)]=[+(a.x/SW).toFixed(4),+(a.y/SH).toFixed(4)]; opt[LAY()]=o; store.set('opt',opt); }
 let joyHome=null;
 const loc=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
@@ -33,6 +33,7 @@ async function checkVer(){ if(!VER||Net.inClaude()) return; const n=performance.
   try{ if(n-verT>60000){ verT=n; const t=await (await fetch(location.pathname+'?n='+Date.now(),{cache:'no-store'})).text(); verN=+(t.match(/ui\.js\?v=(\d+)/)||[0,0])[1]; }
     if(verN>VER&&A.scr==='home'&&!O.c&&sessionStorage.getItem('yeni')!==String(verN)){ sessionStorage.setItem('yeni',verN); const u=new URL(location.href); u.searchParams.set('g',verN); location.replace(u); } }catch(e){} }
 
+const tekSut=()=>opt.tus||opt.tek, VUR=['Kafa ve Ayak','Şut ve Aşırtma']; // tek şut tuşu: yön tuşlarında hep, joystick'te istenirse
 const KON=[['Joystick',"Joystick'i yukarı ya da çapraz yukarı itince zıplarsın. Kısa itiş alçak, uzun itiş yüksek."],['Joystick + Zıpla','Joystick yalnızca koşturur, zıplamak için sağdaki Zıpla tuşuna basarsın.'],['Yön tuşları','Solda ◀ ▶, sağda Zıpla, Şut ve Aşırtma. Şut, top kafa hizasındaysa kafayla, alçaktaysa ayakla vurur.']];
 const kon=()=>opt.tus?2:opt.jb?1:0, setKon=i=>{ opt.tus=i===2; if(i<2) opt.jb=i===1; applyOpt(); };
 /* --- Ekran geçişi --- */
@@ -90,10 +91,10 @@ function preview(n){ if(A.scr!=='prep') return; requestAnimationFrame(preview); 
   c.fillStyle='rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(pv.f.x+q.cx[0],6,42,8,0,0,7); c.fill(); q.fighter({state:'goal',lastGoal:0,f:[pv.f,pv.f],score:[1,0]},pv.f,dt,{}); }
 function renderPrep(){ const p=A.me,on=A.mode==='online',pm=opt.pm,off=pm>2||(on&&(O.four?offBy()>=0:O.pick&&O.pm>2)); draw($('#prep canvas'),headSprite(p,'g',opt.sk[0])); $('#prep .box').style.setProperty('--c',p.col);
   $('#hPow').textContent=p.power.n; $('#hDesc').textContent=p.power.d; $('#hHowTo').textContent=off?'Bu maçta güçler kapalı'+(pm>2?'.':', arkadaşın öyle seçti.'):p.power.h; $('#hPmT').textContent=POWER_MODES[pm][1];
-  const seg=(id,v)=>$$(id+' button').forEach((b,i)=>{ b.classList.toggle('on',i===v); b.setAttribute('aria-pressed',i===v); }); seg('#hPm',pm); seg('#hJb',kon()); $('#hSwap').previousElementSibling.textContent=opt.tus?'Alttaki tuş':'Üstteki tuş'; $$('#hSwap button').forEach((b,i)=>b.textContent=opt.tus?['Şut','Aşırtma'][i]:['Kafa','Ayak'][i]); seg('#hSize',opt.size); seg('#hSwap',+opt.swap);
+  const seg=(id,v)=>$$(id+' button').forEach((b,i)=>{ b.classList.toggle('on',i===v); b.setAttribute('aria-pressed',i===v); }); seg('#hPm',pm); seg('#hJb',kon()); seg('#hVur',+opt.tek); $('#hVurR').hidden=opt.tus; $('#hSwap').previousElementSibling.textContent=tekSut()?'Alttaki tuş':'Üstteki tuş'; $$('#hSwap button').forEach((b,i)=>b.textContent=tekSut()?['Şut','Aşırtma'][i]:['Kafa','Ayak'][i]); seg('#hSize',opt.size); seg('#hSwap',+opt.swap);
   $('#hJbT').textContent=KON[kon()][1]; seg('#hTab',prepTab); $('#hV').hidden=prepTab!==0; $('#hK').hidden=prepTab!==1; seg('#hSt',on?O.st:opt.st); seg('#hSv',opt.sv); $('#hStT').textContent=on?'Saha ikinizde de aynı olur, son seçen belirler.':'Yalnızca görüntü değişir, top hepsinde aynı.'; $('#hOk').textContent=on?'Tamam, hazırım':'Tamam, maça çık'; $('#hInfo').textContent=on&&O.four?'':on?(O.oready?'Arkadaşın hazır, seni bekliyor':'Arkadaşın da hazırlanıyor'):''; }
 { const mk=(id,l,fn)=>l.forEach((t,i)=>{ const b=document.createElement('button'); b.textContent=t; $(id).append(b); tap(b,()=>{ fn(i); renderPrep(); }); });
-  mk('#hPm',POWER_MODES.map(q=>q[0]),i=>{ opt.pm=i; applyOpt(); if(A.mode==='online'&&O.c) O.c.set({pm:i}); }); mk('#hJb',KON.map(k=>k[0]),i=>{ setKon(i); layout(); }); mk('#hSize',['Küçük','Büyük','Çok büyük'],i=>{ opt.size=i; applyOpt(); layout(); }); mk('#hSwap',['Kafa','Ayak'],i=>{ opt.swap=!!i; applyOpt(); });
+  mk('#hPm',POWER_MODES.map(q=>q[0]),i=>{ opt.pm=i; applyOpt(); if(A.mode==='online'&&O.c) O.c.set({pm:i}); }); mk('#hJb',KON.map(k=>k[0]),i=>{ setKon(i); layout(); }); mk('#hVur',VUR,i=>{ opt.tek=!!i; applyOpt(); }); mk('#hSize',['Küçük','Büyük','Çok büyük'],i=>{ opt.size=i; applyOpt(); layout(); }); mk('#hSwap',['Kafa','Ayak'],i=>{ opt.swap=!!i; applyOpt(); });
   mk('#hTab',['Saha ve sevinç','Tuşlar'],i=>{ prepTab=i; }); mk('#hSv',CELEBS,i=>{ opt.sv=i; pv.t=0; store.set('opt',opt); if(A.mode==='online'&&O.c) O.c.set({sv:i}); });
   mk('#hSt',STAGES,i=>{ opt.st=i; store.set('opt',opt); if(A.mode==='online'&&O.c){ O.st=i; O.c.set({st:[i,++O.stn]}); } }); $$('#hSt button').forEach(b=>{ const c=document.createElement('canvas'); c.width=192; c.height=96; b.prepend(c); }); }
 tap($('#hOk'),()=>{ applyOpt(); if(A.mode!=='online'){ start(); return; } if(!O.c) return; if(O.four){ lobby(); setReady(); return; } show('pick'); setReady(); });
@@ -114,11 +115,11 @@ LOOKS.forEach(([n],i)=>{ const b=document.createElement('button'); b.textContent
 const lookEnd=()=>{ const b=A.back2||'home'; if(b==='pick'){ show(b); renderPick(); } else show('home'); }; tap($('#gOk'),lookEnd); $$('.gor').forEach(b=>tap(b,openLook));
 /* --- Ayarlar / duraklatma --- */
 function openSets(p){ $('#sT').textContent=p?'Mola':'Ayarlar'; $('#pzRow').hidden=!p; $('#dbgRow').hidden=p; $('#oSnd').checked=opt.snd; $('#oSwap').checked=opt.swap; segs(); $('#oDbg').checked=opt.dbg; show('sets'); }
-const applyOpt=()=>{ store.set('opt',opt); Snd.set(opt.snd); $$('#joy .up').forEach(e=>e.hidden=opt.jb); const T=opt.tus; $('#joyZone').hidden=$('#kFoot').hidden=$('#kHead').hidden=T; $('#yonZone').hidden=$('#kSut').hidden=$('#kAsi').hidden=!T; $('#kJump').hidden=!T&&!opt.jb; $('#ctl').classList.toggle('jj',!T&&!opt.jb); $('#ctl').classList.toggle('tus',T); $('#oSwapT').textContent=T?'Şut ile Aşırtma yer değiştirsin':'Kafa ile Ayak yer değiştirsin'; $('#eSwap').textContent=T?'Şut ⇅ Aşırtma':'Kafa ⇅ Ayak'; $('#edit p').textContent=T?'Tuşları parmağınla sürükle':"Tuşları ve joystick'i parmağınla sürükle"; keysPlace(); $('#dbg').hidden=!opt.dbg; };
+const applyOpt=()=>{ store.set('opt',opt); Snd.set(opt.snd); $$('#joy .up').forEach(e=>e.hidden=opt.jb); const T=opt.tus,V=tekSut(); $('#joyZone').hidden=T; $('#yonZone').hidden=!T; $('#kFoot').hidden=$('#kHead').hidden=V; $('#kSut').hidden=$('#kAsi').hidden=!V; $('#kJump').hidden=!T&&!opt.jb; $('#ctl').classList.toggle('jj',!T&&!opt.jb); $('#oSwapT').textContent=V?'Şut ile Aşırtma yer değiştirsin':'Kafa ile Ayak yer değiştirsin'; $('#eSwap').textContent=V?'Şut ⇅ Aşırtma':'Kafa ⇅ Ayak'; $('#edit p').textContent=T?'Tuşları parmağınla sürükle':"Tuşları ve joystick'i parmağınla sürükle"; keysPlace(); $('#dbg').hidden=!opt.dbg; };
 for(const [i,k] of [['#oSnd','snd'],['#oSwap','swap'],['#oDbg','dbg']]) $(i).addEventListener('change',e=>{ opt[k]=e.target.checked; applyOpt(); });
-const SEG={kon:['#oKon',KON.map(k=>k[0])],size:['#oSize',['Küçük','Büyük','Çok büyük']],pos:['#oPos',['Kenarda','İçeride','Daha içeride']]};
-const segs=()=>{ $('#oKonT').textContent=KON[kon()][1]; for(const k in SEG) $$(SEG[k][0]+' button').forEach((b,i)=>{ const on=i===(k==='kon'?kon():opt[k])&&!(k==='pos'&&opt[LAY()]); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); };
-for(const k in SEG) SEG[k][1].forEach((t,i)=>{ const b=document.createElement('button'); b.textContent=t; $(SEG[k][0]).append(b); tap(b,()=>{ if(k==='kon') setKon(i); else opt[k]=i; if(k==='pos') opt[LAY()]=null; applyOpt(); layout(); segs(); }); });
+const SEG={kon:['#oKon',KON.map(k=>k[0])],tek:['#oVur',VUR],size:['#oSize',['Küçük','Büyük','Çok büyük']],pos:['#oPos',['Kenarda','İçeride','Daha içeride']]};
+const segs=()=>{ $('#oVurR').hidden=opt.tus; $('#oKonT').textContent=KON[kon()][1]; for(const k in SEG) $$(SEG[k][0]+' button').forEach((b,i)=>{ const on=i===(k==='kon'?kon():+opt[k])&&!(k==='pos'&&opt[LAY()]); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); };
+for(const k in SEG) SEG[k][1].forEach((t,i)=>{ const b=document.createElement('button'); b.textContent=t; $(SEG[k][0]).append(b); tap(b,()=>{ if(k==='kon') setKon(i); else opt[k]=k==='tek'?!!i:i; if(k==='pos') opt[LAY()]=null; applyOpt(); layout(); segs(); }); });
 /* Tuşları sürükleyerek yerleştirme */
 { const ctl=$('#ctl'); let g=null; const stop=e=>{ if(A.scr!=='edit') return false; e.preventDefault(); e.stopImmediatePropagation(); return true; };
   const open=()=>{ A.from=A.scr==='prep'?'prep':''; if(!A.live){ keyArt(A.me); $('#kPow').hidden=false; } show('edit'); }; tap($('#oEdit'),open); tap($('#hEdit'),open);
@@ -178,7 +179,7 @@ for(const [i,k] of [['#kFoot','foot'],['#kHead','head'],['#kPow','power'],['#kJu
   z.addEventListener('pointerdown',e=>{ if(id!==null||A.scr==='edit') return; e.preventDefault(); Snd.init(); id=e.pointerId; try{ z.setPointerCapture(id); }catch(_){} go(e); });
   z.addEventListener('pointermove',e=>{ if(e.pointerId===id) go(e); }); for(const t of ['pointerup','pointercancel','lostpointercapture']) z.addEventListener(t,e=>{ if(e.pointerId===id) yonEnd(); }); }
 function relAll(){ joyEnd(); yonEnd(); for(const k of ACTS) inp[k]=false; $$('.key').forEach(b=>b.classList.remove('dn')); for(const k in keys) keys[k]=false; }
-const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'d',KeyS:'d',KeyX:'foot',KeyL:'foot',KeyZ:'head',KeyK:'head',KeyC:'power',KeyJ:'power'}, kmap=c=>{ const k=KM[c]; return opt.tus?({foot:'flat',head:'lob'})[k]||k:k; };
+const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'d',KeyS:'d',KeyX:'foot',KeyL:'foot',KeyZ:'head',KeyK:'head',KeyC:'power',KeyJ:'power'}, kmap=c=>{ const k=KM[c]; return tekSut()?({foot:'flat',head:'lob'})[k]||k:k; };
 addEventListener('keydown',e=>{ if(e.code==='Escape'){ A.scr==='edit'?editEnd():A.scr==='game'?pause():A.scr==='sets'&&A.live&&resume(); return; } const k=kmap(e.code); if(!k||A.scr!=='game') return; e.preventDefault(); Snd.init(); if(e.repeat) return; keys[k]=true; if(k==='l'||k==='r') inp.x=(keys.r?1:0)-(keys.l?1:0); else if(k==='d') inp.down=true; else press(k); });
 addEventListener('keyup',e=>{ const k=kmap(e.code); if(!k) return; keys[k]=false; if(k==='l'||k==='r') inp.x=(keys.r?1:0)-(keys.l?1:0); else if(k==='d') inp.down=false; else inp[k]=false; });
 for(const t of ['contextmenu','gesturestart','gesturechange','gestureend','dblclick','selectstart']) document.addEventListener(t,e=>e.preventDefault(),{passive:false});
