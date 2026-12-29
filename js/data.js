@@ -15,7 +15,7 @@ const PLAYERS = [
     {k:'ters',h:'Güç tuşuna bas, hemen etkiler. Rakip topa koşarken kullan, şaşırıp kaçırır.',n:'Ters Yön',d:'4 saniye rakibin yönleri ters döner: sola basınca sağa gider.'}),
   mk('zubeyir','ZÜBEYİR','Dalgın Maestro',81,'OOS',10,'Özil','#2f8dff','#0a2f7a',
     [68,76,86,74,85,84,63,62,70,88,85,63,85,88],'Ayağında futbol zekâsı var, kafasında ise biraz başka işler…',
-    {k:'hayalet',h:'Güç tuşuna bas, hemen kaybolursun. Rakip seni görmeden topu kapıp vur.',n:'Görünmezlik',d:'6 saniye kaybolur, gölgesi bile çıkmaz. Görünmezken çok daha hızlı koşar.'}),
+    {k:'hayalet',h:'Güç tuşuna bas, hemen kaybolursun. Rakip seni görmeden topu kapıp vur.',n:'Görünmezlik',d:'6 saniye kaybolur, hızlanır. Kendisi de şutu da rakibin içinden geçer.'}),
   mk('taha','TAHA','Dizel Panzer',79,'ST',9,'Gerd Müller','#ff3b2b','#7a0f08',
     [40,73,86,76,80,94,44,80,53,79,82,47,74,88],'Hızlanması zaman alır ama ceza sahasında affetmez.',
     {k:'panzer',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Panzer Topu',d:'Sıradaki vuruş dümdüz kaleye gider, çarptığı rakibi bayıltır.'}),

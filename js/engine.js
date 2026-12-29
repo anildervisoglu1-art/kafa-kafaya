@@ -20,7 +20,7 @@ const PHY={
   BODY_FWD:330, BODY_BACK:170, STUCK_PRESS:.12, STUCK_TIME:1.1, IDLE_TIME:3.5,  STUCK_R:26, HEAD_LOW:-34, ONE_ACTION:.18, BODY:.78,       // karakter boyu: kale yüksekliğinin yaklaşık üçte ikisi
   // özel güçler: her düzende en çok PW_MAX kullanım
   // güçlerin ayarı: karakterin güçsüz haline karşı ölçülüp eşitlendi: node test/denge.js
-  PW:{ atomT:5,atomV:1.35,atomK:1.4,atomA:3,atomS:.54, dozerT:3,dozerK:1,dozerZ:1.95,dozerV:.9, tersT:4,tersV:.7, turboT:2,turboV:1.2,turboD:.235,turboS:1300,turboP:.2, duvarT:1.3,duvarH:0, buzT:3, hayaletT:6,hayaletV:1.45, iknaT:3, saklaT:3.5,saklaV:.78, panzerV:1000,panzerS:1.2,panzerB:.4, fuzeA:1,fuzeV:1.8,fuzeZ:.8,fuzeG:.5, adresP:.3,adresT:.4,adresH:190 },
+  PW:{ atomT:5,atomV:1.35,atomK:1.4,atomA:3,atomS:.54, dozerT:3,dozerK:1,dozerZ:1.95,dozerV:.9, tersT:4,tersV:.7, turboT:2,turboV:1.2,turboD:.235,turboS:1300,turboP:.2, duvarT:1.3,duvarH:0, buzT:3, hayaletT:6,hayaletV:1.45,hayaletS:.6, iknaT:3, saklaT:3.5,saklaV:.78, panzerV:1000,panzerS:1.2,panzerB:.4, fuzeA:1,fuzeV:1.8,fuzeZ:.8,fuzeG:.5, adresP:.3,adresT:.4,adresH:190 },
   KO_HITS:4, KO_FADE:.9, KO_T:.9, KO_SAFE:6,   // üst üste 4 darbe bayıltır; darbeler sn'de .9 unutulur; ayılınca 6 sn bayılmaz
   PW_MAX:3, PW_IADE:1.5,PW_WAIT:10, PW_EVERY:20, PW_HITS:6,
   HEAD_POP:[365,650], HEAD_CARRY:.72    // topun kafada sekmesi: en az/en çok yukarı hız, oyuncunun hızına uyma
@@ -192,6 +192,7 @@ class Match{
   // Oyuncunun topun yüksekliğindeki yarı eni (top payıyla): iki rakip aradaki topu bundan fazla sıkıştıramaz
   half(p){ if(p.yok) return 0; const b=this.ball,z=p.size,c=(y,r)=>{ const d=b.y-y,R=r+BR; return Math.abs(d)<R?Math.sqrt(R*R-d*d):0; }; return Math.max(c(p.y-82*z,HEAD_R*z),(q=>q&&q+8*z*p.dir*Math.sign(b.x-p.x))(c(p.y-28*z,30*z))); }
   collide(a,b){
+    if(a.buff==='hayalet'||b.buff==='hayalet') return; // Görünmezlik: hayalet gibi içinden geçer
     if(a.ikna>0||b.ikna>0) return; // Takıma Gel: yol verir
     const bl=this.ball,held=this.state==='play'&&!this.late&&!bl.fx&&!(bl.pt>0&&bl.ps!==9)&&a.dash<=0&&b.dash<=0&&!a.stun&&!b.stun&&(bl.x-a.x)*(bl.x-b.x)<0, ha=held&&this.half(a),hb=held&&this.half(b);
     const min=Math.max((a.size+b.size)*41,ha&&hb?ha+hb-2:0), dx=b.x-a.x, dy=Math.abs(a.y-b.y);
@@ -213,6 +214,7 @@ class Match{
   tryHit(p){
     if(p.yok) return;
     const b=this.ball, s=p.st, z=p.size;
+    if(b.pt>0&&b.ps===p.i){ if(p.kT>=0&&!p.kHit&&p.kT<.13||p.hT>=0&&!p.hHit&&p.hT<.13) this.poke(p); return; } // içinden geçen topa vuramaz
     const own=(p.dir>0?p.x<W/2:p.x>W/2), reach=(own?s.savun*.1:s.surme*.1), win=.13+s.karar*.0009;
     // boy sınırı: ayak ayak hizasındaki, kafa kafa hizasındaki topa vurur.
     const by=(b.y-p.y)/z, bx=(b.x-p.x)*p.dir/z, headOk=by<PHY.HEAD_LOW&&(bx>-30||by<-120);
@@ -275,6 +277,7 @@ class Match{
     this.stats[p.side][type==='foot'?'shots':'heads']++;
     b.vx=p.dir*Math.cos(a)*v+(low?0:p.vx*.22); b.vy=-Math.sin(a)*v+(low?0:Math.min(0,p.vy*.12)); b.spin=p.dir*spin;
     if(b.y>-BR-2&&b.vy>-60) b.vy=-60;
+    if(p.buff==='hayalet'){ b.pt=PHY.PW.hayaletS; b.ps=this.foe(p).i; } // şutu da önündeki rakibin içinden geçer
     b.last=b.hit=p.i; b.lastT=0; b.touch[p.side]=0;
     // çizgiden çıkarma = kurtarış
     if(Math.abs(b.x-(p.dir>0?GOAL_X:W-GOAL_X))<150) this.stats[p.side].saves++;
@@ -301,7 +304,7 @@ class Match{
     const b=this.ball,k=p.def.power.k,goalX=p.dir>0?W-GOAL_X:GOAL_X; p.armed=0; b.fx=k; b.fxT=0; b.owner=p.i; b.last=b.hit=p.i; b.lastT=0; b.touch[p.side]=0; b.spin=p.dir*30;
     this.stats[p.side].shots++;
     if(k==='panzer'){ if(b.y>-40) b.y=-40; const a=Math.atan2(-45-this.rnd()*85-b.y,Math.abs(goalX-b.x)+20); b.vx=p.dir*Math.cos(a)*PHY.PW.panzerV; b.vy=Math.sin(a)*PHY.PW.panzerV; b.spin=0; } // dümdüz, her zaman kalenin içine
-    else if(k==='fuze'){ b.pt=PHY.PW.fuzeG; b.ps=this.foe(p).i; /* önündeki ilk rakibi geçer */ b.vx=p.dir*620; b.vy=-420; b.seed=this.o.rnd()*6; b.tgt=this.o.rnd()<PHY.PW.fuzeA?-45-this.o.rnd()*105:-250-this.o.rnd()*90; }
+    else if(k==='fuze'){ b.pt=PHY.PW.fuzeG; b.ps=this.foe(p).i; /* önündeki ilk rakibi geçer */ b.vx=p.dir*620; b.vy=-420; b.seed=this.o.rnd()*6; b.tgt=this.o.rnd()<PHY.PW.fuzeA?-55-this.o.rnd()*70:-250-this.o.rnd()*90; }
     else if(k==='adres'){ b.pt=PHY.PW.adresP; b.ps=this.foe(p).i; // önündeki rakibi geçen sert frikik: rakibin üstünden aşar, üst falsoyla kalenin içine çakılır. b.seed: kendi yerçekimi
       const dx=Math.max(90,Math.abs(goalX-b.x)+26), T=PHY.PW.adresT+dx/2600, y1=-50-this.rnd()*70; b.seed=8*PHY.PW.adresH/(T*T); b.vx=p.dir*dx/T; b.vy=(y1-b.y-.5*b.seed*T*T)/T; }
     this.hitStop([.06,.06],1); this.emit('super',{s:p.i,k,x:b.x,y:b.y});
