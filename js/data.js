@@ -56,7 +56,7 @@ const POWER_MODES=[['3 hak','Maça 3 hakla başlarsın. Ne zaman istersen kullan
 const STAGES=['Gece','Gündüz','Yağmur','Kar'], CELEBS=['Zıplama','Takla','Dans','Kayma'];
 // Top: yalnızca görüntü, hepsi aynı sekmede. Elle seçilmediyse karda kırmızı, öbür sahalarda klasik
 const BALLS=['Klasik','Kıvrım','Şimşek','Sarı','Kırmızı'], ballOf=(tp,st)=>tp>=0&&tp<5?tp:st===3?4:0;
-const MATCH_MODES=[['1.30 dk','Maç 1.30 dakika sürer.',{duration:90}],['1 dk','Hızlı maç, 1 dakika sürer.',{duration:60}],['5 gol','Süre yok, 5 golü ilk atan kazanır.',{duration:0,goals:5}]];
+const MATCH_MODES=[['1.30 dk','Maç 1.30 dakika sürer.',{duration:90}],['1 dk','Hızlı maç, 1 dakika sürer.',{duration:60}],['5 gol','Süre yok, 5 golü ilk atan kazanır.',{duration:0,goals:5}],['Çılgın','1.30 dakika, 20 saniyede bir sürpriz.',{duration:90,cilgin:true}]];
 // Gol yazıları: özel gollerde "GOOOL!" yerine çıkar. a: altındaki açıklama, r: zorluk (Maçın golü bununla seçilir)
 const GOALS = {
   kafa:{r:1,a:'Kafa golü',t:['KAFAYI KULLANDI!']},
