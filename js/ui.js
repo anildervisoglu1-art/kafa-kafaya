@@ -197,7 +197,7 @@ const field=w=>{ if(W!==w){ setW(w); scene.resize(SW,SH,opt.size); } }; // 2'ye 
 const hatOf=i=>{ const f=A.m&&A.m.f[i]; return f&&f.sk?f.sk[0]:0; };
 const two=(cv,a,b,ex='n',i=0)=>{ const c=cv.getContext('2d'),n=cv.width,put=(d,h,x,y,w)=>{ const q=headSprite(d,ex,h),t=w*q.height/q.width; c.drawImage(q,x,y+w-t,w,t); }; c.clearRect(0,0,n,n); put(b,hatOf(i+2),n*.36,0,n*.64); put(a,hatOf(i),0,n*.28,n*.72); };
 function begin(a,b,o,st=opt.st,sv=[opt.sv,PLAYERS.indexOf(b)%4],sk=[opt.sk],tp=myBall()){ scene.tp=tp; field(o.mates?W4:1280); A.m=new Match(a,b,o); A.m.f.forEach((p,i)=>{ p.sk=lookOk(sk[i]); }); scene.reset(); scene.tags=o.mates?A.m.f.map(p=>p.def.name):null; $('#sb').classList.toggle('four',!!o.mates); scene.setStage(st); scene.sv=sv; A.live=true; A.paused=false; A.ended=false; A.best=null; relAll(); const cs=$$('.face'); cs[0].style.transform=''; draw(cs[0],headSprite(a,'n',hatOf(0))); draw(cs[1],headSprite(b,'n',hatOf(1))); cs[1].style.transform='scaleX(-1)'; if(o.mates){ two(cs[0],a,o.mates[0],'n',0); two(cs[1],b,o.mates[1],'n',1); }
-  $$('.side .nm b').forEach((e,i)=>e.textContent=(i?b:a).name+(o.mates?'\n'+o.mates[i].name:'')); const me=A.m.f[A.side].def; keyArt(me); $('#kPow span').innerHTML='<i></i><i></i><i></i>'; $('#ping').hidden=A.mode!=='online'; O.lk=undefined; O.snAt=0;
+  $$('.side .nm b').forEach((e,i)=>e.textContent=(i?b:a).name+(o.mates?'\n'+o.mates[i].name:'')); const me=A.m.f[A.side].def; keyArt(me); $('#kPow span').innerHTML='<i></i><i></i><i></i>'; $('#ping').setAttribute('class','lk0'); O.lk=undefined; O.snAt=0;
   H={}; $('#kPow').hidden=!A.m.o.powers; $$('.bar.pw').forEach((e,i)=>e.hidden=!A.m.o.powers||(!!o.mates&&i!==(A.side&1))); $$('.bar.st').forEach((e,i)=>e.hidden=!!o.mates&&i!==(A.side&1)); show('game'); $('#toast').classList.remove('on'); if(A.m.o.goals) toast(A.m.o.goals+' GOL ATAN KAZANIR',1); last=performance.now(); seen=cnt.slice(); }
 function start(){ A.side=0; scene.me=0; const lv=A.mode==='ladder'?Math.min(2,Math.max(0,A.level-1+Math.floor(A.lad/4))):A.level; begin(A.me,A.opp,{...MATCH_MODES[A.mode==='quick'?opt.ml:0][2],golden:true,powers:opt.pm<3,modes:[opt.pm,opt.pm]}); A.m.ai[1]=new Brain(lv); A.m.onStep=()=>feed(A.m.f[0]); }
 let seen=[0,0,0,0,0,0];
@@ -340,9 +340,9 @@ tap($('#lShare'),()=>$('#oShare').click());
 
 const OWN=new Set(['jump','swing','foot','head','power','super','land']);
 function netHost(m,now,force){ if(!O.c||(!force&&m.state!=='end'&&now-O.sent<O.c.rate)) return; O.sent=now; const s=m.save(); s.mid=O.mid; s.ack=O.k?O.k+Math.min(O.since,14):0; s.ev=O.log.slice(-8); s.e=O.inp?O.inp.e:0; if(O.four){ s.ak=O.L.map(q=>q&&q.k?[q.k+Math.min(q.since,14),q.inp?q.inp.e:0]:0); } O.c.set({snap:s}); }
-// Bağlantı işareti: yeşil iyi, sarı orta, kırmızı zayıf. Bir anlık sıçramada yanıp sönmesin diye 1,2 sn aynı kalan düzey gösterilir
+// Bağlantı işareti: yalnızca internet zayıfken küçük kırmızı wifi. Bir anlık sıçramada yanıp sönmesin diye 1,2 sn aynı kalan durum gösterilir
 function link(now){ const mis=O.role==='guest'; let r=mis?O.rtt:O.four?Math.max(0,...O.L.map(q=>q&&!q.me&&!q.out&&q.inp?q.inp.r|0:0)):O.inp?O.inp.r|0:0; if(mis&&!O.hold&&!A.paused&&A.m.state!=='end'&&O.snAt&&now-O.snAt>900) r=999;
-  const v=r<170?0:r<320?1:2; if(v!==O.lkN){ O.lkN=v; O.lkT=now; } const e=$('#ping'); if(O.lk===undefined||(v!==O.lk&&now-O.lkT>1200)){ O.lk=v; e.className='lk'+v; e.querySelector('span').textContent=v<2?'':mis?'İnternetin zayıf':'Bağlantı zayıf'; e.setAttribute('aria-label','Bağlantı '+['iyi','orta','zayıf'][v]); } }
+  const v=r<320?0:2; if(v!==O.lkN){ O.lkN=v; O.lkT=now; } if(O.lk===undefined||(v!==O.lk&&now-O.lkT>1200)){ O.lk=v; $('#ping').setAttribute('class','lk'+v); } }
 function netGuest(m,now){
   if(now-O.sent>=O.c.rate){ O.sent=now; O.c.set({inp:{m:O.mid,k:O.tick,x:Math.round(inp.x*100)/100,f:packIn(inp)[1],c:cnt.map((v,i)=>v-O.c0[i]),e:Math.round(now),r:Math.round(O.rtt)}}); }
   const s=O.snap; if(!s) return; O.snap=null; if(s.n<=O.lastSnap) return; O.lastSnap=s.n; O.snAt=now; if(O.four){ const a=(s.ak||[])[A.side]||[0,0]; s.ack=a[0]; s.e=a[1]; } if(s.e){ const r=now-s.e; O.rtt=O.rtt?O.rtt*.9+r*.1:r; }
