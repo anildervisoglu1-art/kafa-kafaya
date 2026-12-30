@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://anildervisoglu1-art.github.io/kafa-kafaya/kapak.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=52">
+<link rel="stylesheet" href="css/style.css?v=53">
 </head>
 <body>
 <div id="stage">
@@ -53,6 +53,7 @@
 
   <section class="scr" id="home">
     <button class="rnd fs" id="bFull" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path class="a" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="b" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+    <button class="btn flat ayar" id="hTus">Tuşlar</button>
     <div class="logo"><h1>Kafa<br>Kafaya</h1><p>Halı saha kadrosu sahada</p></div>
     <nav class="menu">
       <button class="btn big" id="hQuick">Hızlı maç</button>
@@ -64,7 +65,7 @@
   </section>
 
   <section class="scr pan" id="ctlsel" hidden>
-    <header><h2>Nasıl oynamak istersin?</h2><span>Sonra Ayarlardan değiştirebilirsin</span></header>
+    <header><h2>Nasıl oynamak istersin?</h2><span>Sonra Tuşlar ekranından değiştirebilirsin</span></header>
     <div class="two">
       <div class="box"><h3>Joystick</h3><p>Yukarı itince zıplarsın. Sağda Kafa ve Ayak.</p><div class="rs"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="#120b30" fill-opacity=".6" stroke="#fff" stroke-opacity=".55" stroke-width="4"/><path d="M8 60l12-9v18zM112 60l-12-9v18z" fill="#fff"/><path d="M60 4l10 12H50z" fill="#ffe04a"/><circle cx="60" cy="36" r="24" fill="#ff9a2e" stroke="#170d1c" stroke-width="4"/></svg><span class="oy"><canvas width="200" height="200"></canvas></span></div><button class="btn big" id="cJoy">Bunu seç</button></div>
       <div class="box"><h3>Joystick + Zıpla</h3><p>Joystick koşturur. Zıplamak için sağda ayrı tuş var.</p><div class="rs"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="#120b30" fill-opacity=".6" stroke="#fff" stroke-opacity=".55" stroke-width="4"/><path d="M8 60l12-9v18zM112 60l-12-9v18z" fill="#fff"/><circle cx="82" cy="60" r="24" fill="#ff9a2e" stroke="#170d1c" stroke-width="4"/></svg><span class="oy"><canvas width="200" height="200"></canvas></span><span class="zt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9h-5v8H9v-8H4z"/></svg>Zıpla</span></div><button class="btn big blue" id="cBtn">Bunu seç</button></div>
@@ -90,9 +91,9 @@
   </section>
 
   <section class="scr pan" id="online" hidden>
-    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Arkadaşınla oyna</h2><span></span><button class="btn flat ayar">Tuş ayarları</button></header>
+    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Arkadaşınla oyna</h2><span></span><button class="btn flat ayar">Tuşlar</button></header>
     <div class="two" id="oMenu">
-      <div class="box"><h3>Oda kur</h3><p>Sana tek rakamlık bir kod verilir. Kodu arkadaşlarına söyle. 2'ye 2 maç 3 dakika sürer. Kendi kalesinde 4 saniye bekleyen topa dokunamaz.</p><div class="row ikili"><button class="btn big" id="oHost">1'e 1</button><button class="btn big gold" id="oHost4">2'ye 2</button></div></div>
+      <div class="box"><h3>Oda kur</h3><p>Sana tek rakamlık bir kod verilir. Kodu arkadaşlarına söyle. 2'ye 2 maç 3 dakika sürer. Kendi kalesinde 4 saniye bekleyenin içinden 2 saniye top geçer.</p><div class="row ikili"><button class="btn big" id="oHost">1'e 1</button><button class="btn big gold" id="oHost4">2'ye 2</button></div></div>
       <div class="box"><h3>Odaya gir</h3><p>Arkadaşının söylediği koda dokun, odaya girersin.</p><div class="pad" id="oPad"></div></div>
     </div>
     <div class="wait" id="oWait" hidden><p id="oMsg"></p><strong id="oCode"></strong><p id="oSub"></p><button class="btn big blue" id="oShare" hidden>Linki gönder</button></div>
@@ -100,7 +101,7 @@
   </section>
 
   <section class="scr pan" id="lob" hidden>
-    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>2'ye 2</h2><span id="lInfo"></span><button class="btn flat ayar">Tuş ayarları</button></header>
+    <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>2'ye 2</h2><span id="lInfo"></span><button class="btn flat ayar">Tuşlar</button></header>
     <div class="tms">
       <div class="tm"><h3>Sol takım</h3><button class="slot" data-s="0"><canvas width="140" height="140"></canvas><span><b></b><small></small></span></button><button class="slot" data-s="2"><canvas width="140" height="140"></canvas><span><b></b><small></small></span></button></div>
       <div class="kod"><small>Oda kodu</small><strong id="lCode"></strong><button class="btn blue" id="lShare">Linki gönder</button></div>
@@ -119,7 +120,7 @@
     <div class="how">
       <div><h3>Joystick</h3><p>Sağa sola it, koş. <b>Yukarı</b> itince zıplar, <b>çapraz yukarı</b> itince koşarken zıplar; havadayken <b>geriye çekip Ayak</b>'a basarsan röveşata atar; kısa itiş alçak, uzun itiş yüksek zıplatır. <span class="kl"> Bilgisayarda ok tuşları.</span></p></div>
       <div><h3>Ayak ve Kafa</h3><p>Ayak alçak topa, Kafa yüksektekine vurur; güçleri <b>aynıdır</b>. <b>Havada</b> basarsan vole olur. Joystick <b>aşağıdayken</b> basarsan aşırtma olur. Tuşa basmazsan top kafanda seker. Rakibe üst üste vurursan <b>bayılır</b>.<span class="kl"> Klavyede X ve Z.</span></p></div>
-      <div><h3>Tuş seçenekleri</h3><p>Ayarlardan <b>Yön tuşları</b> ya da joystick'le <b>Şut ve Aşırtma</b> seçebilirsin. <b>Şut</b>, top kafandaysa kafayla, alçaktaysa ayakla vurur. <b>Aşırtma</b> ayakla topu yükseltir, rakibin üstünden aşırır.</p></div>
+      <div><h3>Tuş seçenekleri</h3><p><b>Tuşlar</b> ekranından <b>Yön tuşları</b> ya da joystick'le <b>Şut ve Aşırtma</b> seçebilirsin. <b>Şut</b>, top kafandaysa kafayla, alçaktaysa ayakla vurur. <b>Aşırtma</b> ayakla topu yükseltir, rakibin üstünden aşırır.</p></div>
       <div><h3>Özel güç</h3><p>Her karakterin gücü farklı. Düzeni seçerken belirlersin: <b>3 hak</b>, <b>Süreli</b> ya da <b>Dolan</b>. Üçünde de maçta en çok 3 kullanım var, arada 10 saniye beklenir. Tuştaki noktalar kalan hakkın. <b>Soğukkanlılığı</b> 90 üstü olanda dondurma, ters yön ve bayılma daha kısa sürer.</p></div>
       <div><h3>Kart puanları</h3><p>Hız koşuyu, Dayanıklılık yeşil çubuğu, Bitiricilik isabeti, Oyun Görüşü topun yolunu gösteren noktaları belirler. <b>Takım Oyunu</b>: 2'ye 2'de pasa sert vurursun.</p></div>
       <div><h3>Tam isabet</h3><p>Topa tam ortasından vurursan sarı halka çıkar ve şut sertleşir. Maç 1.30 ya da 1 dakika; berabere biterse 15 saniyelik altın gol. İstersen süresiz oyna, 5 golü ilk atan kazanır.</p></div>
@@ -130,12 +131,7 @@
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="sT">Ayarlar</h2></header>
     <div class="opts">
       <label><span>Ses</span><input type="checkbox" id="oSnd"></label>
-      <div class="sg" id="oVurR"><span>Vuruş tuşları</span><div class="seg" id="oVur"></div></div>
-      <div class="sg ks"><span>Kontrol</span><div class="seg" id="oKon"></div><small id="oKonT"></small></div>
-      <div class="sg"><span>Tuş boyu</span><div class="seg" id="oSize"></div></div>
-      <div class="sg"><span>Tuş yeri</span><div class="seg" id="oPos"></div></div>
-      <label><span id="oSwapT">Kafa ile Ayak yer değiştirsin</span><input type="checkbox" id="oSwap"></label>
-      <div class="sg"><span>Tuşları kendin yerleştir</span><button class="btn blue" id="oEdit">Yerleştir</button></div>
+      <div class="sg"><span>Tuşlar ve joystick</span><button class="btn blue" id="oEdit">Ayarla</button></div>
       <label id="dbgRow"><span>Fizik göstergesi<small>Meraklısına: top hızı ve falso yazar.</small></span><input type="checkbox" id="oDbg"></label>
     </div>
     <div class="row pz" id="pzRow" hidden><button class="btn big" id="zGo">Devam et</button><button class="btn flat" id="zQuit">Maçtan çık</button></div>
@@ -149,21 +145,20 @@
         <div class="seg" id="hTab"></div>
         <div id="hV"><div class="pics" id="hSt" role="group" aria-label="Saha"></div><div class="pics tops" id="hTp" role="group" aria-label="Top"></div><p class="sm" id="hStT"></p></div>
         <div id="hC" hidden><div class="cel"><canvas id="hCel" width="300" height="240"></canvas><div><b>Gol sevincin</b><div class="seg two2" id="hSv"></div></div></div></div>
-        <div id="hK" hidden>
-        <div class="sg"><span>Kontrol</span><div class="seg" id="hJb"></div></div>
-        <p class="sm" id="hJbT"></p>
-        <div class="sg" id="hVurR"><span>Vuruş tuşları</span><div class="seg" id="hVur"></div></div>
-        <div class="sg"><span>Tuş boyu</span><div class="seg" id="hSize"></div></div>
-        <div class="sg"><span>Üstteki tuş</span><div class="seg" id="hSwap"></div><button class="btn blue" id="hEdit">Yerleştir</button></div>
-        </div>
       </div>
     </div>
     <button class="btn big" id="hOk">Tamam, hazırım</button>
   </section>
 
   <section class="scr" id="edit" hidden>
-    <p>Tuşları ve joystick'i parmağınla sürükle</p>
-    <div class="row"><button class="btn flat" id="eReset">Sıfırla</button><button class="btn blue" id="eSwap">Yer değiştir</button><button class="btn back" id="eOk">Tamam</button></div>
+    <div class="bas"><b>Tuşlar</b><p>Seç, aşağıda hemen gör. Yerini değiştirmek için tuşu sürükle.</p><button class="btn flat" id="eGiz">Gizle</button><button class="btn flat" id="eReset">Sıfırla</button><button class="btn back" id="eOk">Tamam</button></div>
+    <div class="sec">
+      <div class="sg gen"><span>Kontrol</span><div class="seg" id="oKon"></div></div>
+      <div class="sg" id="oVurR"><span>Vuruş</span><div class="seg" id="oVur"></div></div>
+      <div class="sg"><span id="oSwapT">Üstte</span><div class="seg" id="oSwap"></div></div>
+      <div class="sg"><span>Boy</span><div class="seg" id="oSize"></div></div>
+      <div class="sg"><span>Yer</span><div class="seg" id="oPos"></div></div>
+    </div>
   </section>
 
   <section class="scr" id="end" hidden>
@@ -178,13 +173,13 @@
   <div id="ask" class="ovl" role="alertdialog" aria-labelledby="askT" hidden><p><b id="askT">Çıkmak istediğine emin misin?</b><br><span id="askP"></span></p><div class="row"><button class="btn big" id="askNo">Hayır, kal</button><button class="btn flat" id="askYes">Evet, çık</button></div></div>
   <div id="over" hidden><p></p><button class="btn flat">Çık</button></div>
 </div>
-<script src="js/data.js?v=52"></script>
-<script src="js/engine.js?v=52"></script>
-<script src="js/art.js?v=52"></script>
-<script src="js/sesler.js?v=52"></script>
-<script src="js/sound.js?v=52"></script>
-<script src="js/scene.js?v=52"></script>
-<script src="js/net.js?v=52"></script>
-<script src="js/ui.js?v=52"></script>
+<script src="js/data.js?v=53"></script>
+<script src="js/engine.js?v=53"></script>
+<script src="js/art.js?v=53"></script>
+<script src="js/sesler.js?v=53"></script>
+<script src="js/sound.js?v=53"></script>
+<script src="js/scene.js?v=53"></script>
+<script src="js/net.js?v=53"></script>
+<script src="js/ui.js?v=53"></script>
 </body>
 </html>
