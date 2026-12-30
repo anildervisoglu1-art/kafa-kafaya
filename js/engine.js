@@ -31,7 +31,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, hyp=Math.hypot;
 
 const BK=['x','y','vx','vy','spin','rot','fx','fxT','last','lastT','still','owner','seed','tgt','ax','ay','at','hit','idle','pt','ps','bar','pk','pkT'];
 const FK=['x','y','vx','vy','ground','size','kT','hT','kCd','hCd','kHit','hHit','kLow','hLow','rv','pk','rise','jumpBuf','footBuf','headBuf','powBuf','shBuf','shLob','coyote','buffT','stun','ice','rev','dz','safe','armed','dash','power','used','pcd','hits','stam','run','squash','bek','pwA','ikna','ikS'];
-const KALE={EN:130,UYAR:2,SURE:4,CEZA:2}; // 2'ye 2: kendi kale önünde (direkten 130 birim) 2 sn'de uyarı, 4 sn'de ceza: top 2 sn içinden geçer, sonra sayaç baştan başlar; çıkarsa ceza hemen biter
+const KALE={EN:130,UYAR:2,SURE:4,DIS:1.5,RAKIP:45}; // 2'ye 2: kendi kale önünde (direkten 130 birim) 2 sn'de uyarı, 4 sn'de ceza: top içinden geçer. Silinmesi için 1,5 sn dışarıda kalmalı, erken dönerse sürer. Rakip de oradaysa (45: gövde payı) ceza işlemez
 const FB=new Set(['shLob','ground','kHit','hHit','kLow','hLow','rv','pk','rise']);
 const packIn=i=>[Math.round((i.x||0)*100)/100,(i.down?1:0)|(i.jump?2:0)|(i.foot?4:0)|(i.head?8:0)|(i.power?16:0)|(i.flat?32:0)|(i.lob?64:0)];
 const unpackIn=a=>({x:clamp(+a[0]||0,-1,1),down:!!(a[1]&1),jump:!!(a[1]&2),foot:!!(a[1]&4),head:!!(a[1]&8),power:!!(a[1]&16),flat:!!(a[1]&32),lob:!!(a[1]&64)});
@@ -54,7 +54,7 @@ const c=def.core; // üç saha değeri: Kafa, Ayak, Hız (data.js)
     this.run=0; this.squash=0; this.in={x:0,down:false,jump:false,foot:false,head:false,power:false}; this.prev={};
   }
   get topBekler(){ return this.buff==='sakla'&&this.buffT>PHY.PW.saklaT; } // Top Saklama açık, top henüz ayağa değmedi
-  get yok(){ return this.bek>=KALE.SURE; } // kalede bekleme cezası: topa dokunamaz
+  get yok(){ return this.bek>=KALE.SURE&&this.kalede; } // kalede bekleme cezası: topa dokunamaz
   get kalede(){ return (this.side?W-this.x:this.x)<GOAL_X+KALE.EN; }
   hc(){ // kafa merkezi
     const l=this.hT>=0?Math.sin(clamp(this.hT/.2,0,1)*Math.PI):0;
@@ -185,7 +185,7 @@ class Match{
     const lo=GOAL_X-8, hi=W-GOAL_X+8; if(p.x<lo){p.x=lo;p.vx=0;} if(p.x>hi){p.x=hi;p.vx=0;}
     p.run+=Math.abs(p.vx)*dt*.045;
     // kalede bekleme (yalnızca 2'ye 2): donmuş ya da baygınken sayaç durur; çıkınca ceza hemen biter, sayaç iki kat hızla geri iner
-    if(this.f.length>2&&this.state==='play'&&p.ice<=0&&p.stun<=0){ p.bek=p.kalede?p.bek+dt:Math.max(0,Math.min(KALE.SURE,p.bek)-dt*2); if(p.bek>=KALE.SURE+KALE.CEZA) p.bek=0; if(p.yok&&p.buff==='sakla'&&!p.topBekler) p.buff=null; }
+    if(this.f.length>2&&this.state==='play'&&p.ice<=0&&p.stun<=0){ const S=KALE.SURE,rk=this.f.some(q=>q.side!==p.side&&(p.side?W-q.x:q.x)<GOAL_X+KALE.EN+KALE.RAKIP); if(rk) p.bek=Math.max(0,Math.min(S,p.bek)-dt*2); else if(p.kalede) p.bek=Math.min(S,p.bek+dt); else if(p.bek>=S){ p.bek+=dt; if(p.bek>=S+KALE.DIS) p.bek=0; } else p.bek=Math.max(0,p.bek-dt*2); if(p.yok&&p.buff==='sakla'&&!p.topBekler) p.buff=null; }
   }
 
   collidePlayers(){ const f=this.f; this.collide(f[0],f[1]); if(f[3]){ this.collide(f[2],f[3]); this.collide(f[0],f[3]); this.collide(f[2],f[1]); } } // takım arkadaşları birbirinin içinden geçer
