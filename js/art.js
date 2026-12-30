@@ -234,7 +234,7 @@ function buildStage(viewH,groundY,scale,th=0){ const T=THEMES[th]||THEMES[0];
   // 4 tel örgü, ışık ipi, reklam panoları
   c=mkc(); c.strokeStyle='rgba(205,215,245,.13)'; c.lineWidth=1.4; c.beginPath(); for(let x=-PAD-300;x<W+PAD;x+=19){ c.moveTo(x,hz-140); c.lineTo(x+160,hz+6); c.moveTo(x+160,hz-140); c.lineTo(x,hz+6); } c.save(); c.beginPath(); c.rect(-PAD,hz-140,w,146); c.clip(); c.beginPath(); for(let x=-PAD-300;x<W+PAD+300;x+=19){ c.moveTo(x,hz-140); c.lineTo(x+160,hz+20); c.moveTo(x+160,hz-140); c.lineTo(x,hz+20); } c.stroke(); c.restore();
   c.fillStyle='#8e98bd'; c.fillRect(-PAD,hz-143,w,5); for(let x=0;x<=W;x+=160){ c.fillStyle='#59628a'; c.fillRect(x-3,hz-150,6,152); c.fillStyle='#aab3d6'; c.fillRect(x-3,hz-150,2,152); }
-  for(let k=0;k<4;k++){ const a=k*320,b=a+320; c.strokeStyle='#120c28'; c.lineWidth=2.5; c.beginPath(); c.moveTo(a,hz-150); c.quadraticCurveTo((a+b)/2,hz-112,b,hz-150); c.stroke(); for(let i=1;i<10;i++){ const t=i/10,x=a+320*t,y=hz-150+76*t*(1-t)+3; const col=['#ffd447','#ff5a4a','#4ac3ff','#6cf07a'][i%4]; const g=c.createRadialGradient(x,y,1,x,y,15); g.addColorStop(0,col); g.addColorStop(.25,col+'66'); g.addColorStop(1,col+'00'); c.fillStyle=g; c.fillRect(x-15,y-15,30,30); } }
+  for(let k=0;k<W/320;k++){ const a=k*320,b=a+320; c.strokeStyle='#120c28'; c.lineWidth=2.5; c.beginPath(); c.moveTo(a,hz-150); c.quadraticCurveTo((a+b)/2,hz-112,b,hz-150); c.stroke(); for(let i=1;i<10;i++){ const t=i/10,x=a+320*t,y=hz-150+76*t*(1-t)+3; const col=['#ffd447','#ff5a4a','#4ac3ff','#6cf07a'][i%4]; const g=c.createRadialGradient(x,y,1,x,y,15); g.addColorStop(0,col); g.addColorStop(.25,col+'66'); g.addColorStop(1,col+'00'); c.fillStyle=g; c.fillRect(x-15,y-15,30,30); } }
   // 5 çim
   c=mkc(); c.fillStyle=vgrad(c,hz,viewH,...T.g); c.fillRect(-PAD,hz+6,w,viewH-hz);
   const vp=x=>(x-W/2); const far=.8; for(let i=-12;i<12;i++) if(i%2===0){ const a=i*92,b=a+92; c.fillStyle=T.str; c.beginPath(); c.moveTo(W/2+a*far,hz+6); c.lineTo(W/2+b*far,hz+6); c.lineTo(W/2+b*1.45,viewH); c.lineTo(W/2+a*1.45,viewH); c.fill(); }
@@ -284,7 +284,7 @@ const adW=()=>(W-GOAL_X*2)/4;
 function adSprite(k){ const id='ad'+k; if(sprites[id]) return sprites[id]; const [t,bg,fg,n=1]=ADS[k],w=adW()*n,cv=document.createElement('canvas'); cv.width=w*2; cv.height=80; const c=cv.getContext('2d'); c.scale(2,2);
   c.fillStyle='#0c0820'; c.fillRect(0,0,w,40); c.fillStyle=vgrad(c,3,37,lt(bg,.12),dk(bg,.2)); c.fillRect(3,3,w-6,34); c.fillStyle=fg; let fs=28; const f=()=>c.font=`italic 800 ${fs}px "Barlow Condensed",sans-serif`; f(); while(c.measureText(t).width>w-26){ fs--; f(); } c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,w/2,21); return sprites[id]=cv; }
 function goalSprite(front){ // sol kale; sağ kale aynalanır. Direkler dik, üst direk düz. arka: file, ön: direkler
-  const k='goal'+front; if(sprites[k]) return sprites[k];
+  const k='goal'+front+GOAL_H; if(sprites[k]) return sprites[k];
   const cv=document.createElement('canvas'); cv.width=360; cv.height=600; const c=cv.getContext('2d'); c.scale(2,2); c.translate(20,260); // (0,0)=dış alt köşe zemin
   const G=GOAL_X,H=GOAL_H,B=2,F=20; // B: arka direk, F: ön direğin yere bastığı yer
   c.lineCap='round'; c.lineJoin='round';
