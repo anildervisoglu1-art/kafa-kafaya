@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://anildervisoglu1-art.github.io/kafa-kafaya/kapak.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=61">
+<link rel="stylesheet" href="css/style.css?v=62">
 </head>
 <body>
 <div id="stage">
@@ -93,7 +93,7 @@
   <section class="scr pan" id="online" hidden>
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Arkadaşınla oyna</h2><span></span><button class="btn flat ayar">Tuşlar</button></header>
     <div class="two" id="oMenu">
-      <div class="box"><h3>Oda kur</h3><p>Sana tek rakamlık bir kod verilir. Kodu arkadaşlarına söyle. Takım maçları 3 dakika sürer, boş yerlere bot geçer. Takım maçında kalesinde 4 saniye bekleyenin içinden top geçer, kurtulmak için 1,5 saniye dışarıda kal.</p><div class="row ikili"><button class="btn big" id="oHost">1'e 1</button><button class="btn big gold" id="oHost4">2'ye 2</button><button class="btn big blue" id="oHost6">3'e 3</button></div></div>
+      <div class="box"><h3>Oda kur</h3><p>Sana tek rakamlık bir kod verilir. Kodu arkadaşlarına söyle. Takım maçları 3 dakika sürer, boş yerlere bot geçer. Takım maçında kalesinde 4 saniye bekleyenin içinden top geçer, kurtulmak için 1,5 saniye dışarıda kal.</p><div class="row ikili"><button class="btn big" id="oHost">1'e 1</button><button class="btn big gold" id="oHost4">2'ye 2</button><button class="btn big blue" id="oHost6">3'e 3</button><button class="btn big yes" id="oHost8">4'e 4</button></div></div>
       <div class="box"><h3>Odaya gir</h3><p>Arkadaşının söylediği koda dokun, odaya girersin.</p><div class="pad" id="oPad"></div></div>
     </div>
     <div class="wait" id="oWait" hidden><p id="oMsg"></p><strong id="oCode"></strong><p id="oSub"></p><button class="btn big blue" id="oShare" hidden>Linki gönder</button></div>
@@ -103,11 +103,11 @@
   <section class="scr pan" id="lob" hidden>
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2>2'ye 2</h2><button class="btn flat" id="lCil" hidden></button><span id="lInfo"></span><button class="btn flat ayar">Tuşlar</button></header>
     <div class="tms">
-      <div class="tm"><h3>Sol takım</h3><button class="slot" data-s="0"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="2"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="4"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button></div>
+      <div class="tm"><h3>Sol takım</h3><button class="slot" data-s="0"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="2"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="4"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="6"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button></div>
       <div class="kod"><small>Oda kodu</small><strong id="lCode"></strong><button class="btn blue" id="lShare">Linki gönder</button></div>
-      <div class="tm r"><h3>Sağ takım</h3><button class="slot" data-s="1"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="3"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="5"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button></div>
+      <div class="tm r"><h3>Sağ takım</h3><button class="slot" data-s="1"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="3"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="5"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button><button class="slot" data-s="7"><canvas width="140" height="140"></canvas><span><b></b><small></small></span><em></em></button></div>
     </div>
-    <div class="row"><div id="lYer"><b>Yerin</b><div class="seg"><button></button><button></button><button></button></div></div><button class="btn big" id="lGo">Karakterini seç</button><button class="btn big gold" id="lStart" hidden>Botlarla başlat</button><p id="lWait"></p></div>
+    <div class="row"><div id="lYer"><b>Yerin</b><div class="seg"><button></button><button></button><button></button><button></button></div></div><button class="btn big" id="lGo">Karakterini seç</button><button class="btn big gold" id="lStart" hidden>Botlarla başlat</button><p id="lWait"></p></div>
   </section>
 
   <section class="scr pan" id="look" hidden>
@@ -130,7 +130,7 @@
   <section class="scr pan" id="sets" hidden>
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="sT">Ayarlar</h2></header>
     <div class="opts">
-      <div class="sg myer" hidden><span>Yerin<small>Sıradaki santrada geçerli olur.</small></span><div class="seg"><button></button><button></button><button></button></div></div>
+      <div class="sg myer" hidden><span>Yerin<small>Sıradaki santrada geçerli olur.</small></span><div class="seg"><button></button><button></button><button></button><button></button></div></div>
       <label><span>Ses</span><input type="checkbox" id="oSnd"></label>
       <div class="sg"><span>Tuşlar ve joystick</span><button class="btn blue" id="oEdit">Ayarla</button></div>
       <label id="dbgRow"><span>Fizik göstergesi<small>Meraklısına: top hızı ve falso yazar.</small></span><input type="checkbox" id="oDbg"></label>
@@ -176,15 +176,15 @@
   <div id="fsTip" class="ovl" hidden><p><b>iPhone'da tam ekran</b><br>1. Oyunu Safari'de aç, <b>Paylaş</b> düğmesine bas.<br>2. <b>Ana Ekrana Ekle</b>'yi seç.<br>3. Oyunu ana ekrandaki simgesinden aç. Adres çubuğu olmadan gelir.</p><button class="btn big">Tamam</button></div>
   <div id="resim" class="ovl" hidden><img alt="Maçın adamı"><p></p><button class="btn">Tamam</button></div>
   <div id="ask" class="ovl" role="alertdialog" aria-labelledby="askT" hidden><p><b id="askT">Çıkmak istediğine emin misin?</b><br><span id="askP"></span></p><div class="row"><button class="btn big" id="askNo">Hayır, kal</button><button class="btn flat" id="askYes">Evet, çık</button></div></div>
-  <div id="over" hidden><p></p><div class="myer" hidden><b>Beklerken yerini seç</b><div class="seg"><button></button><button></button><button></button></div><small>Sıradaki santrada geçerli olur.</small></div><button class="btn flat">Çık</button></div>
+  <div id="over" hidden><p></p><div class="myer" hidden><b>Beklerken yerini seç</b><div class="seg"><button></button><button></button><button></button><button></button></div><small>Sıradaki santrada geçerli olur.</small></div><button class="btn flat">Çık</button></div>
 </div>
-<script src="js/data.js?v=61"></script>
-<script src="js/engine.js?v=61"></script>
-<script src="js/art.js?v=61"></script>
-<script src="js/sesler.js?v=61"></script>
-<script src="js/sound.js?v=61"></script>
-<script src="js/scene.js?v=61"></script>
-<script src="js/net.js?v=61"></script>
-<script src="js/ui.js?v=61"></script>
+<script src="js/data.js?v=62"></script>
+<script src="js/engine.js?v=62"></script>
+<script src="js/art.js?v=62"></script>
+<script src="js/sesler.js?v=62"></script>
+<script src="js/sound.js?v=62"></script>
+<script src="js/scene.js?v=62"></script>
+<script src="js/net.js?v=62"></script>
+<script src="js/ui.js?v=62"></script>
 </body>
 </html>
