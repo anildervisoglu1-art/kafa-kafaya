@@ -21,7 +21,7 @@ const PLAYERS = [
     {k:'panzer',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Panzer Topu',d:'Sıradaki vuruş dümdüz kaleye gider, çarptığı rakibi bayıltır.'}),
   mk('kerem','KEREM','Yarım Depo',77,'SF',11,'Cantona','#b04dff','#43107a',
     [60,85,84,62,78,82,58,75,58,72,77,72,81,85],'Tekniği kaliteli ancak bataryası maçın yarısında güç tasarrufuna geçiyor.',
-    {k:'buz',h:'Güç tuşuna bas, rakip olduğu yerde donar. Donmuşken topu kalesine vur.',n:'Dondurma',d:'Rakibi 3 saniye buz gibi dondurur.'}),
+    {k:'buz',h:'Güç tuşuna bas, rakip olduğu yerde donar. Donmuşken topu kalesine vur.',n:'Dondurma',d:'Rakibi 2,5 saniye buz gibi dondurur.'}),
   mk('burak','BURAK','Turbo Ferrari',73,'SLK',7,'Bale','#dfe6f2','#59657d',
     [65,64,67,68,66,61,56,48,64,50,55,55,58,65],'Kanatta gaza bastı mı yetişmek zor. Bazen frene basmayı unutuyor.',
     {k:'turbo',h:'Top önündeyken güç tuşuna bas. Topu alıp kaleye koşar, sonunda şut atar.',n:'Tam Gaz',d:'Alev alıp fırlar, sonunda rakibi geçen sert bir şut atar. 4 saniye hızlı kalır.'}),
