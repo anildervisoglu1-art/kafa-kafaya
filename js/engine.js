@@ -172,10 +172,10 @@ class Match{
     // vuruş ve kafa: aynı anda yalnızca biri. İlk basılan başlar, öteki onun hamlesi bitmeden çalışmaz.
     const busy=t=>t>=0&&t<PHY.ONE_ACTION;
     // Yön tuşları düzeni: tek şut tuşu, top kafa hizasındaysa kafayla, değilse ayakla vurur. Aşırtma tuşu hep ayaktır. Vuruşlar joystick düzenindekilerle aynıdır.
-    let hv=false; if(p.shBuf>0&&p.kCd<=0&&p.hCd<=0&&!busy(p.kT)&&!busy(p.hT)){ const b=this.ball,by=(b.y+b.vy*.04-p.y)/p.size,back=!p.ground&&p.y<-25&&i.x*(p.rev>0?-1:1)*p.dir<-.35; hv=p.shLob; p.shBuf=p.footBuf=p.headBuf=0; if(by<-60&&!back&&!hv) p.headBuf=.01; else p.footBuf=.01; }
+    let hv=false; if(p.shBuf>0&&p.kCd<=0&&p.hCd<=0&&!busy(p.kT)&&!busy(p.hT)){ const b=this.ball,by=(b.y+b.vy*.04-p.y)/p.size,back=!p.ground&&p.y<-25&&i.x*(p.rev>0?-1:1)*p.dir<-.35; hv=p.shLob; p.shBuf=p.footBuf=p.headBuf=0; if(by<(hv?-80:-60)&&!back) p.headBuf=.01; else p.footBuf=.01; }
     if(p.footBuf>0&&p.kCd<=0&&!busy(p.hT)){ p.footBuf=p.headBuf=0; p.hT=-1; p.kT=0; p.kHit=false; p.pk=false; p.kCd=.34; { const by=(this.ball.y-p.y)/p.size; p.rv=!p.ground&&p.y<-25&&i.x*(p.rev>0?-1:1)*p.dir<-.35&&(by<-75||hyp(this.ball.x-p.x,by)>150); } p.kLow=(hv||!!i.down)&&!p.rv; this.emit('swing',{s:p.i}); } // havada geriye çekip Ayak = röveşata (önündeki alçak topa normal vole)
     if(p.headBuf>0&&p.hCd<=0&&!busy(p.kT)){ p.headBuf=p.footBuf=0; p.kT=-1; p.hT=0; p.hHit=false; p.pk=false; p.hCd=.34; p.hLow=hv||!!i.down; this.emit('swing',{s:p.i}); }
-    if(this.o.powers&&p.powBuf>0&&p.power>=1&&this.state==='play'&&!this.late&&!p.yok&&!p.armed&&!p.topBekler){ p.powBuf=0; this.usePower(p); }
+    if(this.o.powers&&p.powBuf>0&&p.power>=1&&p.ikna<=0&&this.state==='play'&&!this.late&&!p.yok&&!p.armed&&!p.topBekler){ p.powBuf=0; this.usePower(p); }
     p.footBuf-=dt; p.headBuf-=dt; p.powBuf-=dt; p.shBuf-=dt;
     if(p.kT>=0){ p.kT+=dt; if(p.kT>.26) p.kT=-1; }
     if(p.hT>=0){ p.hT+=dt; if(p.hT>.26) p.hT=-1; }
@@ -223,7 +223,7 @@ class Match{
       if(d<(44+reach)*z+BR){ p.kHit=true; this.strike(p,'foot',d<30*z+BR*.6); }
       else this.poke(p);
     }
-    if(p.hT>=0&&!p.hHit&&p.hT<win&&headOk){
+    if(p.hT>=0&&!p.hHit&&p.hT<(p.hLow?.24:win)&&headOk){
       const [hx,hy]=p.hc(), d=Math.min(hyp(b.x-hx-p.dir*14,b.y-hy),hyp(b.x-p.x,b.y-p.y+82*z)-10*z); // tepedeki top da sayılır
       if(d<(HEAD_R+16+reach*.7)*z+BR){ p.hHit=true; this.strike(p,'head',d<30*z+BR*.6); }
     }
@@ -376,6 +376,8 @@ class Match{
     // oyuncularla temas
     for(const p of this.f){
       if(p.yok) continue; // kalede bekleyenin içinden top geçer
+      if(p.ikna>0&&p.ice<=0&&p.stun<=0&&b.pt<=0&&!(b.last>=0&&(b.last&1)!==p.side&&b.lastT<.6)&&this.state==='play'&&!this.late&&hyp(b.x-p.x,b.y-p.y+60)<85){ // Takıma Gel: top değince kendi kalesine vurur
+        if(p.kT<0&&p.hT<0){ if(b.y<p.y-60) p.hT=0; else p.kT=0; p.kLow=p.hLow=p.rv=false; p.kCd=p.hCd=.34; } this.iknaVur(p,b.y<p.y-60?'head':'foot'); continue; }
       if(p.ikna>0&&b.last>=0&&(b.last&1)!==p.side) continue; // Takıma Gel: Anıl'ın tarafının topunu kesmez
       const z=p.size;
       if(p.dash>0){ const rel=(b.x-p.x)*p.dir; if(rel>-45*z&&rel<150*z&&b.y>p.y-190*z){ // Tam Gaz: topu ayağına yapıştırıp sürükler, sonunda kaleye alçak vurur
@@ -435,7 +437,7 @@ class Brain{
     const r=m.o.rnd, i=p.in; this.t-=dt; i.foot=i.head=i.power=false; if(this.jT>0){ this.jT-=dt; i.jump=this.jT>0; }
     if(this.wait>=0){ this.wait-=dt; if(this.wait<0) this.jump(i,.34); } // zamanı gelmiş hava topu
     if(p.rev<=0) this.rk=0; else { this.rk=(this.rk||0)+dt; } // yönler ters: önce şaşırır, sonra alışır ama ara sıra yine karıştırır
-    this.ik=p.ikna>0?(this.ik||0)+dt:0; // Takıma Gel: bir an sonra anlar, topa vurmayı bırakır
+
     const flip=()=>p.rev>0&&this.rk>[1.6,.9,.6][this.l]&&!this.slip?-1:1;
     if(this.t>0){ i.x=this.x*flip(); return; }
     this.slip=r()<[.45,.3,.2][this.l];
@@ -480,7 +482,6 @@ class Brain{
     else if(ok&&dx>-6&&dx<92&&dy>-86){ i.foot=true; const block=qx-px<230&&qx>px; i.down=block&&p.ground&&r()<(.25+s.pas/250); }
     else if(ok&&dx>-18&&dx<96&&dy<-62&&dy>-175){ i.head=true; i.down=qx-px<230&&qx>px&&p.ground&&r()<.2; }
     if(p.ground&&qx>px&&qx-px<120&&bx>qx&&r()<.25) this.jump(i,.3); // rakibin üstünden aş
-    if(this.ik>[1.6,.9,.6][this.l]) i.foot=i.head=false;
     // özel güç
     if(p.power>=1&&r()<[.12,.3,.5][this.l]){ const k=p.def.power.k; let u; if(m.o.modes[p.i]===0&&m.played()<10*(p.used*2+1)&&r()<.6) u=false; else
       if(k==='duvar') u=bx<W*.42&&bv<-150; else if(k==='buz') u=bx>px-20&&bx>W*.3; else if(k==='sakla') u=Math.abs(dx)<80&&dy>-140; else if(k==='hayalet') u=qx>px&&qx-px<260; else if(k==='turbo') u=dx>10&&dx<240&&dy>-120; else if(k==='dozer') u=(bx<W*.4&&bv<-100)||(dx>0&&dx<300); else if(k==='ters') u=Math.abs(qx-bx)<420; else if(k==='ikna') u=Math.abs(qx-bx)<240; else if(k==='atom') u=dx>0&&dx<420; else u=dx>-20&&dx<330;

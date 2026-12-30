@@ -33,7 +33,7 @@ const PLAYERS = [
     {k:'duvar',h:'Rakip şut atınca güç tuşuna bas. Duvar kısa durur, erken basma.',n:'Beton Duvar',d:'Kalesinin önüne 2 saniyeliğine beton döker.'}),
   mk('anil','ANIL','Sadık Asker',63,'STP',5,'Raúl','#ff9d1c','#7a3d00',
     [78,40,55,45,59,61,75,76,77,34,30,67,95,98],'Takımına sadakati 98, karar verme 30. Özgüven tam.',
-    {k:'ikna',h:'Rakip topa vuracakken güç tuşuna bas. Sonra içinden geçip kaleye git.',n:'Takıma Gel',d:'Rakip 3 saniye takımında: sana yol verir, kendi kalesine vurur.'}),
+    {k:'ikna',h:'Rakip topun yanındayken bas. Şutun da içinden geçer, o sırada gücünü açamaz.',n:'Takıma Gel',d:'Rakip 3 saniye takımında: topa değince kendi kalesine vurur.'}),
   mk('bilal','BİLAL','Hedefsiz Füze',57,'SLK',17,'Grealish','#22c3ff','#0b4a78',
     [76,32,42,78,55,34,60,45,82,70,45,67,72,88],'Rakip geçmekte başarılı, kaleyi bulmakta deneysel.',
     {k:'fuze',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Hedefsiz Füze',d:'Top roket olur, önündeki rakibi geçip zikzakla kaleye gider.'}),
