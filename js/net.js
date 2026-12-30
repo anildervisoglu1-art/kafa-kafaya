@@ -38,12 +38,14 @@ const Net=(()=>{
   let peerLib; const loadPeer=()=>peerLib||(peerLib=new Promise((ok,no)=>{ if(window.Peer) return ok(); const s=document.createElement('script'); s.src='js/peerjs.min.js'; s.onload=ok; s.onerror=()=>{ peerLib=null; no(new Error('ag')); }; document.head.appendChild(s); }));
   const peerOpts=()=>{ const s=q.get('sunucu'); if(s){ const [h,p]=s.split(':'); return {host:h,port:+p||9000,path:'/',secure:false}; } return {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}}; };
   const openPeer=id=>new Promise((ok,no)=>{ const p=id?new Peer(id,peerOpts()):new Peer(peerOpts()); const t=setTimeout(()=>{ p.destroy(); no(new Error('ag')); },9000); p.on('open',()=>{ clearTimeout(t); ok(p); }); p.on('error',e=>{ clearTimeout(t); if(!p._ok){ p.destroy(); no(new Error(e.type==='unavailable-id'?'dolu':'ag')); } }); });
+  // Hat tıkalıysa konum paketi atlanır: eskiler kuyrukta birikip gecikme yapmasın, sıradaki taze paket gitsin (öbür bilgiler hiç atlanmaz)
+  const tikali=(c,o)=>{ let v=o.snap||o.inp; if(!v||(o.snap&&o.snap.st==='end')) return false; for(const k in o) if(k!=='snap'&&k!=='inp') return false; const d=c.dataChannel; return !!d&&d.bufferedAmount+(c.bufferSize||0)*900>5000; };
   async function viaPeer(role,code,h){
     await loadPeer(); let peer;
     if(role==='host'){ for(const c of shuffled()){ try{ peer=await openPeer(APP+'-'+c); code=c; break; }catch(e){ if(e.message!=='dolu') throw e; } } if(!peer) throw new Error('dolu'); }
     else peer=await openPeer();
     peer._ok=true; let doc={app:APP,role,pid},cn=null,closed=false,their={},dial=null,dialing=false,tried=0,last=0,gone=false,opened=false;
-    const send=o=>{ if(cn&&cn.open) try{ cn.send(o); }catch(e){} };
+    const send=o=>{ if(cn&&cn.open&&!tikali(cn,o)) try{ cn.send(o); }catch(e){} };
     const attach=c=>{ const old=cn; cn=c; if(old&&old!==c) try{ old.close(); }catch(e){} const op=()=>{ last=Date.now(); send(doc); opened=true; gone=false; h.onOpen(); }; if(c.open) op(); else c.on('open',op);
       c.on('data',d=>{ if(!d||typeof d!=='object'||cn!==c) return; last=Date.now(); if(d.lockd){ h.onBusy(); return; } if(gone){ gone=false; h.onOpen(); } Object.assign(their,d); h.onDoc(their); }); c.on('close',()=>{ if(!closed&&cn===c&&!gone){ gone=true; h.onGone(); } }); };
     const hb=setInterval(()=>{ const {snap,inp,...rest}=doc; send(rest); if(role==='guest'&&peer.disconnected&&!peer.destroyed) peer.reconnect(); if(role==='guest'&&gone&&!closed&&dial&&!dialing&&Date.now()-tried>2000){ dialing=true; tried=Date.now(); dial(5000).then(c=>{ closed?c.close():attach(c); }).catch(()=>{}).finally(()=>dialing=false); } if(opened&&!gone&&Date.now()-last>4000){ gone=true; h.onGone(); } if(role==='host'&&peer.disconnected&&!peer.destroyed) peer.reconnect(); },400);
@@ -58,7 +60,7 @@ const Net=(()=>{
   async function host4(h,n=4){
     await loadPeer(); let peer,code; for(const c of shuffled()){ try{ peer=await openPeer(APP+'-'+c); code=c; break; }catch(e){ if(e.message!=='dolu') throw e; } } if(!peer) throw new Error('dolu');
     peer._ok=true; const doc={app:APP,role:'host',pid,dort:1}, P=new Map(); let closed=false;
-    const send=(c,o)=>{ if(c&&c.open) try{ c.send(o); }catch(e){} }, all=o=>P.forEach(q=>q.gone||send(q.c,o));
+    const send=(c,o)=>{ if(c&&c.open&&!tikali(c,o)) try{ c.send(o); }catch(e){} }, all=o=>P.forEach(q=>q.gone||send(q.c,o));
     const lost=(id,q)=>{ if(closed||q.gone||P.get(id)!==q) return; q.gone=true; h.onGone(id); };
     peer.on('connection',c=>{ const id=c.metadata&&c.metadata.pid; if(!id||id===pid) return c.close(); let q=P.get(id);
       if(!q){ if(P.size>=n-1){ c.on('open',()=>{ send(c,{lockd:1}); setTimeout(()=>c.close(),500); }); return; } P.set(id,q={their:{},gone:false,last:Date.now()}); }

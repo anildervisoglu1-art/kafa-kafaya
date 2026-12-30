@@ -21,7 +21,7 @@ class Scene{
       c.strokeStyle='rgba(225,238,250,.55)'; c.lineWidth=1.8; for(let i=0;i<14;i++){ const q=i*.29+t*2.2,n=Math.floor(q),u=q-n,x=x0+F(i*.618+n*.733)*w,y=this.gy-40+F(i*.41+n*.27)*84; c.globalAlpha=1-u; c.beginPath(); c.ellipse(x,y,4+u*13,1.5+u*3.5,0,0,7); c.stroke(); } c.globalAlpha=1; }
     else { const f=sprites.kar||(sprites.kar=(()=>{ const v=document.createElement('canvas'); v.width=v.height=24; const q=v.getContext('2d'); q.fillStyle='rgba(255,255,255,.95)'; q.beginPath(); q.arc(12,12,11,0,7); q.fill(); return v; })()); const N=this.rm?26:70; // tek tane resmi basılır, hafif
       for(let i=0;i<N;i++){ const q=i*.377+t*(.13+(i%5)*.03),n=Math.floor(q),y=(q-n)*(h+20)-10,x=x0+F(i*.618+n*.371)*w+Math.sin(t*1.1+i)*16,z=1.8+(i%4)*.9; c.drawImage(f,x-z,y-z,z*2,z*2); } } }
-  reset(){ this.parts=[]; this.trail=[]; this.ban=[null,null]; this.goalA=null; this.expr=[0,0,0,0,0,0]; this.sw=[0,1,2,3,4,5].map(()=>({k:0,h:0})); this.off=[0,1,2,3,4,5,6].map(()=>[0,0]); this.shake=0; this.flash=0; }
+  reset(){ this.parts=[]; this.trail=[]; this.ban=[null,null]; this.goalA=null; this.expr=[0,0,0,0,0,0]; this.sw=[0,1,2,3,4,5].map(()=>({k:0,h:0})); this.off=[0,1,2,3,4,5,6].map(()=>[0,0]); this.ek=null; this.shake=0; this.flash=0; }
   add(o){ if(this.parts.length<260) this.parts.push(Object.assign({x:0,y:0,vx:0,vy:0,g:0,l:.5,t:0,r:5,c:'#fff',k:'dot',a:0,va:0},o)); }
   burst(x,y,n,col,sp,o={}){ for(let i=0;i<n;i++){ const a=Math.random()*6.28,v=sp*(.3+Math.random()*.7); this.add(Object.assign({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:Array.isArray(col)?col[i%col.length]:col,r:3+Math.random()*4,l:.25+Math.random()*.35,g:500},o)); } }
   // rakip görünmez mi (yalnızca karşı tarafın ekranında; başta ve sonda kısa geçiş var)
@@ -49,7 +49,7 @@ class Scene{
       case 'wallHit': this.burst(e.x,e.y,12,['#b8bfc9','#7d8592'],320,{k:'sq',r:6}); this.shake=5; break;
       case 'wallEnd': for(let i=0;i<30;i++) this.add({x:e.x+(Math.random()-.5)*40,y:-Math.random()*200,vx:(Math.random()-.5)*300,vy:-Math.random()*200,g:1100,r:5+Math.random()*9,l:.8,c:i%2?'#a9b1bd':'#767e8b',k:'sq',va:6}); break;
       case 'goal': this.ban=[null,null]; this.goalA={t:0,s:e.s,own:e.own,name:m.f[e.p].def.name,h:e.h||'',g:e.h==='uzak'?null:goalText(e,m.f[e.p].def)}; this.shake=5; this.flash=.18; this.fc='#fff'; if(this.goalA.g&&this.goalA.g.pw){ const p=m.f[e.p]; this.fc=p.def.col; this.burst(p.x,p.y-80,34,[p.def.col,'#fff',p.def.col2],720); this.add({k:'ring',x:p.x,y:p.y-80,r:230,l:.6,c:p.def.col}); } if(e.h==='son') this.shake=9; this.goalA.big=!!this.goalA.g&&this.goalA.g.r>=4; this.expr=[9,9,9,9,9,9]; this.conf(m,e.p); break;
-      case 'reset': this.trail=[]; this.goalA=null; this.expr=[0,0,0,0,0,0]; break;
+      case 'reset': this.trail=[]; this.cx=[0,0,0,0,0,0]; this.goalA=null; this.expr=[0,0,0,0,0,0]; break;
       case 'end': this.ban=[null,null]; break;
     }
   }
@@ -61,7 +61,9 @@ class Scene{
   draw(m,dt,o={}){
     const c=this.c, b=m.ball; this.t+=dt;
     this.shake*=Math.pow(.002,dt); this.flash=Math.max(0,this.flash-dt*1.6);
-    for(const f of this.off){ const k=Math.pow(.00002,dt); f[0]*=k; f[1]*=k; }
+    const O=this.off,Z=this.ek||(this.ek=new Float64Array(14)); for(let i=0;i<7;i++){ O[i][0]-=Z[i*2]; O[i][1]-=Z[i*2+1]; } Z.fill(0); // geçen karenin ara payı geri alınır
+    for(const f of O){ const k=Math.pow(.00002,dt); f[0]*=k; f[1]*=k; }
+    if(m.ara){ const a=1-clamp((m.acc||0)/(1/120),0,1); for(let i=0;i<14;i++) Z[i]=m.ara[i]*a; for(let i=0;i<7;i++){ O[i][0]+=Z[i*2]; O[i][1]+=Z[i*2+1]; } }
     this.cam+=((b.x-W/2)*-.022-this.cam)*Math.min(1,dt*4);
     const S=this.S, ox=(this.vw-W)/2, sk=this.rm?0:this.shake, sx=(Math.random()-.5)*sk, sy=(Math.random()-.5)*sk;
     c.setTransform(1,0,0,1,0,0); if(this.sira&&this.sira.length){ const q=this.sira.shift()(); if(q) c.drawImage(q.v||q,0,0,2,2); } /* bir kez basılır (üstü hemen gökle örtülür) ki ekran kartına şimdiden gitsin */ if(sk>.05||ox>PAD-30){ c.fillStyle='#0a0720'; c.fillRect(0,0,this.cv.width,this.cv.height); }

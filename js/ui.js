@@ -371,12 +371,12 @@ function lateHit(){ const n=performance.now(); O.own=O.own.filter(t=>n-t<900); i
 function handle(e,m){ if(e.t==='power'||e.t==='super'||e.t==='foot'||e.t==='head'||e.t==='goal'||e.t==='swing'||e.t==='ready'){ if(!m.f[e.s]) return; if(e.t==='goal'&&!m.f[e.p]) e.p=e.s; } scene.event(e,m); if(A.live||e.t==='end') sounds(e); if(e.t==='end'&&A.live) finish(m); }
 
 /* --- Döngü --- */
-// Telefon yetişemiyorsa çizim netliği bir kademe iner (2 > 1,5 > 1,25). İşe yaramazsa (pil tasarrufu gibi) eski netliğe döner. Değişim yalnızca santrada olur
+// Son çare: telefon saniyede 36 karenin altına düşerse netlik bir kademe iner (2 > 1,5). İşe yaramazsa (pil tasarrufu gibi) eski netliğe döner. Değişim yalnızca santrada olur
 const HIZ={t:0,n:0,son:0,ist:0,kilit:false};
 function hizla(iv,m){ if(HIZ.kilit||!A.live||A.scr!=='game'||A.paused||iv>250||iv<=0){ HIZ.t=HIZ.n=0; return; }
   if(HIZ.ist&&m.state==='kick'){ scene.net=HIZ.ist; HIZ.ist=0; scene.resize(SW,SH,opt.size); HIZ.t=HIZ.n=0; HIZ.bek=20; if(HIZ.geri) HIZ.kilit=true; return; }
   if(m.state!=='play'||HIZ.ist) return; if(HIZ.bek>0){ HIZ.bek--; return; } HIZ.t+=iv; if(++HIZ.n<150) return; const o=HIZ.t/HIZ.n,d=scene.net||2; HIZ.t=HIZ.n=0;
-  if(HIZ.son&&o>HIZ.son*.9){ HIZ.ist=HIZ.once; HIZ.geri=true; return; } HIZ.son=0; if(o>21&&d>1.25&&(devicePixelRatio||1)>1.25){ HIZ.son=o; HIZ.once=d; HIZ.ist=d>1.5?1.5:1.25; } }
+  if(HIZ.son&&o>HIZ.son*.9){ HIZ.ist=HIZ.once; HIZ.geri=true; return; } HIZ.son=0; if(o>28&&d>1.5&&(devicePixelRatio||1)>1.5){ HIZ.son=o; HIZ.once=d; HIZ.ist=1.5; } }
 function step(now){ const dt=clamp((now-last)/1000,0,.05); if(A.m) hizla(now-last,A.m); last=now; if(O.four&&O.c) watch4(now); const m=A.m; const on=A.mode==='online'&&A.live;
   const hold=A.paused||A.scr==='edit'||(on&&(O.gone||O.away||O.hold)); if(on&&O.gone&&now-O.gone>25000){ quitOnline(); leave(); return; }
   if(m){ if(!hold) m.update(dt); const evs=m.ev; m.ev=[];

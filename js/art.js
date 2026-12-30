@@ -258,7 +258,7 @@ function buildStage(viewH,groundY,scale,th=0){ const T=THEMES[th]||THEMES[0];
    Her taraftar hazır parçalardan basılır: gövde+baş sabit, kollar 6 basamaklı poz. Zıplama yoktur. */
 const CROWD_H=132;
 class Crowd{
-  constructor(T,w,scale){ this.T=T; this.w=w; this.k=Math.min(scale,1)*.8; /* düşük çözünürlük: hafif bulanık, göz yormaz */ this.cv=document.createElement('canvas'); this.cv.width=Math.round(w*this.k); this.cv.height=Math.round(CROWD_H*this.k); this.c=this.cv.getContext('2d'); this.last=-9; this.up=0; this.make(); this.paint(0); }
+  constructor(T,w,scale){ this.T=T; this.w=w; this.k=Math.min(scale,1)*.8; /* düşük çözünürlük: hafif bulanık, göz yormaz */ this.cv=document.createElement('canvas'); this.cv.width=Math.round(w*this.k); this.cv.height=Math.round(CROWD_H*this.k); this.c=this.cv.getContext('2d'); this.cv2=document.createElement('canvas'); this.cv2.width=this.cv.width; this.cv2.height=this.cv.height; this.c2=this.cv2.getContext('2d'); this.bas=0; this.last=-9; this.up=0; this.make(); this.paint(0); }
   make(){ const r=srnd(77),T=this.T,mute=(q,a)=>mix(q,T.row,a), S=this.S=[], shirt=['#a94a42','#b98f3e','#4b6f9e','#4f8a5a','#c9ccd6','#6f5a94','#3a4056','#7d8596','#8b5a44','#2f3547'], skin=['#e6bd9b','#cf9a74','#a9724c','#7d5138','#edcbae'], hair=['#1f1a1a','#3a2a20','#5e4230','#8b8b92','#a98352','#14161f'];
     const u=2; for(let v=0;v<18;v++){ const sh=shirt[(v*7+(r()*3|0))%10],sk=skin[r()*5|0],ha=hair[r()*6|0],kind=v%6, fr=[]; // kind: saç biçimi
       for(let a=0;a<6;a++){ const cv=document.createElement('canvas'); cv.width=64*u; cv.height=96*u; const c=cv.getContext('2d'); c.scale(u,u); c.translate(32,42); c.lineCap=c.lineJoin='round'; const q=a/5;
@@ -274,11 +274,14 @@ class Crowd{
         if(a<=2){ arm(-1); arm(1); }
         fr.push(cv); } S.push(fr); }
     this.F=[]; for(let row=0;row<3;row++){ const z=.8+row*.12; for(let x=-10+(row%2)*17;x<this.w+20;x+=37*z+r()*4) this.F.push({x,y:30+row*31+r()*4,z,v:r()*18|0,ph:r()*6.28,sp:.7+r()*.6,j:r(),row}); } }
-  paint(t){ const c=this.c,k=this.k,T=this.T; c.setTransform(k,0,0,k,0,0); c.fillStyle=vgrad(c,0,CROWD_H,T.row,mix(T.row,'#000000',.25)); c.fillRect(0,0,this.w,CROWD_H);
-    let row=-1; for(const f of this.F){ if(f.row!==row){ if(row>=0){ c.fillStyle=T.row; c.globalAlpha=.3; c.fillRect(0,0,this.w,CROWD_H); c.globalAlpha=1; } row=f.row; c.fillStyle=mix(T.row,'#000000',.3); c.fillRect(0,f.y+26*f.z,this.w,4); }
+  // Tribün bir karede birden değil, üç karede parça parça hazırlanır; bitince ekrana geçer. Yük kareler arasında eşit dağılır
+  paint(t){ this.dilim(t,0,1e9); this.gec(); }
+  gec(){ const v=this.cv,c=this.c; this.cv=this.cv2; this.c=this.c2; this.cv2=v; this.c2=c; this.bas=0; }
+  dilim(t,i0,i1){ const c=this.c2,k=this.k,T=this.T; c.setTransform(k,0,0,k,0,0); if(!i0){ this.row=-1; c.fillStyle=vgrad(c,0,CROWD_H,T.row,mix(T.row,'#000000',.25)); c.fillRect(0,0,this.w,CROWD_H); }
+    let row=this.row; for(let i=i0;i<i1&&i<this.F.length;i++){ const f=this.F[i]; if(f.row!==row){ if(row>=0){ c.fillStyle=T.row; c.globalAlpha=.3; c.fillRect(0,0,this.w,CROWD_H); c.globalAlpha=1; } row=f.row; c.fillStyle=mix(T.row,'#000000',.3); c.fillRect(0,f.y+26*f.z,this.w,4); }
       // kollar: maçta çoğu kucakta, birkaçı arada alkışlar; golde yarısı yavaşça kaldırır
-      const w=Math.sin(t*f.sp+f.ph), idle=f.j>.86?Math.max(0,w)*1.6:0, cheer=this.up*(f.j<.6?4.1+Math.sin(t*3.2+f.ph)*.7:1.4+Math.sin(t*3.2+f.ph)*.5), a=clamp(Math.round(Math.max(idle,cheer)),0,5), z=f.z; c.drawImage(this.S[f.v][a],f.x-32*z+w*1.1,f.y-42*z+Math.sin(t*f.sp*.8+f.ph*2)*.6,64*z,96*z); } }
-  draw(ctx,x,y,t,dt,goal,still){ this.up+=((goal?1:0)-this.up)*Math.min(1,dt*(goal?5:2.6)); if(!still&&Math.abs(t-this.last)>1/18){ this.last=t; this.paint(t); } ctx.drawImage(this.cv,x,y,this.w,CROWD_H); }
+      const w=Math.sin(t*f.sp+f.ph), idle=f.j>.86?Math.max(0,w)*1.6:0, cheer=this.up*(f.j<.6?4.1+Math.sin(t*3.2+f.ph)*.7:1.4+Math.sin(t*3.2+f.ph)*.5), a=clamp(Math.round(Math.max(idle,cheer)),0,5), z=f.z; c.drawImage(this.S[f.v][a],f.x-32*z+w*1.1,f.y-42*z+Math.sin(t*f.sp*.8+f.ph*2)*.6,64*z,96*z); } this.row=row; }
+  draw(ctx,x,y,t,dt,goal,still){ this.up+=((goal?1:0)-this.up)*Math.min(1,dt*(goal?5:2.6)); if(!still){ const N=this.F.length,P=Math.ceil(N/3); if(this.bas){ this.dilim(this.pt,this.bas,this.bas+P); this.bas+=P; if(this.bas>=N) this.gec(); } else if(Math.abs(t-this.last)>1/18){ this.last=this.pt=t; this.dilim(t,0,P); this.bas=P; } } ctx.drawImage(this.cv,x,y,this.w,CROWD_H); }
 }
 // Reklam panoları: iki kale arasında 4 göz. Uzun yazı iki göz kaplar; dizilişler sırayla döner.
 const ADS={kb:['KÂĞITSIZ BANKACILIK','#0d86c8','#ffffff'],qbr:['QBR','#6d28b8','#ffe04a'],on:['ONAYYY VARRR','#15902a','#fff6c8'],psm:['PSM MUTABAKAT','#c81d14','#ffffff'],sube:['ŞUBE KOORDİNASYON VE İŞ GELİŞTİRME','#ffc425','#3a1600',2],mut:['MUTABAKAT','#e8541a','#ffffff'],vibe:['VIBE CODING','#101426','#5dffb0']};
