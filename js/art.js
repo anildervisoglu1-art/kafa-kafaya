@@ -187,14 +187,18 @@ function bootSprite(def,k=0){
   P(c,'M22,38 C24,48 24,54 22,60',null,'#ffffff66',5);
   return sprites[id]=cv;
 }
-function ballSprite(){
-  if(sprites.ball) return sprites.ball; const S=128,cv=document.createElement('canvas'); cv.width=cv.height=S; const c=cv.getContext('2d'); c.translate(64,64); const R=54,D='#211f2d'; c.lineJoin=c.lineCap='round';
-  c.beginPath(); c.arc(0,0,R,0,7); c.fillStyle='#fff'; c.fill(); c.fillStyle=c.strokeStyle=D; const at=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
-  c.beginPath(); for(let i=0;i<5;i++) c.lineTo(...at(-Math.PI/2+i*1.2566,19)); c.closePath(); c.fill();
-  for(let i=0;i<5;i++){ const a=-Math.PI/2+i*1.2566; // dikiş + kenar yaması
-    c.lineWidth=4; c.beginPath(); c.moveTo(...at(a,19)); c.lineTo(...at(a,37)); c.moveTo(...at(a+.33,43)); c.lineTo(...at(a+.6283,37)); c.lineTo(...at(a+.9266,43)); c.moveTo(...at(a+.6283,37)); c.stroke();
-    c.beginPath(); c.moveTo(...at(a,36)); c.lineTo(...at(a+.33,43)); c.lineTo(...at(a+.25,R)); c.arc(0,0,R,a+.25,a-.25,true); c.lineTo(...at(a-.33,43)); c.closePath(); c.fill(); }
-  c.lineWidth=5.5; c.strokeStyle=INK; c.beginPath(); c.arc(0,0,R+2,0,7); c.stroke(); return sprites.ball=cv;
+// Toplar: 0 klasik, 1 kıvrım, 2 şimşek, 3 sarı, 4 kırmızı (karda iyi görünür)
+function ballSprite(k=0){
+  const id='ball'+k; if(sprites[id]) return sprites[id]; const S=128,cv=document.createElement('canvas'); cv.width=cv.height=S; const c=cv.getContext('2d'); c.translate(64,64); const R=54; c.lineJoin=c.lineCap='round';
+  const at=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r]; c.beginPath(); c.arc(0,0,R,0,7); c.fillStyle=['#fff','#fff','#fff','#ffe81f','#ff3b30'][k]; c.fill(); c.save(); c.beginPath(); c.arc(0,0,R,0,7); c.clip();
+  if(k===0||k===4){ const D=k?'#fff':'#211f2d'; c.fillStyle=c.strokeStyle=D;
+    c.beginPath(); for(let i=0;i<5;i++) c.lineTo(...at(-Math.PI/2+i*1.2566,19)); c.closePath(); c.fill();
+    for(let i=0;i<5;i++){ const a=-Math.PI/2+i*1.2566; // dikiş + kenar yaması
+      c.lineWidth=4; c.beginPath(); c.moveTo(...at(a,19)); c.lineTo(...at(a,37)); c.moveTo(...at(a+.33,43)); c.lineTo(...at(a+.6283,37)); c.lineTo(...at(a+.9266,43)); c.moveTo(...at(a+.6283,37)); c.stroke();
+      c.beginPath(); c.moveTo(...at(a,36)); c.lineTo(...at(a+.33,43)); c.lineTo(...at(a+.25,R)); c.arc(0,0,R,a+.25,a-.25,true); c.lineTo(...at(a-.33,43)); c.closePath(); c.fill(); } }
+  else if(k===1) for(let i=0;i<3;i++){ c.save(); c.rotate(i*2.0944); c.fillStyle=['#1e6bff','#e8332a','#18a558'][i]; c.beginPath(); c.moveTo(0,0); c.bezierCurveTo(10,-22,34,-26,58,-14); c.lineTo(58,16); c.bezierCurveTo(38,-4,18,-4,0,0); c.fill(); c.strokeStyle='#211f2d'; c.lineWidth=3; c.beginPath(); c.moveTo(0,0); c.bezierCurveTo(18,-4,38,-4,58,16); c.stroke(); c.restore(); }
+  else for(let i=0;i<4;i++){ c.save(); c.rotate(i*1.5708+.3); c.fillStyle=k===3?'#4b1fa8':'#ff6a1a'; c.beginPath(); c.moveTo(16,-20); c.lineTo(36,-8); c.lineTo(28,2); c.lineTo(58,14); c.lineTo(58,28); c.lineTo(14,8); c.lineTo(22,-3); c.closePath(); c.fill(); if(k===2){ c.fillStyle='#211f2d'; c.beginPath(); c.moveTo(14,8); c.lineTo(58,28); c.lineTo(54,36); c.closePath(); c.fill(); } c.restore(); }
+  c.restore(); c.lineWidth=5.5; c.strokeStyle=INK; c.beginPath(); c.arc(0,0,R+2,0,7); c.stroke(); return sprites[id]=cv;
 }
 // Topun üzerindeki ışık, topla dönmez
 function ballShade(){ if(sprites.bs) return sprites.bs; const cv=document.createElement('canvas'); cv.width=cv.height=128; const c=cv.getContext('2d'); const g=c.createRadialGradient(46,40,6,64,64,58); g.addColorStop(0,'#ffffffaa'); g.addColorStop(.3,'#ffffff00'); g.addColorStop(.65,'#1a183000'); g.addColorStop(1,'#1a1830aa'); c.fillStyle=g; c.beginPath(); c.arc(64,64,54,0,7); c.fill(); return sprites.bs=cv; }

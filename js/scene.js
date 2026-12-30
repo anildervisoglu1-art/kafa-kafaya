@@ -166,10 +166,10 @@ class Scene{
   ball(m,x,y,dt){
     const c=this.c,b=m.ball,sp=Math.hypot(b.vx,b.vy),fx=b.fx; if(m.state==='kick'){ y=b.y+Math.sin(this.t*8)*3; this.trail=[]; }
     this.trail.unshift([x,y]); if(this.trail.length>(fx?22:12)) this.trail.length=fx?22:12;
-    if(sp>420||fx){ const T=this.trail; for(let i=T.length-1;i>0;i--){ const k=1-i/T.length; c.globalAlpha=k*(fx?.7:.32); c.strokeStyle=fx?FX_COL[fx][i%2]:'#fff'; c.lineWidth=(fx?BR*2.5:BR*1.7)*k; c.lineCap='round'; c.beginPath(); c.moveTo(...T[i]); c.lineTo(...T[i-1]); c.stroke(); } c.globalAlpha=1; }
+    if(sp>420||fx){ const T=this.trail; for(let i=T.length-1;i>0;i--){ const k=1-i/T.length; c.globalAlpha=k*(fx?.7:.32); c.strokeStyle=fx?FX_COL[fx][i%2]:['#fff','#fff','#fff','#ffe81f','#ff6a5f'][this.tp||0]; c.lineWidth=(fx?BR*2.5:BR*1.7)*k; c.lineCap='round'; c.beginPath(); c.moveTo(...T[i]); c.lineTo(...T[i-1]); c.stroke(); } c.globalAlpha=1; }
     if(fx){ const co=FX_COL[fx],g=c.createRadialGradient(x,y,6,x,y,66); g.addColorStop(0,'#fff'); g.addColorStop(.3,co[1]+'cc'); g.addColorStop(1,co[0]+'00'); c.fillStyle=g; c.fillRect(x-66,y-66,132,132); this.add({x,y,vx:-b.vx*.1+(Math.random()-.5)*120,vy:-b.vy*.1+(Math.random()-.5)*120,c:co[Math.random()*2|0],r:5+Math.random()*7,l:.4,k:'puff'});
     }
-    const R=BR*1.14; if(!fx){ c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=2.4; c.beginPath(); c.arc(x,y,R+2.5,0,7); c.stroke(); } c.save(); c.translate(x,y); c.rotate(b.rot); c.drawImage(ballSprite(),-R,-R,2*R,2*R); c.restore(); c.drawImage(ballShade(),x-R,y-R,2*R,2*R);
+    const R=BR*1.14; if(!fx){ c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=2.4; c.beginPath(); c.arc(x,y,R+2.5,0,7); c.stroke(); } c.save(); c.translate(x,y); c.rotate(b.rot); c.drawImage(ballSprite(this.tp||0),-R,-R,2*R,2*R); c.restore(); c.drawImage(ballShade(),x-R,y-R,2*R,2*R);
   }
   ballMark(b){ const lim=26-this.gy; if(b.y>lim-14) return; const c=this.c,x=clamp(b.x,30,W-30),y=lim+16; c.save(); c.translate(x,y); c.fillStyle='#ffe04a'; c.strokeStyle=INK; c.lineWidth=5; c.lineJoin='round'; c.beginPath(); c.moveTo(0,-14); c.lineTo(15,10); c.lineTo(-15,10); c.closePath(); c.stroke(); c.fill(); c.restore(); } // top ekranın üstüne çıkınca yerini gösterir
   particles(dt){ const c=this.c; this.parts=this.parts.filter(q=>{ q.t+=dt; if(q.t>=q.l) return false; q.vy+=q.g*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.a+=q.va*dt; if(q.y>4&&q.k!=='ring'&&q.g>0){ q.y=4; q.vy*=-.3; q.vx*=.6; } const k=1-q.t/q.l; c.globalAlpha=Math.min(1,k*1.6); c.fillStyle=q.c;

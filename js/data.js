@@ -33,7 +33,7 @@ const PLAYERS = [
     {k:'duvar',h:'Rakip şut atınca güç tuşuna bas. Duvar kısa durur, erken basma.',n:'Beton Duvar',d:'Kalesinin önüne 2 saniyeliğine beton döker.'}),
   mk('anil','ANIL','Sadık Asker',63,'STP',5,'Raúl','#ff9d1c','#7a3d00',
     [78,40,55,45,59,61,75,76,77,34,30,67,95,98],'Takımına sadakati 98, karar verme 30. Özgüven tam.',
-    {k:'ikna',h:'Rakip topa vuracakken güç tuşuna bas. Sonra içinden geçip kaleye git.',n:'Takıma Gel',d:'Rakip 3 saniye takımına geçer: sana yol verir, vurursa kendi kalesine vurur.'}),
+    {k:'ikna',h:'Rakip topa vuracakken güç tuşuna bas. Sonra içinden geçip kaleye git.',n:'Takıma Gel',d:'Rakip 3 saniye takımında: sana yol verir, kendi kalesine vurur.'}),
   mk('bilal','BİLAL','Hedefsiz Füze',57,'SLK',17,'Grealish','#22c3ff','#0b4a78',
     [76,32,42,78,55,34,60,45,82,70,45,67,72,88],'Rakip geçmekte başarılı, kaleyi bulmakta deneysel.',
     {k:'fuze',h:'Önce güç tuşuna bas, sonra topa vur. Vurana kadar bekler.',n:'Hedefsiz Füze',d:'Top roket olur, önündeki rakibi geçip zikzakla kaleye gider.'}),
@@ -54,6 +54,8 @@ const POWER_MODES=[['3 hak','Maça 3 hakla başlarsın. Ne zaman istersen kullan
 // Maç türleri: [ad, açıklama, motor ayarı]. goals: bu kadar gole ilk ulaşan kazanır, süre yok
 // Sahalar yalnızca görüntüdür, top ve oyuncular hepsinde aynı davranır
 const STAGES=['Gece','Gündüz','Yağmur','Kar'], CELEBS=['Zıplama','Takla','Dans','Kayma'];
+// Top: yalnızca görüntü, hepsi aynı sekmede. Elle seçilmediyse karda kırmızı, öbür sahalarda klasik
+const BALLS=['Klasik','Kıvrım','Şimşek','Sarı','Kırmızı'], ballOf=(tp,st)=>tp>=0&&tp<5?tp:st===3?4:0;
 const MATCH_MODES=[['1.30 dk','Maç 1.30 dakika sürer.',{duration:90}],['1 dk','Hızlı maç, 1 dakika sürer.',{duration:60}],['5 gol','Süre yok, 5 golü ilk atan kazanır.',{duration:0,goals:5}]];
 // Gol yazıları: özel gollerde "GOOOL!" yerine çıkar. a: altındaki açıklama, r: zorluk (Maçın golü bununla seçilir)
 const GOALS = {
@@ -71,4 +73,4 @@ const GOALS = {
 const LOOKS=[['Şapka',['Yok','Kep','Ters kep','Bere','Baret','Kovboy','Silindir','Taç','Korsan','Fes','Parti']],['Kıyafet',['Forma','Çizgili','Enine','Parçalı','Çapraz','Kareli','Takım elbise','İkaz yeleği','Kamuflaj','Çiçekli','Altın']],['Krampon',['Kendi rengi','Siyah','Beyaz','Altın','Neon','Pembe','Alev','Gökkuşağı','Zebra','Bot','Terlik']]];
 const lookOk=a=>[0,1,2].map(i=>{ const v=Array.isArray(a)?a[i]|0:0; return v>=0&&v<=10?v:0; });
 const goalText = (e,p) => { const g=GOALS[e.h]; if(!g) return null; const a=g.a||p.power.n; return {t:g.t[(e.i||0)%g.t.length],a:e.h==='uzak'?a+', '+e.d+' metre':a,r:g.r+(e.d||0)/100,pw:!g.a}; };
-if (typeof module!=='undefined') module.exports={LOOKS,lookOk,STAGES,CELEBS,MATCH_MODES,GOALS,goalText,POWER_MODES,PLAYERS,core,archOf,ARCHES,STAT_NAMES,STAT_KEYS,LADDER};
+if (typeof module!=='undefined') module.exports={BALLS,ballOf,LOOKS,lookOk,STAGES,CELEBS,MATCH_MODES,GOALS,goalText,POWER_MODES,PLAYERS,core,archOf,ARCHES,STAT_NAMES,STAT_KEYS,LADDER};
