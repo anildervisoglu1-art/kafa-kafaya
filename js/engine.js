@@ -43,6 +43,7 @@ const ACTS=['jump','foot','head','power','flat','lob']; // tuş sırası (sayaç
 
 // Çılgın Maç (ayrı mod): SIK saniyede bir SURE saniyelik sürpriz. Hangisinin ne zaman geleceği maç saatinden hesaplanır, bütün telefonlarda aynıdır
 const CIL={ILK:5,SIK:20,SURE:12,AYG:.42,AYZ:.74,KAYA:.24,KAYT:.86,AD:['ÜÇ TOP!','AY ZIPLAMASI!','DEV KALE!','KAYGAN ZEMİN!']}; // AYG yerçekimi, AYZ zıplama hızı, KAYA tutunma, KAYT yerde yuvarlanan topun hızı
+const GUZ={uzak:7,direk:6,rov:5,asirt:5,vole:4,son:2,kafa:1}, BLOK={UZAK:430,ARA:1,HIZ:480}, ADAM=[1,1,.95,.8,.15]; // en güzel gol sırası (data.js GOALS ile aynı) · maçın adamı ağırlıkları: gol, asist, blok, güç, kazanan taraf
 const YERX=()=>W>W4?[700,480,280]:[PHY.START4,270]; // takım maçında başlama yerleri: santra, (orta,) kale
 class Fighter{
   constructor(def,i,four){ // i: oyuncu sırası 0-5. Çiftler sol takım (0), tekler sağ takım (1)
@@ -75,11 +76,23 @@ class Match{
     this.score=[0,0]; this.time=this.o.duration; this.state='kick'; this.sT=1.6; this.ev=[]; this.wall=null; this.t=0; this.slow=0; this.stop=0; this.stopCd=0;
     this.late=0; this.lT=0; this.isGolden=false; this.stats=[{shots:0,heads:0,powers:0,saves:0,poss:0},{shots:0,heads:0,powers:0,saves:0,poss:0}];
     this.cz=-1; this.ek=[]; if(this.o.cilgin){ const a=[0,1,2,3]; let r=this.o.seed>>>0; for(let i=3;i>0;i--){ r=(r*1103515245+12345)>>>0; const j=(r>>>16)%(i+1); [a[i],a[j]]=[a[j],a[i]]; } this.srp=a; }
+    this.say=this.f.map(()=>[0,0,0,0]); this.guz=[0,0]; // maç tablosu: oyuncu başına [gol, asist, blok, güçle katkı]; iki tarafın en güzel golü [puan, oyuncu, tür, metre]
     this.ball={}; this.ai=[null,null,null,null,null,null]; this.resetBall();
   }
   rnd(){ let t=this.rs=(this.rs+0x6D2B79F5)|0; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }
   emit(t,d={}){ if(!this.mute) this.ev.push(Object.assign({t,id:++this.evId},d)); }
   // Sürpriz: 0 üç top, 1 ay zıplaması, 2 dev kale, 3 kaygan zemin; -1 yok
+  // --- Maç tablosu ve maçın adamı. Yalnızca sayar, oyuna etkisi yoktur ---
+  // Her vuruşta: rakibin gol olacak topunu çevirdiyse blok; arkadaşının vuruşunun üstüne geldiyse asist adayı
+  say1(p){ const b=this.ball; this.blok(p); if(b.hk!==p.i){ b.as=b.hk>=0&&(b.hk&1)===p.side&&this.t-b.hkt<4?b.hk:-1; b.hk=p.i; } b.hkt=this.t; b.bl=false; }
+  blok(p){ const b=this.ball; if(this.remote||b.bl||!(b.hk>=0)||(b.hk&1)===p.side||this.state!=='play') return; const uz=q=>Math.abs(q.x-(q.side?W-GOAL_X:GOAL_X)); // kaleye yakın son adam, gerçekten girecek sert topu çevirdiyse
+    if(uz(p)>BLOK.UZAK||this.t-(this.sb?this.sb[2]:-9)<BLOK.ARA||hyp(b.vx,b.vy)<BLOK.HIZ||this.f.some(q=>q!==p&&q.side===p.side&&!q.yok&&q.y>-60&&uz(q)<uz(p))||!this.girer(p)) return; b.bl=true; this.say[p.i][2]++; const g=p.buff||p.pwA<3?1:0; this.sb=[p.i,g,this.t]; this.say[p.i][3]+=g; this.emit('blok',{s:p.i}); }
+  girer(p){ const b=this.ball,s=p.dir,L=p.side?W-GOAL_X:GOAL_X; let {x,y,vx,vy}=b; if(-vx*s<220) return false; const g=b.fx==='adres'?b.seed:b.fx?0:G_BALL,h=1/60; for(let i=0;i<110;i++){ vy+=g*h; x+=vx*h; y+=vy*h; if(y>-BR){ y=-BR; vy*=-PHY.BOUNCE; } if((x-L)*s<0) return y>-GOAL_H+BR; } return false; }
+  sayGol(s,pi,kd){ const b=this.ball,A=this.say,k=this.sb; if(k&&(k[0]&1)!==s&&this.t-k[2]<1){ A[k[0]][2]--; A[k[0]][3]-=k[1]; } /* yine de girdiyse blok sayılmaz */ this.sb=null; A[pi][0]++; const as=b.hk===pi&&this.t-b.hkt<4?b.as:-1; if(as>=0&&as!==pi) A[as][1]++; b.hk=b.as=-1;
+    for(const p of this.f) if(p.side===s&&p.used>0&&(p.pwA<5||(p.i===pi&&kd.h===p.def.power.k))) A[p.i][3]++;
+    const r=(GUZ[kd.h]||(this.f[pi].def.power.k===kd.h||kd.h?3:0))+(kd.d||0)/100; if(!this.guz[s]||r>this.guz[s][0]) this.guz[s]=[r,pi,kd.h||'',kd.d||0]; }
+  // Maçın adamı: golün, asistin, blokun ve iyi kullanılan gücün maçtaki payı ayrı ayrı tartılır (az sayı az sayılır), golcü olmak şart değildir. n: neden (0 gol, 1 asist, 2 blok, 3 güç)
+  adam(){ const w=this.score[0]>this.score[1]?0:this.score[0]<this.score[1]?1:-1,T=[0,1,2,3].map(j=>this.say.reduce((a,v)=>a+v[j],2)); let en=null; const P=[],N=[]; this.f.forEach(p=>{ const k=this.say[p.i].map((v,j)=>Math.max(0,v)/T[j]*ADAM[j]),t=k.reduce((a,v)=>a+v,0)+(p.side===w?ADAM[4]:0),x=Math.max(...k); P.push(t); N.push(x>0?k.indexOf(x):4); if(!en||t>en.t+1e-9) en={i:p.i,t,n:N[p.i]}; }); en.P=P; en.N=N; return en; }
   sur(){ if(!this.o.cilgin||this.isGolden||this.state==='end') return -1; const t=this.played()-CIL.ILK; return t<0||t%CIL.SIK>=CIL.SURE?-1:this.srp[(t/CIL.SIK|0)%4]; }
   kalan(){ return this.cz<0?0:CIL.SURE-(this.played()-CIL.ILK)%CIL.SIK; }
   surpriz(){ const k=this.sur(); GOAL_H=k===2?DEV_H:KALE_H(); if(k===this.cz) return; this.cz=k; if(this.remote) return;
@@ -91,7 +104,7 @@ class Match{
   yakin(p,fn){ if(!this.ek.length) return fn(); let q=null,d=hyp(this.ball.x-p.x,this.ball.y-p.y+50); for(const e of this.ek){ const u=hyp(e.x-p.x,e.y-p.y+50); if(u<d){ d=u; q=e; } } return q?this.topla(q,fn):fn(); }
   topla(e,fn){ const b=this.ball,h=this.sh; this.ball=e; this.sh=e.sh; const r=fn(); e.sh=this.sh; this.ball=b; this.sh=h; return r; }
   resetBall(){ this.topKoy(); if(this.o.cilgin){ this.ek=[]; if(this.sur()===0) this.ekle(); } }
-  topKoy(){ /* top tam ortaya dik düşer: santrada kimseye avantaj yok */ this.ball={x:W/2,y:PHY.DROP,vx:0,vy:PHY.DROP_V,spin:0,rot:0,fx:null,fxT:0,last:-1,lastT:9,still:0,touch:[9,9],owner:-1,pk:-1,pkT:9,seed:0,tgt:0,ax:W/2,ay:PHY.DROP,at:0,hit:-1,idle:0,pt:0,ps:-1,bar:0}; }
+  topKoy(){ /* top tam ortaya dik düşer: santrada kimseye avantaj yok */ this.ball={x:W/2,y:PHY.DROP,vx:0,vy:PHY.DROP_V,spin:0,rot:0,fx:null,fxT:0,last:-1,lastT:9,still:0,touch:[9,9],owner:-1,pk:-1,pkT:9,seed:0,tgt:0,ax:W/2,ay:PHY.DROP,at:0,hit:-1,idle:0,pt:0,ps:-1,bar:0,hk:-1,hkt:0,as:-1,bl:false}; }
   // Başlama yerini değiştir: orada duran takım arkadaşıyla yerler değişir. Sıradaki santrada geçerli; santra bekleniyorsa hemen
   yerSec(p,k){ const X=YERX(); if(this.f.length<3||!(k>=0&&k<X.length)||p.yer===k) return false; const o=this.f.find(q=>q!==p&&q.side===p.side&&q.yer===k); if(o) this.yerKoy(o,p.yer); this.yerKoy(p,k); return true; }
   yerKoy(p,k){ p.yer=k; p.x0=YERX()[k]; if(this.state==='kick'&&!this.remote){ p.x=p.side?W-p.x0:p.x0; p.vx=0; } }
@@ -265,7 +278,7 @@ class Match{
   }
 
   // Golün nasıl atıldığı (yalnızca yazı ve sevinç için; fiziği etkilemez)
-  note(p,type,pw){ const q=this.foe(p),b=this.ball; this.sh={s:p.i,q:q.i,type,near:Math.abs(q.x-p.x)<110,x:b.x,air:p.y<-100,rv:type==='foot'&&p.rv,t:this.t,pw:pw||(p.buff&&p.buff!=='atom'?p.buff:q.ice>0?'buz':q.rev>0?'ters':'')}; }
+  note(p,type,pw){ if(this.ball.hk!==p.i||type!=='foot'||pw!=='sakla') this.say1(p); const q=this.foe(p),b=this.ball; this.sh={s:p.i,q:q.i,type,near:Math.abs(q.x-p.x)<110,x:b.x,air:p.y<-100,rv:type==='foot'&&p.rv,t:this.t,pw:pw||(p.buff&&p.buff!=='atom'?p.buff:q.ice>0?'buz':q.rev>0?'ters':'')}; }
   kind(s,own){ const h=this.sh; if(own) return {}; const last=this.isGolden||(!this.o.goals&&this.time<=5); if(!h||(h.s&1)!==s||this.t-h.t>3.5) return last?{h:'son'}:{};
     const ok=!h.df&&!h.bn; // güzel gol: yere ve rakibe değmeden girdi
     const d=Math.round(Math.abs((s?GOAL_X:W-GOAL_X)-h.x)/(W-GOAL_X*2)*60); // saha 60 metre sayılır
@@ -343,6 +356,7 @@ class Match{
     const b=this.ball; let nx=b.x-cx, ny=b.y-cy, d=hyp(nx,ny); if(d>=r+BR||d===0) return false;
     nx/=d; ny/=d; b.x=cx+nx*(r+BR); b.y=cy+ny*(r+BR);
     const rvx=b.vx-p.vx, rvy=b.vy-p.vy, vn=rvx*nx+rvy*ny; if(vn>=0) return true;
+    this.blok(p);
     if(this.sh){ if((this.sh.s&1)===p.side) this.sh=null; else this.sh.df=true; } // gövdeden dönen top artık o vuruş sayılmaz
     const inc=-vn, own=(p.dir>0?p.x<W/2:p.x>W/2);
     if(b.fx&&(b.owner&1)!==p.side){ // özel vuruşu gövdeyle karşılamak
@@ -397,7 +411,7 @@ class Match{
     if(!low&&(b.x<GOAL_X||b.x>W-GOAL_X)&&Math.abs(b.vx)<60) b.vx+=(b.x<W/2?1:-1)*500*dt; // kale üstünde kalmasın
     if(this.state==='play'&&b.y<-GOAL_H&&(b.x<GOAL_X+10||b.x>W-GOAL_X-10)){ b.bar+=dt; if(b.bar>1.5){ b.bar=0; b.fx=null; b.vx=(b.x<W/2?1:-1)*320; b.vy=-420; b.spin=0; b.pt=.35; b.ps=9; this.emit('free',{x:b.x,y:b.y}); } } else b.bar=0;
     // beton duvar
-    if(this.wall&&b.y>-this.wall.h&&Math.abs(b.x-this.wall.x)<BR+18){ const m=this.wall.side?-1:1; if((b.x-this.wall.x)*m>-14){ b.x=this.wall.x+m*(BR+18); if(b.vx*m<0){ this.emit('wallHit',{x:b.x,y:b.y}); b.vx=Math.abs(b.vx)*m*.62; b.fx=null; } } }
+    if(this.wall&&b.y>-this.wall.h&&Math.abs(b.x-this.wall.x)<BR+18){ const m=this.wall.side?-1:1; if((b.x-this.wall.x)*m>-14){ b.x=this.wall.x+m*(BR+18); if(b.vx*m<0){ { const o=this.f.find(p=>p.side===this.wall.side&&p.def.power.k==='duvar'); if(o) this.blok(o); } this.emit('wallHit',{x:b.x,y:b.y}); b.vx=Math.abs(b.vx)*m*.62; b.fx=null; } } }
     if(this.state!=='play') return;
     // Top Saklama: yakındaki top ayağa yapışır; vurunca, süre bitince ya da rakip vurunca ayrılır
     for(const p of this.f) if(p.buff==='sakla'&&p.ice<=0&&p.stun<=0&&!p.yok){ const fresh=b.last===p.i&&b.lastT<.35&&(p.kHit||p.hHit)&&(p.kT>=0||p.hT>=0)||b.fx||(b.last!==p.i&&b.lastT<.35&&b.hit===b.last);
@@ -435,7 +449,7 @@ class Match{
   }
   goal(s){
     if(this.remote) return; // misafir tarafında golü yalnızca oda sahibi verir
-    this.late=0; this.score[s]++; this.lastGoal=s; const bl=this.ball,own=bl.hit>=0&&bl.last>=0&&(bl.hit&1)===1-s&&(bl.last&1)===1-s,pi=this.sh&&(this.sh.s&1)===s?this.sh.s:bl.hit>=0&&(bl.hit&1)===s?bl.hit:s; this.state='goal'; const kd=this.kind(s,own); this.sT=FINE.has(kd.h)?PHY.GOAL_TIME:PHY.GOAL_SHORT; this.ball.vx*=.35; this.ball.vy*=.5; this.ball.fx=null; this.slow=.35;
+    this.late=0; this.score[s]++; this.lastGoal=s; const bl=this.ball,own=bl.hit>=0&&bl.last>=0&&(bl.hit&1)===1-s&&(bl.last&1)===1-s,pi=this.sh&&(this.sh.s&1)===s?this.sh.s:bl.hit>=0&&(bl.hit&1)===s?bl.hit:s; this.state='goal'; const kd=this.kind(s,own); this.sayGol(s,pi,kd); this.sT=FINE.has(kd.h)?PHY.GOAL_TIME:PHY.GOAL_SHORT; this.ball.vx*=.35; this.ball.vy*=.5; this.ball.fx=null; this.slow=.35;
     this.f.forEach(p=>{ if(p.side!==s&&p.pwA<PHY.PW_IADE&&!p.armed&&!p.topBekler){ p.used--; p.pcd=0; this.stats[p.side].powers--; } p.pwA=9; p.dash=0; } /* gücü açar açmaz gol yiyenin hakkı geri gelir */); this.emit('goal',{s,p:pi,own,...kd,i:this.score[0]+this.score[1],x:this.ball.x,y:this.ball.y});
   }
   // Çevrim içi oyun: bütün durum küçük bir diziye sığar
@@ -444,14 +458,14 @@ class Match{
     return {n:this.n,st:this.state,sT:R(this.sT),tm:R(this.time),sc:this.score,g:this.isGolden?1:0,rs:this.rs,hs:[R(this.stop),R(this.stopCd)],sl:R(this.slow),lg:this.lastGoal??0,lt:[this.late,R(this.lT)],
       w:this.wall?[this.wall.side,R(this.wall.t)]:0, b:BK.map(k=>R(b[k])), bt:b.touch.map(R),
       f:this.f.map(p=>[FK.map(k=>typeof p[k]==='boolean'?+p[k]:R(p[k])),p.buff||0,packIn(p.in),packIn(p.prev)]),
-      ...(this.ek.length?{ek:this.ek.map(e=>[BK.map(k=>R(e[k])),e.touch.map(R)])}:0), s:this.stats.map(o=>[o.shots,o.heads,o.powers,o.saves,Math.round(o.poss)])};
+      oy:this.say, gz:this.guz, ...(this.ek.length?{ek:this.ek.map(e=>[BK.map(k=>R(e[k])),e.touch.map(R)])}:0), s:this.stats.map(o=>[o.shots,o.heads,o.powers,o.saves,Math.round(o.poss)])};
   }
   load(d){
     this.n=d.n; this.state=d.st; this.sT=d.sT; this.time=d.tm; this.score=d.sc.slice(); this.isGolden=!!d.g; this.rs=d.rs; [this.stop,this.stopCd]=d.hs; this.slow=d.sl; this.lastGoal=d.lg; [this.late,this.lT]=d.lt||[0,0];
     if(d.w){ const sd=d.w[0]; this.wall={side:sd,x:sd?W-GOAL_X-26:GOAL_X+26,t:d.w[1],h:GOAL_H-PHY.PW.duvarH,born:this.wall?this.wall.born:this.t}; } else this.wall=null;
     BK.forEach((k,i)=>this.ball[k]=d.b[i]===undefined?9:d.b[i]); this.ball.touch=d.bt.slice(); { const E=d.ek||[]; if(this.ek.length!==E.length) this.ek=E.map(()=>({})); E.forEach((a,j)=>{ const e=this.ek[j]; BK.forEach((k,i)=>e[k]=a[0][i]); e.touch=a[1].slice(); }); }
     d.f.forEach((a,s)=>{ const p=this.f[s]; FK.forEach((k,i)=>p[k]=FB.has(k)?!!a[0][i]:a[0][i]||0); p.buff=a[1]||null; p.in=unpackIn(a[2]); p.prev=unpackIn(a[3]); });
-    this.stats=d.s.map(a=>({shots:a[0],heads:a[1],powers:a[2],saves:a[3],poss:a[4]}));
+    if(d.oy){ this.say=d.oy.map(a=>a.slice()); this.guz=d.gz; } this.stats=d.s.map(a=>({shots:a[0],heads:a[1],powers:a[2],saves:a[3],poss:a[4]}));
   }
   // Oyun Görüşü: topun gideceği yolu öngörür
   predict(T,n){ const b=this.ball,o=[]; let x=b.x,y=b.y,vx=b.vx,vy=b.vy,sp=b.fx?0:b.spin; const dt=T/n; for(let i=0;i<n;i++){ const k=PHY.MAGNUS*sp*dt,v0=vx; vx-=k*vy; vy+=k*v0+G_BALL*dt; x+=vx*dt; y+=vy*dt; if(y>-BR){y=-BR;vy*=-PHY.BOUNCE;sp=vx/BR;} if(x<BR||x>W-BR) vx*=-PHY.WALL; if(y<CEIL+BR){y=CEIL+BR;vy=Math.abs(vy)*.5;} o.push([x,y]); } return o; }
