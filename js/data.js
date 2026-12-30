@@ -23,7 +23,7 @@ const PLAYERS = [
     [60,85,84,62,78,82,58,75,58,72,77,72,81,85],'Tekniği kaliteli ancak bataryası maçın yarısında güç tasarrufuna geçiyor.',
     {k:'buz',h:'Güç tuşuna bas, rakip olduğu yerde donar. Donmuşken topu kalesine vur.',n:'Dondurma',d:'Rakibi 2,5 saniye buz gibi dondurur.'}),
   mk('burak','BURAK','Turbo Ferrari',73,'SLK',7,'Bale','#dfe6f2','#59657d',
-    [65,64,67,68,66,61,56,48,64,50,55,55,58,65],'Kanatta gaza bastı mı yetişmek zor. Bazen frene basmayı unutuyor.',
+    [75,64,67,68,66,61,56,48,64,50,55,55,58,65],'Kanatta gaza bastı mı yetişmek zor. Bazen frene basmayı unutuyor.',
     {k:'turbo',h:'Top önündeyken güç tuşuna bas. Topu alıp kaleye koşar, sonunda şut atar.',n:'Tam Gaz',d:'Alev alıp fırlar, sonunda rakibi geçen sert bir şut atar. 4 saniye hızlı kalır.'}),
   mk('cihad','CİHAD','Dozer',77,'STP',3,'Ramos','#35d83f','#0b5a16',
     [38,70,83,85,80,88,59,99,50,76,79,87,82,86],'Savunmada geçit vermez. Kornerde içindeki golcü uyanır.',
