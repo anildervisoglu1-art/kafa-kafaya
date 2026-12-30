@@ -183,10 +183,10 @@ function relAll(){ joyEnd(); yonEnd(); for(const k of ACTS) inp[k]=false; $$('.k
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'d',KeyS:'d',KeyX:'foot',KeyL:'foot',KeyZ:'head',KeyK:'head',KeyC:'power',KeyJ:'power'}, kmap=c=>{ const k=KM[c]; return tekSut()?({foot:'flat',head:'lob'})[k]||k:k; };
 addEventListener('keydown',e=>{ if(e.code==='Escape'){ A.scr==='edit'?editEnd():A.scr==='game'?pause():A.scr==='sets'&&A.live&&resume(); return; } const k=kmap(e.code); if(!k||A.scr!=='game') return; e.preventDefault(); Snd.init(); if(e.repeat) return; keys[k]=true; if(k==='l'||k==='r') inp.x=(keys.r?1:0)-(keys.l?1:0); else if(k==='d') inp.down=true; else press(k); });
 addEventListener('keyup',e=>{ const k=kmap(e.code); if(!k) return; keys[k]=false; if(k==='l'||k==='r') inp.x=(keys.r?1:0)-(keys.l?1:0); else if(k==='d') inp.down=false; else inp[k]=false; });
-for(const t of ['contextmenu','gesturestart','gesturechange','gestureend','dblclick','selectstart']) document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+for(const t of ['contextmenu','gesturestart','gesturechange','gestureend','dblclick','selectstart']) document.addEventListener(t,e=>{ if(!(e.target.closest&&e.target.closest('#resim img'))) e.preventDefault(); },{passive:false});
 // Yakınlaştırma yok: iPhone çift dokunuşta ve basılı tutunca büyütür. Oyun alanında dokunuşun tarayıcı davranışı tümden kapanır;
 // menülerde yalnızca hızlı ikinci dokunuş yakalanır, düğme yine çalışır.
-const menuTap=e=>e.target.closest&&e.target.closest('button:not(.key):not(.pow),label,a,input,.cardbox');
+const menuTap=e=>e.target.closest&&e.target.closest('button:not(.key):not(.pow),label,a,input,.cardbox,#adam,#resim img');
 document.addEventListener('touchstart',e=>{ if(e.cancelable&&(e.touches.length>1||!menuTap(e))) e.preventDefault(); },{passive:false});
 let lastTap=0; document.addEventListener('touchend',e=>{ const t=menuTap(e),dbl=e.timeStamp-lastTap<400; lastTap=e.timeStamp; if(!e.cancelable) return; if(!t) e.preventDefault(); else if(dbl){ e.preventDefault(); const c=e.changedTouches[0],u=c&&document.elementFromPoint(c.clientX,c.clientY); if(u&&t.contains(u)) t.click(); } },{passive:false});
  document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -232,7 +232,7 @@ function tablo(m){ const tk=m.f.length>2; $$('#eTab .tk2').forEach((e,sd)=>{ con
     const g=m.guz[sd],o=g&&m.f[g[1]],t=g&&(GOALS[g[2]]?GOALS[g[2]].a||o.def.power.n:'normal gol'); e.querySelector('p').innerHTML=g?'<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.400 4.800L18.300 22 12 18l-6.300 4 1.700-7.600L2 9.600 9 9z" fill="#ffd93b"/></svg>En güzel gol: <b></b>':'Gol yok'; if(g) e.querySelector('b').textContent=(tk?adKucuk(o.def.name)+', ':'')+t.toLocaleLowerCase('tr')+(g[2]==='uzak'&&!tk?', '+Math.round(g[3])+' metre':''); }); }
 const ad={cv:$('#adam canvas'),q:null}; let oyT=0;
 function adamAc(m){ Object.assign(ad,{m,mid:O.mid,a:m.adam(),sec:null,bas:0}); if(!ad.oylar||ad.oylar.mid!==O.mid) ad.oylar={mid:O.mid}; $('#aGo').classList.remove('ust'); $('#oyla').hidden=true; clearInterval(oyT); const p=m.f[ad.a.i]; sahne((c,w,h,f,t)=>adamCiz(c,w,h,f,p,{ad:NEDEN[ad.a.n]},t),'Maçın adamı '+adKucuk(p.def.name)+'!',c=>adamCiz(c,880,1120,adamFon(scene,880,1120),p,{ad:NEDEN[ad.a.n],dik:1},2.25),880,1120);
-  $('#eGol').hidden=!kz.gol; $('#eAn').hidden=!kz.anSec(); $('#eAn').textContent='▶ '+(kz.an?kz.an.ad:''); $('#eOy').hidden=!(A.mode==='online'&&O.four&&O.c&&O.in4&&O.in4.filter(x=>x).length>1); $('#eOy').disabled=false; $('#eOy').textContent='Oyla'; if(ad.son&&ad.son[0]===ad.mid) oyGoster(); }
+  $('#eGol').hidden=!kz.gol; $('#eAn').hidden=!kz.anSec(); $('#eAn span').textContent=kz.an?kz.an.ad:''; $('#eOy').hidden=!(A.mode==='online'&&O.four&&O.c&&O.in4&&O.in4.filter(x=>x).length>1); $('#eOy').disabled=false; $('#eOy').textContent='Oyla'; if(ad.son&&ad.son[0]===ad.mid) oyGoster(); }
 /* Oylama: isteyen basar. Bir kişiye kupa, bir kişiye kırık kupa; kendine verilmez. Herkes oylayınca ya da ilk oydan 20 saniye sonra sonuç herkeste açılır */
 const secmen=()=>O.L.map((q,i)=>q&&O.in4[i]===q.pid&&!q.gone&&!q.out?i:-1).filter(i=>i>=0);
 tap($('#eOy'),()=>{ ad.sec=[]; oyCizim(); $('#oyla').hidden=false; }); tap($('#oyX'),()=>{ $('#oyla').hidden=true; }); tap($('#oyYok'),()=>oySec(-1));
@@ -277,7 +277,7 @@ function izKare(dt){ const {q,mm}=iz,F=q.F; const yv=q.k==='gol'&&iz.t>q.t-.7&&i
   while(iz.e<q.E.length&&q.E[iz.e][0]<=iz.t){ const e=q.E[iz.e++][1]; if(e.t==='end'||e.t==='reset') continue; if(e.t==='goal') mm.lastGoal=e.s; scene.event(e,mm); if(e.t==='foot'||e.t==='head') Snd.kick(e.v); if(e.t==='goal') Snd.goal(false); }
   scene.draw(mm,dt*yv,{}); if(iz.t>=F[F.length-1][0]) izKapat(); }
 const KTI=FK.indexOf('kT');
-tap($('#eGol'),()=>izBasla(kz.gol,'EN GÜZEL GOL')); tap($('#eAn'),()=>izBasla(kz.an,kz.an.ad.toLocaleUpperCase('tr'))); tap($('#izle'),izKapat);
+tap($('#eGol'),()=>izBasla(kz.gol,'EN GÜZEL GOL')); tap($('#eAn'),()=>izBasla(kz.an,kz.an.ad.toLocaleUpperCase('tr'))); tap($('#izG'),izKapat); tap($('#izB'),()=>{ const {q}=iz; izKapat(); izBasla(q,$('#izA').textContent); });
 tap($('#eAgain'),()=>{ if(A.mode==='online'){ const v=!O.ready; $('#eAgain').textContent=v?'Vazgeç':'Rövanş'; $('#eN').textContent=v?(O.four?'Arkadaşların bekleniyor…':'Arkadaşın bekleniyor…'):O.oready?'Arkadaşın rövanş istiyor!':''; setReady(v); again4(); return; } if(A.mode==='ladder'){ if(A.lad>=9){ leave(); return; } A.opp=by(ladderList()[A.lad]); } start(); });
 tap($('#ePick'),()=>{ if(A.mode==='online'&&O.c){ O.ready=false; O.c.set({ready:false}); if(O.four){ attract(); pub(); lobby(); return; } } attract(); A.act=0; show('pick'); renderPick(); }); tap($('#eHome'),askQuit);
 
