@@ -333,7 +333,7 @@ const packU=r=>unpackIn([r.x,r.f]);
 
 /* --- 2'ye 2, 3'e 3 ve 4'e 4: 4, 6 ya da 8 kişi (O.n) tek odada. Ev sahibi maçı yürütür; boş yerlere bot geçer --- */
 // O.L (ev sahibi): dört yer. Sıra 0 ve 2 sol takım, 1 ve 3 sağ takım. O.lob: herkese giden özet [kimlik, karakter, güç düzeni, durum] (0 seçiyor, 1 hazır, 2 koptu)
-const D4={duration:180,golden:true}, slotOf=pid=>O.lob.findIndex(q=>q&&q[0]===pid), offBy=()=>O.lob.findIndex(q=>q&&q[2]>2);
+const D4={golden:true}, slotOf=pid=>O.lob.findIndex(q=>q&&q[0]===pid), offBy=()=>O.lob.findIndex(q=>q&&q[2]>2);
 async function connect4(n,kupa=0){
   const tok=++O.tok; Object.assign(O,{four:true,cl:0,kupa,kp:null,pick:null,ready:false,oready:false,mid:0,ml:0,mln:1,st:opt.st,tp:myBall(),stn:1,role:'host',n,lob:Array(n).fill(null),L:[{pid:Net.pid,me:1},...Array(n-1).fill(null)],why:'',v:VER}); oWait('Oda açılıyor…','','');
   const ok=()=>tok===O.tok, find=id=>O.L.find(q=>q&&q.pid===id);
@@ -363,7 +363,7 @@ function netSifir(g){ O.ready=O.oready=false; O.hold=false; O.why=''; if(O.role=
 function evSahibi(m,g,i){ m.f.forEach((_,k)=>{ if(!g.pid[k]) m.ai[k]=new Brain(1); }); m.onStep=()=>{ if(i>=0) feed(m.f[i]); O.L.forEach((q,k)=>{ if(q&&!q.me&&!q.out&&k!==i&&O.in4[k]===q.pid&&m.f[k]) far(m.f[k],q,g.id); }); }; pub(); }
 function startNet4(g){ if(g.ku!=null){ kupaMac(g); return; } const i=g.pid.indexOf(Net.pid); O.mid=g.id; O.in4=g.pid; if(i<0){ O.ready=false; O.c.set({ready:false,mid:g.id}); if(A.scr==='lob') renderLob(); return; }
   A.side=i; scene.me=i; netSifir(g); const pw=Array.isArray(g.pw);
-  begin(by(g.p[0]),by(g.p[1]),{...D4,cilgin:!!g.cl,seed:g.seed,powers:pw,modes:pw?g.pw.map(v=>clamp(v|0,0,2)):[0,0,0,0,0,0,0,0],mates:g.p.slice(2).map(by)},clamp(g.st|0,0,3),g.sv.map(v=>clamp(v|0,0,3)),g.sk||[],clamp(g.tp|0,0,4)); const m=A.m;
+  begin(by(g.p[0]),by(g.p[1]),{...D4,duration:g.cl?240:180,cilgin:!!g.cl,seed:g.seed,powers:pw,modes:pw?g.pw.map(v=>clamp(v|0,0,2)):[0,0,0,0,0,0,0,0],mates:g.p.slice(2).map(by)},clamp(g.st|0,0,3),g.sv.map(v=>clamp(v|0,0,3)),g.sk||[],clamp(g.tp|0,0,4)); const m=A.m;
   if(O.role==='host') evSahibi(m,g,i); else guestSim(m);
   waiting(); }
 // Misafirin tuşları ev sahibinde: kısa dokunuş sayaçla gelir, kaybolmaz

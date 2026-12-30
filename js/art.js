@@ -290,9 +290,9 @@ const adW=()=>(W-GOAL_X*2)/4;
 function adSprite(k){ const id='ad'+k; if(sprites[id]) return sprites[id]; const [t,bg,fg,n=1]=ADS[k],w=adW()*n,cv=document.createElement('canvas'); cv.width=w*2; cv.height=80; const c=cv.getContext('2d'); c.scale(2,2);
   c.fillStyle='#0c0820'; c.fillRect(0,0,w,40); c.fillStyle=vgrad(c,3,37,lt(bg,.12),dk(bg,.2)); c.fillRect(3,3,w-6,34); c.fillStyle=fg; let fs=28; const f=()=>c.font=`italic 800 ${fs}px "Barlow Condensed",sans-serif`; f(); while(c.measureText(t).width>w-26){ fs--; f(); } c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,w/2,21); return sprites[id]=cv; }
 function goalSprite(front){ // sol kale; sağ kale aynalanır. Direkler dik, üst direk düz. arka: file, ön: direkler
-  const k='goal'+front+GOAL_H; if(sprites[k]) return sprites[k];
-  const cv=document.createElement('canvas'); const U=Math.max(260,GOAL_H+30); cv.width=360; cv.height=(U+40)*2; const c=cv.getContext('2d'); c.scale(2,2); c.translate(20,U); // (0,0)=dış alt köşe zemin
-  const G=GOAL_X,H=GOAL_H,B=2,F=20; // B: arka direk, F: ön direğin yere bastığı yer
+  const H=GOAL_H-GOAL_B,k='goal'+front+H; if(sprites[k]) return sprites[k];
+  const cv=document.createElement('canvas'); const U=Math.max(260,H+30); cv.width=360; cv.height=(U+40)*2; const c=cv.getContext('2d'); c.scale(2,2); c.translate(20,U); // (0,0)=dış alt köşe zemin
+  const G=GOAL_X,B=2,F=20; // B: arka direk, F: ön direğin yere bastığı yer
   c.lineCap='round'; c.lineJoin='round';
   const post=(x1,y1,x2,y2,w)=>{ c.strokeStyle=INK; c.lineWidth=w+6; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); };
   const fill=(x1,y1,x2,y2,w)=>{ c.strokeStyle='#f4f6fb'; c.lineWidth=w; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); const v=x1===x2; c.strokeStyle='#aeb7cf'; c.lineWidth=w*.28; c.beginPath(); c.moveTo(x1+(v?w*.28:0),y1+(v?0:w*.28)); c.lineTo(x2+(v?w*.28:0),y2+(v?0:w*.28)); c.stroke(); };
