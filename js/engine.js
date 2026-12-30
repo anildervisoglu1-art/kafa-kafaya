@@ -122,8 +122,8 @@ class Match{
     while(this.acc>=STEP){ this.acc-=STEP; if(this.onStep) this.onStep(); const son=this.acc<STEP; if(son) this.adimBas(); this.step(STEP); if(son) this.adimSon(); }
   }
   // Ekran, son iki adımın arasını çizer (scene.js): hareket her ekranda düzgün akar. Yalnızca görüntü içindir, kurallara etkisi yoktur
-  adimBas(){ const e=this.ara||(this.ara=new Float64Array(14)),n=this.f.length; for(let i=0;i<n;i++){ e[i*2]=this.f[i].x; e[i*2+1]=this.f[i].y; } e[12]=this.ball.x; e[13]=this.ball.y; for(const b of this.ek){ b.ex=b.x; b.ey=b.y; } }
-  adimSon(){ const e=this.ara,n=this.f.length,k=(j,x,y)=>{ const a=e[j]-x,b=e[j+1]-y; if(Math.abs(a)+Math.abs(b)>60) e[j]=e[j+1]=0; else { e[j]=a; e[j+1]=b; } }; for(let i=0;i<n;i++) k(i*2,this.f[i].x,this.f[i].y); k(12,this.ball.x,this.ball.y); for(const b of this.ek){ b.ex-=b.x; b.ey-=b.y; if(!(Math.abs(b.ex)+Math.abs(b.ey)<60)) b.ex=b.ey=0; }
+  adimBas(){ const e=this.ara||(this.ara=new Float64Array(18)),n=this.f.length; /* 8 oyuncu + top */ for(let i=0;i<n;i++){ e[i*2]=this.f[i].x; e[i*2+1]=this.f[i].y; } e[16]=this.ball.x; e[17]=this.ball.y; for(const b of this.ek){ b.ex=b.x; b.ey=b.y; } }
+  adimSon(){ const e=this.ara,n=this.f.length,k=(j,x,y)=>{ const a=e[j]-x,b=e[j+1]-y; if(Math.abs(a)+Math.abs(b)>60) e[j]=e[j+1]=0; else { e[j]=a; e[j+1]=b; } }; for(let i=0;i<n;i++) k(i*2,this.f[i].x,this.f[i].y); k(16,this.ball.x,this.ball.y); for(const b of this.ek){ b.ex-=b.x; b.ey-=b.y; if(!(Math.abs(b.ex)+Math.abs(b.ey)<60)) b.ex=b.ey=0; }
   }
   step(dt){
     if(this.o.cilgin) this.surpriz();

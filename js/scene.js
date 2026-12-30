@@ -62,9 +62,9 @@ class Scene{
   draw(m,dt,o={}){
     const c=this.c, b=m.ball; this.t+=dt;
     this.shake*=Math.pow(.002,dt); this.flash=Math.max(0,this.flash-dt*1.6);
-    const O=this.off,Z=this.ek||(this.ek=new Float64Array(14)); for(let i=0;i<7;i++){ O[i][0]-=Z[i*2]; O[i][1]-=Z[i*2+1]; } Z.fill(0); // geçen karenin ara payı geri alınır
+    const O=this.off,Z=this.ek||(this.ek=new Float64Array(18)); for(let i=0;i<9;i++){ O[i][0]-=Z[i*2]; O[i][1]-=Z[i*2+1]; } Z.fill(0); // geçen karenin ara payı geri alınır
     for(const f of O){ const k=Math.pow(.00002,dt); f[0]*=k; f[1]*=k; }
-    if(m.ara){ const a=1-clamp((m.acc||0)/(1/120),0,1); for(let i=0;i<14;i++) Z[i]=m.ara[i]*a; for(let i=0;i<7;i++){ O[i][0]+=Z[i*2]; O[i][1]+=Z[i*2+1]; } }
+    if(m.ara){ const a=1-clamp((m.acc||0)/(1/120),0,1); for(let i=0;i<18;i++) Z[i]=m.ara[i]*a; for(let i=0;i<9;i++){ O[i][0]+=Z[i*2]; O[i][1]+=Z[i*2+1]; } }
     this.cam+=((b.x-W/2)*-.022-this.cam)*Math.min(1,dt*4);
     const S=this.S, ox=(this.vw-W)/2, sk=this.rm?0:this.shake, sx=(Math.random()-.5)*sk, sy=(Math.random()-.5)*sk;
     c.setTransform(1,0,0,1,0,0); if(this.sira&&this.sira.length){ const q=this.sira.shift()(); if(q) c.drawImage(q.v||q,0,0,2,2); } /* bir kez basılır (üstü hemen gökle örtülür) ki ekran kartına şimdiden gitsin */ if(sk>.05||ox>PAD-30){ c.fillStyle='#0a0720'; c.fillRect(0,0,this.cv.width,this.cv.height); }
