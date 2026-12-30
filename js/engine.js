@@ -40,9 +40,10 @@ const packIn=i=>[Math.round((i.x||0)*100)/100,(i.down?1:0)|(i.jump?2:0)|(i.foot?
 const unpackIn=a=>({x:clamp(+a[0]||0,-1,1),down:!!(a[1]&1),jump:!!(a[1]&2),foot:!!(a[1]&4),head:!!(a[1]&8),power:!!(a[1]&16),flat:!!(a[1]&32),lob:!!(a[1]&64)});
 const ACTS=['jump','foot','head','power','flat','lob']; // tuş sırası (sayaçlar da bu sırayla gider)
 
+const YERX=()=>W>W4?[700,480,280]:[PHY.START4,270]; // takım maçında başlama yerleri: santra, (orta,) kale
 class Fighter{
   constructor(def,i,four){ // i: oyuncu sırası 0-5. Çiftler sol takım (0), tekler sağ takım (1)
-    const side=i&1; this.def=def; this.i=i; this.side=side; this.x0=!four?PHY.START:W>W4?[700,480,280][i>>1]:i<2?PHY.START4:270; this.dir=side?-1:1; const s=def.s;
+    const side=i&1; this.def=def; this.i=i; this.side=side; this.yer=i>>1; this.x0=four?YERX()[this.yer]:PHY.START; this.dir=side?-1:1; const s=def.s;
     this.st={}; for(const k in s) this.st[k]=yakin(s[k],DENGE.SAHA);
     const c={}; for(const k in def.core) c[k]=yakin(def.core[k],DENGE.SAHA); // üç saha değeri: Kafa, Ayak, Hız (data.js)
     this.maxV=(333+c.hiz*.78); this.acc=1450+c.hiz*13+this.st.cevik*10; this.jumpV=700+yakin(s.cevik,DENGE.ZIPLA)*1.9+yakin(s.guc,DENGE.ZIPLA)*.4; // zıplama: Çeviklik + Güç
@@ -75,6 +76,9 @@ class Match{
   rnd(){ let t=this.rs=(this.rs+0x6D2B79F5)|0; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }
   emit(t,d={}){ if(!this.mute) this.ev.push(Object.assign({t,id:++this.evId},d)); }
   resetBall(){ /* top tam ortaya dik düşer: santrada kimseye avantaj yok */ this.ball={x:W/2,y:PHY.DROP,vx:0,vy:PHY.DROP_V,spin:0,rot:0,fx:null,fxT:0,last:-1,lastT:9,still:0,touch:[9,9],owner:-1,pk:-1,pkT:9,seed:0,tgt:0,ax:W/2,ay:PHY.DROP,at:0,hit:-1,idle:0,pt:0,ps:-1,bar:0}; }
+  // Başlama yerini değiştir: orada duran takım arkadaşıyla yerler değişir. Sıradaki santrada geçerli; santra bekleniyorsa hemen
+  yerSec(p,k){ const X=YERX(); if(this.f.length<3||!(k>=0&&k<X.length)||p.yer===k) return false; const o=this.f.find(q=>q!==p&&q.side===p.side&&q.yer===k); if(o) this.yerKoy(o,p.yer); this.yerKoy(p,k); return true; }
+  yerKoy(p,k){ p.yer=k; p.x0=YERX()[k]; if(this.state==='kick'&&!this.remote){ p.x=p.side?W-p.x0:p.x0; p.vx=0; } }
   foes(p){ return this.f.filter(q=>q.side!==p.side); }
   foe(p){ let b=null; for(const q of this.f) if(q.side!==p.side&&(!b||Math.abs(q.x-p.x)<Math.abs(b.x-p.x))) b=q; return b; } // en yakın rakip
   rush(){ return this.isGolden||(!this.o.goals&&this.time<=PHY.RUSH); }

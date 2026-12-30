@@ -217,3 +217,7 @@ img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 #sb.six .nm{font-size:max(10.5px,calc(var(--u)*3.3));line-height:1}#online .ikili .btn{padding:0 calc(var(--u)*2);white-space:nowrap}
 .slot em{margin-left:auto;flex:none;font-style:italic;font-weight:800;font-size:max(12px,calc(var(--u)*3.6));color:#ffd83a;white-space:nowrap}
 #lYer{display:flex;align-items:center;gap:calc(var(--u)*2.5);flex:1.25;min-width:0}#lYer[hidden],#lYer button[hidden]{display:none}#lYer b{font-style:italic;font-size:max(14px,calc(var(--u)*4.6))}#lYer .seg{flex:1;margin:0}#lYer .seg button{flex:1;min-width:0;white-space:nowrap}#lYer .seg button:disabled{opacity:.4}#lob #lGo{flex:1}
+.myer[hidden],.myer button[hidden]{display:none!important}.myer .seg button small{display:block;font-size:max(11px,calc(var(--u)*3));font-weight:600;line-height:1;opacity:.75}
+#sets .myer{grid-column:1/-1}#sets .myer>span small{display:block;color:#cfc4ff;font-weight:500}#sets .myer .seg{max-width:62%}
+#over .myer{display:grid;gap:8px;width:min(86vw,calc(var(--u)*120));font-size:max(15px,calc(var(--u)*4.4))}#over .myer>small{font-size:max(13px,calc(var(--u)*3.6));color:#cfc4ff}#over .myer .seg button{line-height:1.05}
+#sets .myer .seg button small{color:inherit}

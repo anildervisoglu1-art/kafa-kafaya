@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://anildervisoglu1-art.github.io/kafa-kafaya/kapak.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=56">
+<link rel="stylesheet" href="css/style.css?v=57">
 </head>
 <body>
 <div id="stage">
@@ -130,6 +130,7 @@
   <section class="scr pan" id="sets" hidden>
     <header><button class="rnd back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="sT">Ayarlar</h2></header>
     <div class="opts">
+      <div class="sg myer" hidden><span>Yerin<small>Sıradaki santrada geçerli olur.</small></span><div class="seg"><button></button><button></button><button></button></div></div>
       <label><span>Ses</span><input type="checkbox" id="oSnd"></label>
       <div class="sg"><span>Tuşlar ve joystick</span><button class="btn blue" id="oEdit">Ayarla</button></div>
       <label id="dbgRow"><span>Fizik göstergesi<small>Meraklısına: top hızı ve falso yazar.</small></span><input type="checkbox" id="oDbg"></label>
@@ -171,15 +172,15 @@
 
   <div id="fsTip" class="ovl" hidden><p><b>iPhone'da tam ekran</b><br>1. Oyunu Safari'de aç, <b>Paylaş</b> düğmesine bas.<br>2. <b>Ana Ekrana Ekle</b>'yi seç.<br>3. Oyunu ana ekrandaki simgesinden aç. Adres çubuğu olmadan gelir.</p><button class="btn big">Tamam</button></div>
   <div id="ask" class="ovl" role="alertdialog" aria-labelledby="askT" hidden><p><b id="askT">Çıkmak istediğine emin misin?</b><br><span id="askP"></span></p><div class="row"><button class="btn big" id="askNo">Hayır, kal</button><button class="btn flat" id="askYes">Evet, çık</button></div></div>
-  <div id="over" hidden><p></p><button class="btn flat">Çık</button></div>
+  <div id="over" hidden><p></p><div class="myer" hidden><b>Beklerken yerini seç</b><div class="seg"><button></button><button></button><button></button></div><small>Sıradaki santrada geçerli olur.</small></div><button class="btn flat">Çık</button></div>
 </div>
-<script src="js/data.js?v=56"></script>
-<script src="js/engine.js?v=56"></script>
-<script src="js/art.js?v=56"></script>
-<script src="js/sesler.js?v=56"></script>
-<script src="js/sound.js?v=56"></script>
-<script src="js/scene.js?v=56"></script>
-<script src="js/net.js?v=56"></script>
-<script src="js/ui.js?v=56"></script>
+<script src="js/data.js?v=57"></script>
+<script src="js/engine.js?v=57"></script>
+<script src="js/art.js?v=57"></script>
+<script src="js/sesler.js?v=57"></script>
+<script src="js/sound.js?v=57"></script>
+<script src="js/scene.js?v=57"></script>
+<script src="js/net.js?v=57"></script>
+<script src="js/ui.js?v=57"></script>
 </body>
 </html>
