@@ -295,7 +295,7 @@ function host4Doc(id,d){ let i=O.L.findIndex(q=>q&&q.pid===id);
   if(Array.isArray(d.yer)&&d.yer[1]>q.yn){ q.yn=d.yer[1]|0; const t=d.yer[0]|0; if(!A.live&&!q.ready&&t>=0&&t<O.n&&yerOk(i,t)){ O.L[i]=O.L[t]; O.L[t]=q; ch=true; } }
   if(ch) pub(); }
 // Başlama yeri: boş yere geçilir; hazır olmayan takım arkadaşıyla yer değiştirilir
-const YER=n=>n>4?['SANTRA','ORTA','KALE']:['SANTRA','KALE'], yerOk=(a,b)=>a!==b&&(!O.lob[b]||((a&1)===(b&1)&&O.lob[b][3]===0));
+const YERT=n=>n>4?['Santra','Orta','Kale']:['Santra','Kale'], YER=n=>YERT(n).map(t=>t.toLocaleUpperCase('tr')), yerOk=(a,b)=>a!==b&&(!O.lob[b]||((a&1)===(b&1)&&O.lob[b][3]===0));
 // Odanın özetini herkese gönderir; herkes hazırsa maçı başlatır
 function pub(){ if(!O.c||O.role!=='host') return; O.lob=O.L.map(q=>q?q.me?[q.pid,A.me.id,opt.pm,O.ready?1:0,VER,opt.sk]:[q.pid,q.pick,q.pm,q.gone?2:q.ready?1:0,q.v,q.sk]:null); O.c.set({lob:O.lob,st:[O.st,O.stn,O.tp],v:VER,oyn:A.live?1:0}); if(A.scr==='lob') renderLob(); again4(); start4(false); }
 // 2'ye 2 maç sonu: rövanşa hazır olanların adı yazar
@@ -316,27 +316,30 @@ function startNet4(g){ const i=g.pid.indexOf(Net.pid); O.mid=g.id; O.in4=g.pid; 
 function far(p,q,id){ const r=q.inp,i=p.in; if(!r||r.m!==id) return; if(r.k!==q.k){ q.k=r.k; q.since=0; } else q.since++; const u=packU(r); i.x=u.x; i.down=u.down; ACTS.forEach((k,n)=>{ const c=+r.c[n]||0; if(c<q.rs[n]) q.rs[n]=c; if(c>q.rs[n]){ if(p.prev[k]) i[k]=false; else { i[k]=true; q.rs[n]=c; } } else i[k]=k==='jump'?u.jump:false; }); }
 function toBot(i){ const m=A.m; if(!A.live||m.ai[i]) return; const b=m.f[i].in; b.x=0; b.down=b.jump=b.foot=b.head=b.power=b.flat=b.lob=false; m.ai[i]=new Brain(1); m.emit('bot',{s:i}); }
 // Ev sahibi her karede: kim durdurdu, kim koptu; 12 saniye dönmeyenin yerine bot geçer, dönünce yerini geri alır
-function watch4(now){ if(O.role!=='host') return; let w=''; O.L.forEach((q,i)=>{ if(!q||q.me) return; const t=q.gone||q.away;
+function watch4(now){ if(O.role!=='host') return; let w='',wi=-1; O.L.forEach((q,i)=>{ if(!q||q.me) return; const t=q.gone||q.away;
     if(!A.live){ if(q.gone&&now-q.gone>15000){ O.L[i]=null; O.c.drop(q.pid); pub(); } return; } if(O.in4[i]!==q.pid) return;
     if(q.out){ if(!t){ q.out=0; A.m.ai[i]=null; A.m.emit('don',{s:i}); } return; } if(t&&now-t>12000){ q.out=1; toBot(i); return; }
-    const n=A.m.f[i].def.name; if(!w) w=q.gone?n+' koptu, bekleniyor…':q.away?n+' uygulamadan çıktı, bekleniyor…':q.hold?n+' oyunu durdurdu, bekleniyor…':''; });
-  if(A.live&&w!==O.why){ O.why=w; O.c.set({dur:w}); hold4(!!w); } }
+    const n=A.m.f[i].def.name,w0=w; if(!w) w=q.gone?n+' koptu, bekleniyor…':q.away?n+' uygulamadan çıktı, bekleniyor…':q.hold?n+' oyunu durdurdu, bekleniyor…':''; if(w!==w0) wi=i; });
+  if(A.live&&(w!==O.why||wi!==O.whyI)){ O.why=w; O.whyI=wi; O.c.set({dur:w,durI:wi}); hold4(!!w); } }
 function hold4(h){ const was=O.hold; O.hold=h; relAll(); waiting(); if(was&&!h&&!A.paused&&A.live) toast('DEVAM!'); }
 function guest4(d){ if(O.giris||!O.four){ O.giris=false; { const n=Array.isArray(d.lob)&&d.lob.length===6?6:4; Object.assign(O,{four:true,n,lob:Array(n).fill(null),why:'',yn:0}); } lobby(); }
   if(d.cik){ O.gone=O.gone||performance.now()||1; $('#ask').hidden=true; over('Odayı kuran arkadaşın çıktı, oda kapandı.'); return; }
   if(odaSt(d)&&A.scr==='prep') renderPrep();
   if(Array.isArray(d.lob)&&d.lob.length===O.n&&JSON.stringify(d.lob)!==JSON.stringify(O.lob)){ O.lob=d.lob; if(A.scr==='lob') renderLob(); again4(); } if(O.v!==(d.v|0)||O.oyn!==!!d.oyn){ O.v=d.v|0; O.oyn=!!d.oyn; if(A.scr==='lob') renderLob(); }
   const g=d.match; if(g&&typeof g==='object'&&g.id>O.mid&&Array.isArray(g.p)&&g.p.length===O.n&&g.p.every(by)&&Array.isArray(g.pid)&&Array.isArray(g.sv)){ if(d.oyn) startNet4(g); else O.mid=g.id; }
-  const w=d.away?'Odayı kuran uygulamadan çıktı, bekleniyor…':d.hold?'Odayı kuran oyunu durdurdu, bekleniyor…':d.dur||'', mine=O.lob[A.side]&&w===d.dur&&A.m&&A.m.f[A.side]&&w.startsWith(A.m.f[A.side].def.name+' ')?'':w; if(A.live&&mine!==O.why){ O.why=mine; hold4(!!mine); }
+  const w=d.away?'Odayı kuran uygulamadan çıktı, bekleniyor…':d.hold?'Odayı kuran oyunu durdurdu, bekleniyor…':d.dur||'', mine=w===d.dur&&d.durI===A.side?'':w; /* durduran benim; ada bakılmaz, aynı karakteri iki kişi seçebilir */ if(A.live&&mine!==O.why){ O.why=mine; hold4(!!mine); }
   if(d.snap&&d.snap.mid===O.mid) O.snap=d.snap; }
 /* Oda ekranı: iki takım, dört yer. Boş yere dokunan o takıma geçer */
 function lobby(){ show('lob'); renderLob(); }
 function renderLob(){ if(!O.four||!O.c) return; const me=slotOf(Net.pid), host=O.role==='host', n=on4().length; if(me>=0&&!A.live) A.side=me; $('#lCode').textContent=O.c.code; $('#lob h2').textContent=O.n>4?"3'e 3":"2'ye 2"; $('#lob').classList.toggle('six',O.n>4);
-  $$('#lob .slot').forEach(b=>{ const i=+b.dataset.s; b.hidden=i>=O.n; if(i>=O.n) return; const q=O.lob[i],p=q&&by(q[1]),c=b.querySelector('canvas'); b.classList.toggle('me',i===me); b.classList.toggle('bos',!q); b.classList.toggle('hz',!!q&&q[3]===1); const tk=!!q&&i!==me&&me>=0&&!O.ready&&!O.oyn&&yerOk(me,i); b.disabled=i===me?false:(!!q&&!tk)||O.ready||(O.oyn&&!host); { const e=b.querySelector('em'); e.textContent=(tk?'⇄ ':'')+YER(O.n)[i>>1]; }
+  $$('#lob .slot').forEach(b=>{ const i=+b.dataset.s; b.hidden=i>=O.n; if(i>=O.n) return; const q=O.lob[i],p=q&&by(q[1]),c=b.querySelector('canvas'); b.classList.toggle('me',i===me); b.classList.toggle('bos',!q); b.classList.toggle('hz',!!q&&q[3]===1); b.disabled=i===me?false:!!q||O.ready||(O.oyn&&!host); b.querySelector('em').textContent=YER(O.n)[i>>1];
     c.getContext('2d').clearRect(0,0,c.width,c.height); if(p) draw(c,headSprite(p,q[3]===1?'h':'n',lookOk(q[5])[0])); b.style.setProperty('--c',p?p.col:'#3a2c78'); b.querySelector('b').textContent=p?p.name+(i===me?' (sen)':''):'Boş yer'; b.querySelector('small').textContent=!q?(O.ready?'Bot oynar':'Buraya geç'):q[4]!==VER?'Sürümü farklı, oyunu kapatıp açsın':['Seçiyor…','Hazır','Bağlantı koptu'][q[3]]; });
   const off=offBy(); $('#lInfo').textContent=O.oyn&&!host?'Maç sürüyor, bitince katılırsın':off>=0?'Güçler kapalı: '+(off===me?'sen öyle seçtin':by(O.lob[off][1]).name+' öyle seçti'):n<O.n?`${n}/${O.n} kişi. Boş yerlere bot geçer`:'Herkes geldi';
+  $('#lYer').hidden=O.ready||me<0; $$('#lYer button').forEach((b,k)=>{ const i=k*2+(me&1); b.hidden=k*2>=O.n; if(b.hidden) return; b.textContent=YERT(O.n)[k]; b.classList.toggle('on',i===me); b.setAttribute('aria-pressed',i===me); b.disabled=i!==me&&(!yerOk(me,i)||(O.oyn&&!host)); });
   const go=$('#lGo'); go.textContent=O.ready?'Hazırı geri al':'Karakterini seç'; go.classList.toggle('flat',O.ready); $('#lStart').hidden=!(host&&n<O.n&&all4()); $('#lWait').textContent=!O.ready?'':host&&n<O.n&&all4()?'':n<O.n&&!host?'Odayı kuranın başlatması bekleniyor…':'Diğerlerinin hazır olması bekleniyor…'; }
-$$('#lob .slot').forEach(b=>tap(b,()=>{ const i=+b.dataset.s; if(O.ready||A.live) return; if(i===slotOf(Net.pid)){ $('#lGo').click(); return; } const k=slotOf(Net.pid); if(k<0||!yerOk(k,i)) return; if(O.role==='host'){ const q=O.L[i]; O.L[i]=O.L[k]; O.L[k]=q; pub(); } else { O.yn=(O.yn||0)+1; O.c.set({yer:[i,O.yn+Date.now()%1e9]}); } }));
+const yerGec=i=>{ if(O.ready||A.live) return; const k=slotOf(Net.pid); if(k<0||!yerOk(k,i)) return; if(O.role==='host'){ const q=O.L[i]; O.L[i]=O.L[k]; O.L[k]=q; pub(); } else { O.yn=(O.yn||0)+1; O.c.set({yer:[i,O.yn+Date.now()%1e9]}); } };
+$$('#lYer button').forEach((b,k)=>tap(b,()=>yerGec(k*2+(slotOf(Net.pid)&1))));
+$$('#lob .slot').forEach(b=>tap(b,()=>{ const i=+b.dataset.s; if(i===slotOf(Net.pid)){ if(!O.ready&&!A.live) $('#lGo').click(); } else if(!O.lob[i]) yerGec(i); }));
 tap($('#lGo'),()=>{ if(O.ready){ setReady(false); return; } show('pick'); renderPick(); }); tap($('#lStart'),()=>start4(true));
 tap($('#lShare'),()=>$('#oShare').click());
 

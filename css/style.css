@@ -216,3 +216,4 @@ img,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .slot[hidden]{display:none}#lob.six .tm{grid-template-rows:auto 1fr 1fr 1fr;gap:calc(var(--u)*1.2)}#lob.six .slot{padding-top:calc(var(--u)*.6);padding-bottom:calc(var(--u)*.6)}#lob.six .slot canvas{height:min(100%,calc(var(--u)*13))}
 #sb.six .nm{font-size:max(10.5px,calc(var(--u)*3.3));line-height:1}#online .ikili .btn{padding:0 calc(var(--u)*2);white-space:nowrap}
 .slot em{margin-left:auto;flex:none;font-style:italic;font-weight:800;font-size:max(12px,calc(var(--u)*3.6));color:#ffd83a;white-space:nowrap}
+#lYer{display:flex;align-items:center;gap:calc(var(--u)*2.5);flex:1.25;min-width:0}#lYer[hidden],#lYer button[hidden]{display:none}#lYer b{font-style:italic;font-size:max(14px,calc(var(--u)*4.6))}#lYer .seg{flex:1;margin:0}#lYer .seg button{flex:1;min-width:0;white-space:nowrap}#lYer .seg button:disabled{opacity:.4}#lob #lGo{flex:1}
