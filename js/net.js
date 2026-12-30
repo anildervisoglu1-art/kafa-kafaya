@@ -69,7 +69,7 @@ const Net=(()=>{
       c.on('data',d=>{ if(!d||typeof d!=='object'||q.c!==c||P.get(id)!==q) return; q.last=Date.now(); if(q.gone){ q.gone=false; h.onOpen(id); } Object.assign(q.their,d); h.onDoc(id,q.their); });
       c.on('close',()=>{ if(q.c===c) lost(id,q); }); });
     const hb=setInterval(()=>{ const {snap,...rest}=doc; all(rest); P.forEach((q,id)=>{ if(Date.now()-q.last>4000) lost(id,q); }); if(peer.disconnected&&!peer.destroyed) peer.reconnect(); },400);
-    return {code,role:'host',rate:n>4?33:16,set(p){ Object.assign(doc,p); all(p); }, drop(id){ const q=P.get(id); P.delete(id); if(q&&q.c) try{ q.c.close(); }catch(e){} },
+    return {code,role:'host',rate:n>6?40:n>4?33:16,set(p){ Object.assign(doc,p); all(p); }, drop(id){ const q=P.get(id); P.delete(id); if(q&&q.c) try{ q.c.close(); }catch(e){} },
       wake(){ if(!closed&&!peer.destroyed&&!peer.disconnected&&(P.size<n-1||[...P.values()].some(q=>q.gone))) peer.disconnect(); },
       close(){ closed=true; clearInterval(hb); setTimeout(()=>peer.destroy(),60); }};
   }
