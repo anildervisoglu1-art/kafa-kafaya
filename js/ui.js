@@ -414,7 +414,7 @@ function netGuest(m,now){
   const pos=()=>[...m.f.map(p=>[p.x,p.y]),[m.ball.x,m.ball.y]],nf=m.f.length, old=pos(), eko=m.ek.map(e=>[e.x,e.y]), st=m.state;
   m.mute=true; try{ m.load(s); const from=s.ack?Math.max(s.ack,O.tick-72):O.tick; for(let t=from+1;t<=O.tick;t++){ const h=O.hist.get(t); if(h) m.f[A.side].in=unpackIn(h); m.step(STEP); quiet(m); } }catch(e){ console.warn('eşitleme',e); } m.mute=false;
   eko.forEach((q,i)=>{ const e=m.ek[i]; if(!e) return; const f=e.of||(e.of=[0,0]); f[0]+=q[0]-e.x; f[1]+=q[1]-e.y; if(Math.hypot(...f)>230||m.state!==st) f[0]=f[1]=0; });
-  pos().forEach((p,i)=>{ const o=scene.off[i===nf?6:i]; o[0]+=old[i][0]-p[0]; o[1]+=old[i][1]-p[1]; if(Math.hypot(...o)>230||m.state!==st) o[0]=o[1]=0; });
+  pos().forEach((p,i)=>{ const o=scene.off[i===nf?8:i]; o[0]+=old[i][0]-p[0]; o[1]+=old[i][1]-p[1]; if(Math.hypot(...o)>230||m.state!==st) o[0]=o[1]=0; });
   for(const e of s.ev||[]) if(e.id>O.lastEv){ O.lastEv=e.id; if(!(e.s===A.side&&OWN.has(e.t))||(HIT.has(e.t)&&lateHit())) handle(e,m); }
 }
 // Misafirin kendi vuruşu: tahminle hemen gösterilir. Düzeltme yüzünden aynı hamle iki kez çıkmasın, tahminde kaçan vuruş da ev sahibinin onayıyla duyulsun.
