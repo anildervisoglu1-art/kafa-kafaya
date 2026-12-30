@@ -191,7 +191,8 @@ class Match{
     if(this.f.length>2&&this.state==='play'&&p.ice<=0&&p.stun<=0){ const S=KALE.SURE,rk=this.f.some(q=>q.side!==p.side&&(p.side?W-q.x:q.x)<GOAL_X+KALE.EN+KALE.RAKIP); if(rk) p.bek=Math.max(0,Math.min(S,p.bek)-dt*2); else if(p.kalede) p.bek=Math.min(S,p.bek+dt); else if(p.bek>=S){ p.bek+=dt; if(p.bek>=S+KALE.DIS) p.bek=0; } else p.bek=Math.max(0,p.bek-dt*2); if(p.yok&&p.buff==='sakla'&&!p.topBekler) p.buff=null; }
   }
 
-  collidePlayers(){ const f=this.f; this.collide(f[0],f[1]); if(f[3]){ this.collide(f[2],f[3]); this.collide(f[0],f[3]); this.collide(f[2],f[1]); } } // takım arkadaşları birbirinin içinden geçer
+  collidePlayers(){ const f=this.f; for(let k=0;k<f.length;k+=2) this.collide(f[k],f[k+1]); // karşı karşıya duranlar, sonra öbür rakipler
+    for(let k=0;k<f.length;k+=2) for(let n=1;n<f.length;n+=2) if(n!==k+1) this.collide(f[k],f[n]); } // takım arkadaşları birbirinin içinden geçer
   // Oyuncunun topun yüksekliğindeki yarı eni (top payıyla): iki rakip aradaki topu bundan fazla sıkıştıramaz
   half(p){ if(p.yok) return 0; const b=this.ball,z=p.size,c=(y,r)=>{ const d=b.y-y,R=r+BR; return Math.abs(d)<R?Math.sqrt(R*R-d*d):0; }; return Math.max(c(p.y-82*z,HEAD_R*z),(q=>q&&q+8*z*p.dir*Math.sign(b.x-p.x))(c(p.y-28*z,30*z))); }
   collide(a,b){
@@ -233,7 +234,7 @@ class Match{
     if(p.hT>=0&&!p.hHit&&p.hT<win) this.poke(p);
   }
   poke(p){ // rakibe vurmak iter; üst üste vurmak bayıltır (iki taraf için aynı)
-    if(p.pk||p.ikna>0) return; const q=this.f.find(q=>q.side!==p.side&&(q.x-p.x)*p.dir>0&&Math.abs(q.x-p.x)<118*p.size&&Math.abs(q.y-p.y)<80&&q.buff!=='dozer');
+    if(p.pk||p.ikna>0) return; const q=this.f.filter(q=>q.side!==p.side&&(q.x-p.x)*p.dir>0&&Math.abs(q.x-p.x)<118*p.size&&Math.abs(q.y-p.y)<80&&q.buff!=='dozer').sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]; // en yakındaki
     if(q){ p.pk=true; q.vx+=p.dir*(130+p.st.guc*1.6)/q.mass; this.emit('bump',{x:q.x-p.dir*40,y:q.y-40});
       if(q.safe<=0&&q.stun<=0&&++q.dz>=PHY.KO_HITS){ q.dz=0; q.stun=PHY.KO_T; q.safe=PHY.KO_T+PHY.KO_SAFE; q.kT=q.hT=-1; q.dash=0; if(q.buff==='sakla'&&!q.topBekler) q.buff=null; this.emit('ko',{s:q.i,x:q.x,y:q.y-80}); } }
   }
