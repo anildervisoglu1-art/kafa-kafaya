@@ -70,7 +70,7 @@ const GOALS = {
   dozer:{r:3,t:['DOZER GEÇTİ!']}, duvar:{r:3,t:['BETON GİBİ GOL!']}, sakla:{r:3,t:['TOP BENDE KALSIN!']}, ikna:{r:3,t:['TAKIMA HOŞ GELDİN!']}, fuze:{r:3,t:['FÜZE YOLUNU BULDU!']}, adres:{r:3,t:['KAPIYA TESLİM!']}
 };
 // Görünüm: herkes kendi seçer, yalnızca süs (0: karakterin kendi hâli). Maçta hiçbir şeyi değiştirmez
-const LOOKS=[['Şapka',['Yok','Kep','Ters kep','Bere','Baret','Kovboy','Silindir','Taç','Korsan','Fes','Parti']],['Kıyafet',['Forma','Çizgili','Enine','Parçalı','Çapraz','Kareli','Takım elbise','İkaz yeleği','Kamuflaj','Çiçekli','Altın']],['Krampon',['Kendi rengi','Siyah','Beyaz','Altın','Neon','Pembe','Alev','Gökkuşağı','Zebra','Bot','Terlik']]];
-const lookOk=a=>[0,1,2].map(i=>{ const v=Array.isArray(a)?a[i]|0:0; return v>=0&&v<=10?v:0; });
+const LOOKS=[['Şapka',['Yok','Kep','Ters kep','Bere','Baret','Kovboy','Silindir','Taç','Korsan','Fes','Parti']],['Kıyafet',['Forma','Çizgili','Enine','Parçalı','Çapraz','Kareli','Takım elbise','İkaz yeleği','Kamuflaj','Çiçekli','Altın','GS','BJK','TS']],['Krampon',['Kendi rengi','Siyah','Beyaz','Altın','Neon','Pembe','Alev','Gökkuşağı','Zebra','Bot','Terlik','GS','BJK','TS']]];
+const lookOk=a=>[0,1,2].map(i=>{ const v=Array.isArray(a)?a[i]|0:0; return v>=0&&v<LOOKS[i][1].length?v:0; });
 const goalText = (e,p) => { const g=GOALS[e.h]; if(!g) return null; const a=g.a||p.power.n; return {t:g.t[(e.i||0)%g.t.length],a:e.h==='uzak'?a+', '+e.d+' metre':a,r:g.r+(e.d||0)/100,pw:!g.a}; };
 if (typeof module!=='undefined') module.exports={BALLS,ballOf,LOOKS,lookOk,STAGES,CELEBS,MATCH_MODES,GOALS,goalText,POWER_MODES,PLAYERS,core,archOf,ARCHES,STAT_NAMES,STAT_KEYS,LADDER};

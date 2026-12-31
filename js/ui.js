@@ -107,7 +107,7 @@ $$('.back').forEach(b=>tap(b,()=>{ if(A.scr==='edit'){ editEnd(); return; } if(A
 /* --- Görünüm: şapka, kıyafet, krampon. Yalnızca süs; arkadaşın da görür --- */
 let lookTab=0; const lv={s:new Scene($('#gPrev'),true),f:null,t:0,l:0};
 function openLook(){ A.back2=A.scr; show('look'); renderLook(); lv.f=null; requestAnimationFrame(lookPrev); }
-function renderLook(){ $$('#gTab button').forEach((b,i)=>{ b.classList.toggle('on',i===lookTab); b.setAttribute('aria-pressed',i===lookTab); }); $('#gAd').textContent=A.me.name; const g=$('#gGrid'); g.replaceChildren();
+function renderLook(){ $$('#gTab button').forEach((b,i)=>{ b.classList.toggle('on',i===lookTab); b.setAttribute('aria-pressed',i===lookTab); }); $('#gAd').textContent=A.me.name; const g=$('#gGrid'); g.replaceChildren(); g.style.gridTemplateColumns=`repeat(${Math.ceil(LOOKS[lookTab][1].length/2)},minmax(0,1fr))`;
   LOOKS[lookTab][1].forEach((t,i)=>{ const b=document.createElement('button'),c=document.createElement('canvas'); c.width=c.height=150; draw(c,lookTab===0?headSprite(A.me,'n',i):lookTab===1?shirtSprite(A.me,i):bootSprite(A.me,i)); b.append(c,t); const on=opt.sk[lookTab]===i; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
     tap(b,()=>{ opt.sk=opt.sk.slice(); opt.sk[lookTab]=i; store.set('opt',opt); if(A.mode==='online'&&O.c){ O.c.set({sk:opt.sk}); if(O.four&&O.role==='host') pub(); } const y=g.scrollTop; renderLook(); g.scrollTop=y; }); g.append(b); }); }
 function lookPrev(n){ if(A.scr!=='look') return; requestAnimationFrame(lookPrev); const q=lv.s,c=q.c,dt=Math.min(.05,(n-lv.l)/1000||0); lv.l=n; if(!lv.f||lv.f.def!==A.me||lv.f.sk!==opt.sk){ lv.f=new Fighter(A.me,0); lv.f.sk=opt.sk; lv.f.x=W/2; }
@@ -141,7 +141,7 @@ for(const t of ['fullscreenchange','webkitfullscreenchange']) document.addEventL
 tap($('#bFull'),full); tap($('#gFull'),full); tap($('#fsTip button'),()=>{ $('#fsTip').hidden=true; }); fsShow();
 function pause(){ if(A.scr!=='game'||!A.live) return; A.paused=true; if(A.mode==='online'&&O.c&&!A.izle) O.c.set({hold:true}); relAll(); openSets(true); Snd.hush(); } // çevrim içinde iki tarafta da durur
 function resume(){ A.paused=false; if(A.mode==='online'&&O.c) O.c.set({hold:false}); show('game'); waiting(); yerSoyle(); last=performance.now(); }
-$('#bPause').addEventListener('pointerup',e=>{ e.preventDefault(); Snd.init(); setTimeout(pause); }); tap($('#zGo'),resume); tap($('#zQuit'),askQuit);
+tap($('#bPause'),pause); tap($('#zGo'),resume); tap($('#zQuit'),askQuit);
 // Karşılıklı oyunda yanlışlıkla çıkılmasın: arkadaş bağlıyken önce sorar. Tek başına oyunda ve bağlantı zaten koptuysa sormaz.
 function askQuit(){ const go=()=>{ if(A.mode==='online') quitOnline(); leave(); }; if(A.mode!=='online'||!O.on||O.gone){ go(); return; }
   $('#askP').textContent=O.four?(O.role==='host'?'Odayı sen kurdun. Çıkarsan maç herkes için biter.':A.live&&!A.izle?'Yerine bot geçer, arkadaşların devam eder.':'Odadan çıkarsın.'):A.live?'Maç biter, arkadaşınla bağlantın kopar.':'Odadan çıkarsın, arkadaşınla bağlantın kopar.'; $('#ask').hidden=false; }
@@ -190,7 +190,7 @@ const menuTap=e=>e.target.closest&&e.target.closest('button:not(.key):not(.pow),
 // Ekranda ikinci parmak varken tarayıcı düğmeye tıklama göndermez (başparmak joystick'te kalmış olabilir): o parmakların tıklamasını biz veririz.
 const cok=new Set();
 document.addEventListener('touchstart',e=>{ if(e.touches.length>1) for(const c of e.touches) cok.add(c.identifier); else cok.clear(); if(e.cancelable&&(e.touches.length>1||!menuTap(e))) e.preventDefault(); },{passive:false});
-let lastTap=0; document.addEventListener('touchend',e=>{ const dbl=e.timeStamp-lastTap<400; lastTap=e.timeStamp; if(!e.cancelable) return; for(const c of e.changedTouches){ const t=menuTap(c); if(t&&!dbl&&!cok.has(c.identifier)) continue; e.preventDefault(); const u=t&&document.elementFromPoint(c.clientX,c.clientY); if(u&&t.contains(u)) t.click(); } },{passive:false});
+let lastTap=0; document.addEventListener('touchend',e=>{ const dbl=e.timeStamp-lastTap<400; lastTap=e.timeStamp; if(!e.cancelable) return; for(const c of e.changedTouches){ const t=menuTap(c); if(t&&!t.matches('button,.cardbox,#adam')&&!dbl&&!cok.has(c.identifier)) continue; /* düğme, tarayıcının tıklama kararını beklemeden parmak kalkınca çalışır */ e.preventDefault(); const u=t&&document.elementFromPoint(c.clientX,c.clientY); if(u&&t.contains(u)) t.click(); } },{passive:false});
  document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 
 /* --- Maç --- */

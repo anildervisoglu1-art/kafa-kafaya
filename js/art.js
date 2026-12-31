@@ -165,11 +165,15 @@ function shirtSprite(def,k=0){
   else if(k===8){ R('#6f7d46',-40,-52,80,50); for(const [x,y,a,b,q] of [[-22,-42,13,6,'#3e4a28'],[8,-44,12,7,'#a89a63'],[24,-28,12,8,'#3e4a28'],[-8,-26,14,6,'#29301c'],[-26,-20,10,6,'#a89a63'],[10,-13,13,5,'#29301c']]){ c.beginPath(); c.ellipse(x,y,a,b,.4,0,7); c.fillStyle=q; c.fill(); } }
   else if(k===9){ R('#19a7b8',-40,-52,80,50); for(const [x,y,q] of [[-20,-40,'#ff5b8a'],[6,-44,'#ffe04a'],[24,-32,'#ff5b8a'],[-6,-26,'#fff'],[-24,-18,'#ffe04a'],[14,-15,'#ff8a3c']]){ c.fillStyle=q; for(let i=0;i<5;i++){ c.beginPath(); c.arc(x+Math.cos(i*1.257)*4.4,y+Math.sin(i*1.257)*4.4,3.4,0,7); c.fill(); } c.fillStyle='#7a3b00'; c.beginPath(); c.arc(x,y,2.4,0,7); c.fill(); } }
   else if(k===10){ c.fillStyle=vgrad(c,-50,-8,'#fff3a8','#d48a00'); c.fillRect(-40,-52,80,50); c.strokeStyle='#ffffffaa'; c.lineWidth=6; c.beginPath(); c.moveTo(-26,-12); c.lineTo(-6,-52); c.moveTo(6,-8); c.lineTo(26,-52); c.stroke(); }
+  else if(k>10){ // takım şortları: Galatasaray parçalı, Beşiktaş ve Trabzonspor çubuklu
+    if(k===11){ R('#d3122e',-40,-52,41,50); R('#ffb612',1,-52,40,50); } else { const [a,b]=k===12?['#17181f','#ffffff']:['#8c1238','#1f9be0']; R(a,-40,-52,80,50); for(const x of [-24,-3,18]) R(b,x,-52,9,50); }
+    R(k===11?'#8f0a1e':k===12?'#17181f':'#5f0a25',-40,-52,80,6); P(c,'M-7,-6 L1,-22 L9,-6Z',INK,INK,2); }
   if(k){ c.fillStyle=vgrad(c,-50,-6,'rgba(255,255,255,.12)','rgba(10,4,24,.3)'); c.fillRect(-40,-52,80,50); }
   c.restore(); c.lineWidth=4; c.strokeStyle=INK; c.stroke(p); return sprites[id]=cv;
 }
 const shirtNo=k=>k!==6; // takım elbisede numara olmaz
-const BOOTS=[null,['#3a3d4d','#12131c'],['#ffffff','#b9c2d6'],['#ffe680','#c98400'],['#d6ff3a','#57b000'],['#ff9ad6','#e02a8a'],['#ffb52a','#e0301a'],['#ffffff','#dfe4f0'],['#ffffff','#e6e6ee'],['#b9793f','#6a3c17'],['#4db4ff','#1a62c8']];
+const BOOTS=[null,['#3a3d4d','#12131c'],['#ffffff','#b9c2d6'],['#ffe680','#c98400'],['#d6ff3a','#57b000'],['#ff9ad6','#e02a8a'],['#ffb52a','#e0301a'],['#ffffff','#dfe4f0'],['#ffffff','#e6e6ee'],['#b9793f','#6a3c17'],['#4db4ff','#1a62c8'],['#ffd34a','#f0a000'],['#3b3d4a','#101118'],['#b01c4c','#6b0c2b']];
+const KULUP={11:['#d3122e','#ffb612'],12:['#17181f','#ffffff'],13:['#8c1238','#1f9be0']}; // takım kramponu: çorap ve şerit renkleri
 function bootSprite(def,k=0){
   const id='boot'+def.id+k; if(sprites[id]) return sprites[id];
   const cv=document.createElement('canvas'); cv.width=260; cv.height=180; const c=cv.getContext('2d'); c.scale(2,2); c.lineJoin='round'; c.lineCap='round'; const [hi,lo]=BOOTS[k]||[lt(def.col,.3),dk(def.col,.35)];
@@ -179,13 +183,14 @@ function bootSprite(def,k=0){
   // 1. katman: dişler (tabanın altında) · 2. çorap · 3. gövde · 4. vurgular
   if(k===9) P(c,'M14,68 L114,68 L114,82 L78,82 L74,77 L50,77 L46,82 L14,82Z','#2a1c12',INK,4);
   else { c.fillStyle='#eef1f7'; c.strokeStyle=INK; c.lineWidth=4; for(const x of [23,42,74,93]){ c.beginPath(); c.roundRect(x,68,11,15,2.5); c.fill(); c.stroke(); } }
-  P(c,'M22,6 L56,6 L58,34 L22,36Z',vgrad(c,4,36,'#ffffff','#c9cfdd'),INK,5); c.fillStyle=def.col; c.fillRect(25,12,29,7);
+  P(c,'M22,6 L56,6 L58,34 L22,36Z',vgrad(c,4,36,'#ffffff','#c9cfdd'),INK,5); const kl=KULUP[k]; if(kl){ c.fillStyle=kl[0]; c.fillRect(24.5,9,30,7); c.fillStyle=kl[1]; c.fillRect(24.5,16,30,7); } else { c.fillStyle=def.col; c.fillRect(25,12,29,7); }
   const body=P(c,k===9?'M18,18 C30,24 46,24 58,18 L60,32 C78,40 98,42 110,52 C118,60 116,72 108,73 L20,73 C10,70 14,44 18,18Z':'M18,30 C30,38 46,34 58,28 C74,40 98,44 110,54 C118,62 116,72 108,73 L20,73 C10,70 12,44 18,30Z',vgrad(c,28,74,hi,lo),INK,5.5);
   if(k>=6&&k<=8){ c.save(); c.clip(body);
     if(k===6) P(c,'M8,74 L8,50 C20,34 26,56 34,44 C44,30 48,58 58,48 C68,40 70,62 80,56 C88,52 90,66 98,66 L100,74Z','#ffe04a','#fff3b0',3);
     else if(k===7) ['#ff4040','#ff9d1c','#ffe04a','#3fce4a','#2f8dff','#a24dff'].forEach((q,i)=>{ c.fillStyle=q; c.beginPath(); c.moveTo(8+i*18,20); c.lineTo(27+i*18,20); c.lineTo(20+i*18,80); c.lineTo(1+i*18,80); c.fill(); });
     else for(let i=0;i<7;i++) P(c,`M${14+i*16},24 C${20+i*16},40 ${8+i*16},54 ${16+i*16},76 L${23+i*16},76 C${17+i*16},54 ${28+i*16},42 ${21+i*16},24Z`,'#17151f');
     c.restore(); c.lineWidth=5.5; c.strokeStyle=INK; c.stroke(body); }
+  if(kl){ const q=k===11?kl[0]:kl[1]; c.save(); c.clip(body); P(c,'M14,24 L36,24 L30,80 L10,80Z',q); P(c,'M50,76 L66,36 L74,36 L60,76Z M68,76 L82,38 L90,42 L78,76Z',q); c.restore(); c.lineWidth=5.5; c.strokeStyle=INK; c.stroke(body); }
   const li=k===2||k===8?'#1b1d2c':'#ffffffcc'; P(c,'M20,62 C50,66 90,60 113,64',null,li,4); P(c,'M62,34 L54,46 M72,39 L64,51 M82,43 L75,55',null,k===2||k===8?'#e8442e':'#fff',4);
   P(c,'M22,38 C24,48 24,54 22,60',null,'#ffffff66',5);
   return sprites[id]=cv;
