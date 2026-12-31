@@ -96,7 +96,8 @@ class Match{
     const r=(GUZ[kd.h]||(this.f[pi].def.power.k===kd.h||kd.h?3:0))+(kd.d||0)/100; if(!this.guz[s]||r>this.guz[s][0]) this.guz[s]=[r,pi,kd.h||'',kd.d||0]; }
   // Maçın adamı: golün, asistin, blokun ve iyi kullanılan gücün maçtaki payı ayrı ayrı tartılır (az sayı az sayılır), golcü olmak şart değildir. n: neden (0 gol, 1 asist, 2 blok, 3 güç)
   adam(){ const w=this.score[0]>this.score[1]?0:this.score[0]<this.score[1]?1:-1,T=[0,1,2,3].map(j=>this.say.reduce((a,v)=>a+v[j],2)); let en=null; const P=[],N=[]; this.f.forEach(p=>{ const k=this.say[p.i].map((v,j)=>Math.max(0,v)/T[j]*ADAM[j]),t=k.reduce((a,v)=>a+v,0)+(p.side===w?ADAM[4]:0),x=Math.max(...k); P.push(t); N.push(x>0?k.indexOf(x):4); if(!en||t>en.t+1e-9) en={i:p.i,t,n:N[p.i]}; }); en.P=P; en.N=N; return en; }
-  sur(){ if(!this.o.cilgin||this.isGolden||this.state==='end') return -1; const t=this.played()-CIL.ILK; return t<0||t%CIL.SIK>=CIL.SURE?-1:this.srp[(t/CIL.SIK|0)%this.srp.length]; }
+  // her sürpriz maçta bir kez gelir, hepsi bitince maç normal sürer
+  sur(){ if(!this.o.cilgin||this.isGolden||this.state==='end') return -1; const t=this.played()-CIL.ILK; return t<0||t%CIL.SIK>=CIL.SURE?-1:this.srp[t/CIL.SIK|0]??-1; }
   kalan(){ return this.cz<0?0:CIL.SURE-(this.played()-CIL.ILK)%CIL.SIK; }
   get sek(){ return this.cz===6?CIL.ZIP:PHY.BOUNCE; }
   surpriz(){ const k=this.sur(),eh=GOAL_H; BR=k===5?CIL.TOPR:18; GOAL_B=k===7?CIL.KALK*(1-Math.cos((this.played()-CIL.ILK)%CIL.SIK*Math.PI*2/CIL.KALT))/2:0; GOAL_H=(k===2?DEV_H:k===4?Math.round(KALE_H()*CIL.MINI):KALE_H())+GOAL_B; if(k===this.cz) return; this.cz=k; if(this.remote) return;

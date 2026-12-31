@@ -8,6 +8,8 @@ const say={},gol={}; for(const n of [2,4,6,8]){ let bad=0,N=0,g=0,W=[0,0],top3=0
 ok('dokuz sürprizin hepsi geliyor',CIL.AD.every((_,k)=>say[k]>10),JSON.stringify(say)); for(let k=-1;k<9;k++) console.log('   gol',k<0?'sürprizsiz':CIL.AD[k],k<0?JSON.stringify(gol[k]):'sürpriz başına '+((gol[k][0]+gol[k][1])/say[k]).toFixed(2)+' sol/sağ '+gol[k].join('/'));
 { // üç dakikalık maçta dokuz sürpriz, hiçbiri tekrar etmeden
   let k=0; for(let s=1;s<=20;s++){ const m=kur(E,4,s,{cilgin:true}),S=new Set(); let n=0; for(let t=0;t<180;t+=.5){ m.time=180-t; const c=m.sur(); if(c>=0&&!S.has(c)){ S.add(c); n++; } } if(S.size!==9||new Set(m.srp).size!==9) k++; } ok('3 dakikada dokuzu da gelir',!k); }
+{ // 4 dakikalık maçta her sürpriz tam bir kez, sonra normal
+  let k=0; for(const n of [4,8]) for(let s=1;s<=20;s++){ const m=kur(E,n,s,{cilgin:true,duration:240}),L=[]; let o=-1; for(let t=0;t<240;t+=.1){ m.time=240-t; const c=m.sur(); if(c!==o&&c>=0) L.push(c); if(t>178&&c!==-1) k++; o=c; } if(L.length!==9||new Set(L).size!==9) k++; } ok('4 dakikada tekrar yok, sonu normal',!k); }
 { // oynayan kale: kaideye giden alçak top geri döner, yukarıdan giden girer
   let g=0,d=0; for(const y of [-20,-150]){ const m=kur(E,2,3,{cilgin:true}); m.ai=[null,null]; let t=0; while(m.sur()!==7&&t<200){ m.time-=STEP; t+=STEP; if(m.time<20){ m.time=90; m.srp=[7,7,7,7,7,7,7,7,7]; } } m.time-=1.8; m.state='play'; m.f.forEach(p=>p.x=640); m.ball.x=1280-GOAL_X-60; m.ball.y=y; m.ball.vx=700; m.ball.vy=0; m.ball.fx=null; for(let i=0;i<30&&m.state==='play';i++) m.step(STEP); if(y<-100) g=m.score[0]; else d=m.score[0]===0&&m.ball.vx<0?1:0; } ok('oynayan kale',g===1&&d===1,`yüksek top gol ${g}, alçak top döndü ${d}`); }
 { // misafir: ev sahibinin kaydıyla aynı oyunu görür
