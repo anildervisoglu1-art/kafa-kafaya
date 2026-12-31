@@ -187,8 +187,10 @@ for(const t of ['contextmenu','gesturestart','gesturechange','gestureend','dblcl
 // Yakınlaştırma yok: iPhone çift dokunuşta ve basılı tutunca büyütür. Oyun alanında dokunuşun tarayıcı davranışı tümden kapanır;
 // menülerde yalnızca hızlı ikinci dokunuş yakalanır, düğme yine çalışır.
 const menuTap=e=>e.target.closest&&e.target.closest('button:not(.key):not(.pow),label,a,input,.cardbox,#adam,#resim img');
-document.addEventListener('touchstart',e=>{ if(e.cancelable&&(e.touches.length>1||!menuTap(e))) e.preventDefault(); },{passive:false});
-let lastTap=0; document.addEventListener('touchend',e=>{ const t=menuTap(e),dbl=e.timeStamp-lastTap<400; lastTap=e.timeStamp; if(!e.cancelable) return; if(!t) e.preventDefault(); else if(dbl){ e.preventDefault(); const c=e.changedTouches[0],u=c&&document.elementFromPoint(c.clientX,c.clientY); if(u&&t.contains(u)) t.click(); } },{passive:false});
+// Ekranda ikinci parmak varken tarayıcı düğmeye tıklama göndermez (başparmak joystick'te kalmış olabilir): o parmakların tıklamasını biz veririz.
+const cok=new Set();
+document.addEventListener('touchstart',e=>{ if(e.touches.length>1) for(const c of e.touches) cok.add(c.identifier); else cok.clear(); if(e.cancelable&&(e.touches.length>1||!menuTap(e))) e.preventDefault(); },{passive:false});
+let lastTap=0; document.addEventListener('touchend',e=>{ const dbl=e.timeStamp-lastTap<400; lastTap=e.timeStamp; if(!e.cancelable) return; for(const c of e.changedTouches){ const t=menuTap(c); if(t&&!dbl&&!cok.has(c.identifier)) continue; e.preventDefault(); const u=t&&document.elementFromPoint(c.clientX,c.clientY); if(u&&t.contains(u)) t.click(); } },{passive:false});
  document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 
 /* --- Maç --- */
